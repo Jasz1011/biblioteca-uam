@@ -1,0 +1,66 @@
+{
+  "realm": "biblioteca-uam",
+  "enabled": true,
+  "displayName": "Biblioteca UAM — Desarrollo",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "roles": {
+    "realm": [{ "name": "content_editor", "description": "Editor ficticio de desarrollo" }]
+  },
+  "clients": [
+    {
+      "clientId": "biblioteca-api",
+      "name": "Biblioteca API",
+      "enabled": true,
+      "bearerOnly": true,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "biblioteca-web",
+      "name": "Biblioteca Web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": ["http://localhost:3000/api/auth/callback"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "biblioteca-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "biblioteca-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "editor@biblioteca.local",
+      "email": "editor@biblioteca.local",
+      "firstName": "Editora",
+      "lastName": "Biblioteca",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["content_editor"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Biblioteca-Desarrollo-2026",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

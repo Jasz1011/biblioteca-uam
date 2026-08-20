@@ -1,0 +1,127 @@
+import { createHash, randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
+import { EncryptJWT, jwtDecrypt, type JWTPayload } from "jose";
+import Redis from "ioredis";
+
+export const SESSION_COOKIE = "uam_library_session";
+export const TRANSACTION_COOKIE = "uam_library_oidc";
+
+export interface SessionPayload extends JWTPayload {
+  sub: string;
+  accessToken: string;
+  name: string;
+  email?: string;
+  roles: string[];
+}
+
+interface SessionReference extends JWTPayload {
+  sid: string;
+  sub: string;
+}
+
+const sessionKeyPrefix = "biblioteca-uam:web-session:";
+const redisGlobal = globalThis as typeof globalThis & { bibliotecaSessionRedis?: Redis };
+
+function sessionRedis(): Redis {
+  const url = process.env.REDIS_URL;
+  if (!url) throw new Error("REDIS_URL es obligatorio para almacenar sesiones");
+  redisGlobal.bibliotecaSessionRedis ??= new Redis(url, {
+    enableReadyCheck: true,
+    maxRetriesPerRequest: 2
+  });
+  return redisGlobal.bibliotecaSessionRedis;
+}
+
+export interface OidcTransaction extends JWTPayload {
+  state: string;
+  nonce: string;
+  verifier: string;
+  returnTo: string;
+}
+
+function key(): Uint8Array {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret || secret.length < 32)
+    throw new Error("SESSION_SECRET debe contener al menos 32 caracteres");
+  return createHash("sha256").update(secret).digest();
+}
+
+export async function encryptCookie(
+  payload: JWTPayload,
+  expiresIn: string | number
+): Promise<string> {
+  const expiration = typeof expiresIn === "number" ? `${expiresIn}s` : expiresIn;
+  return new EncryptJWT(payload)
+    .setProtectedHeader({ alg: "dir", enc: "A256GCM" })
+    .setIssuedAt()
+    .setExpirationTime(expiration)
+    .encrypt(key());
+}
+
+export async function decryptCookie<T extends JWTPayload>(value?: string): Promise<T | null> {
+  if (!value) return null;
+  try {
+    const { payload } = await jwtDecrypt(value, key(), {
+      keyManagementAlgorithms: ["dir"],
+      contentEncryptionAlgorithms: ["A256GCM"]
+    });
+    return payload as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function getSession(): Promise<SessionPayload | null> {
+  const store = await cookies();
+  const reference = await decryptCookie<SessionReference>(store.get(SESSION_COOKIE)?.value);
+  if (!reference?.sid || !reference.sub) return null;
+  try {
+    const serialized = await sessionRedis().get(`${sessionKeyPrefix}${reference.sid}`);
+    if (!serialized) return null;
+    const session = JSON.parse(serialized) as SessionPayload;
+    return session.sub === reference.sub && session.accessToken ? session : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createSessionCookie(
+  session: SessionPayload,
+  ttlSeconds: number
+): Promise<string> {
+  const sid = randomUrlSafe();
+  await sessionRedis().set(`${sessionKeyPrefix}${sid}`, JSON.stringify(session), "EX", ttlSeconds);
+  return encryptCookie({ sid, sub: session.sub }, ttlSeconds);
+}
+
+export async function deleteSession(cookieValue?: string): Promise<void> {
+  const reference = await decryptCookie<SessionReference>(cookieValue);
+  if (reference?.sid) await sessionRedis().del(`${sessionKeyPrefix}${reference.sid}`);
+}
+
+export function randomUrlSafe(bytes = 32): string {
+  return randomBytes(bytes).toString("base64url");
+}
+
+export function pkceChallenge(verifier: string): string {
+  return createHash("sha256").update(verifier).digest("base64url");
+}
+
+export function publicIssuer(): string {
+  return (process.env.OIDC_ISSUER ?? "http://localhost:8080/realms/biblioteca-uam").replace(
+    /\/$/,
+    ""
+  );
+}
+
+export function publicSiteOrigin(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
+export function internalIssuer(): string {
+  return (process.env.OIDC_INTERNAL_ISSUER ?? publicIssuer()).replace(/\/$/, "");
+}
+
+export function useSecureCookies(): boolean {
+  return ["staging", "production"].includes(process.env.APP_ENV ?? "development");
+}

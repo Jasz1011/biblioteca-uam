@@ -1,0 +1,13 @@
+node_modules
+.pnpm-store
+.git
+.corepack
+.runtime
+.turbo
+.next
+dist
+coverage
+apps/kiosk
+apps/web/playwright-report
+apps/web/test-results
+*.log

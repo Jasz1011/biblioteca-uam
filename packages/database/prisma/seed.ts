@@ -1,0 +1,286 @@
+import { createPrismaClient } from "../src/client.js";
+
+const prisma = createPrismaClient();
+const publishedAt = new Date("2026-08-01T14:00:00.000Z");
+
+async function seed(): Promise<void> {
+  const category = await prisma.newsCategory.upsert({
+    where: { slug: "vida-bibliotecaria" },
+    update: { name: "Vida bibliotecaria" },
+    create: { name: "Vida bibliotecaria", slug: "vida-bibliotecaria" }
+  });
+
+  const pages = [
+    {
+      slug: "biblioteca",
+      title: "Una biblioteca para aprender, investigar y crear",
+      summary:
+        "La Biblioteca Pablo Antonio Cuadra acompaña la formación y la investigación de la comunidad UAM.",
+      body: "Facilitamos el acceso, la conservación y la difusión de información científica. Nuestros espacios y servicios apoyan el estudio individual, el trabajo colaborativo, la docencia y la formación continua. Este contenido es editorial de desarrollo y debe ser validado por la Biblioteca UAM."
+    },
+    {
+      slug: "accesibilidad",
+      title: "Accesibilidad",
+      summary:
+        "Nuestro compromiso es ofrecer una experiencia que pueda utilizar la mayor cantidad de personas posible.",
+      body: "El portal se construye con objetivo WCAG 2.2 nivel AA: navegación por teclado, foco visible, estructura semántica, contraste suficiente y respeto a la preferencia de movimiento reducido. Si encontrás una barrera, comunícala por los canales de contacto."
+    },
+    {
+      slug: "privacidad",
+      title: "Privacidad",
+      summary: "Principios provisionales para un tratamiento responsable de la información.",
+      body: "El portal público minimiza la recolección de datos. No almacena claves institucionales ni imágenes de carnets. Las políticas finales de retención, analítica y derechos de las personas deberán ser aprobadas por la UAM antes de producción."
+    }
+  ];
+
+  for (const page of pages) {
+    await prisma.contentPage.upsert({
+      where: { slug: page.slug },
+      update: {},
+      create: {
+        ...page,
+        status: "PUBLISHED",
+        publishedAt,
+        isDevelopmentSeed: true
+      }
+    });
+  }
+
+  const services = [
+    [
+      "asesoria-bibliografica",
+      "Asesoría bibliográfica",
+      "Orientación para formular búsquedas, evaluar fuentes y organizar una estrategia de investigación.",
+      "Estudiantes, docentes e investigadores"
+    ],
+    [
+      "formacion-de-usuarios",
+      "Formación de usuarios",
+      "Talleres sobre bases de datos, citación, gestores bibliográficos y uso ético de la información.",
+      "Comunidad UAM"
+    ],
+    [
+      "reserva-de-espacios",
+      "Espacios para estudiar",
+      "Información y acompañamiento para utilizar salas individuales o de trabajo colaborativo.",
+      "Comunidad UAM"
+    ]
+  ] as const;
+
+  for (const [slug, name, summary, audience] of services) {
+    await prisma.libraryService.upsert({
+      where: { slug },
+      update: {},
+      create: {
+        slug,
+        name,
+        summary,
+        body: `${summary} Las condiciones y disponibilidad mostradas son contenido de desarrollo pendiente de aprobación institucional.`,
+        audience,
+        status: "PUBLISHED",
+        publishedAt,
+        isDevelopmentSeed: true
+      }
+    });
+  }
+
+  const resources = [
+    [
+      "repositorio-institucional",
+      "Repositorio institucional",
+      "Producción académica y documentos preservados por la UAM.",
+      "Producción académica",
+      "https://acervo.uam.edu.ni"
+    ],
+    [
+      "portal-de-revistas",
+      "Portal de revistas UAM",
+      "Revistas científicas de acceso abierto publicadas por la Universidad.",
+      "Revistas",
+      "https://portalderevistas.uam.edu.ni"
+    ],
+    [
+      "bases-de-datos",
+      "Bases de datos académicas",
+      "Colecciones especializadas; algunas requieren una sesión institucional válida.",
+      "Bases de datos",
+      null
+    ]
+  ] as const;
+
+  for (const [slug, title, description, categoryName, accessUrl] of resources) {
+    await prisma.digitalResource.upsert({
+      where: { slug },
+      update: {},
+      create: {
+        slug,
+        title,
+        description,
+        category: categoryName,
+        accessUrl,
+        accessNote: accessUrl ? "Sitio oficial externo" : "Integración institucional pendiente",
+        status: "PUBLISHED",
+        publishedAt,
+        isDevelopmentSeed: true
+      }
+    });
+  }
+
+  const news = [
+    {
+      slug: "nueva-experiencia-digital-en-construccion",
+      title: "Una nueva experiencia digital para la Biblioteca UAM",
+      excerpt:
+        "La fundación tecnológica del nuevo portal prioriza descubrimiento, accesibilidad y conexión segura con servicios institucionales.",
+      body: "El proyecto inicia con una plataforma pública unificada y un backoffice editorial. Las integraciones con catálogo, repositorio, revistas e identidad se incorporarán mediante contratos autorizados. Esta noticia es un seed de desarrollo, no una comunicación oficial."
+    },
+    {
+      slug: "taller-busqueda-academica-desarrollo",
+      title: "Taller de estrategias de búsqueda académica",
+      excerpt:
+        "Una actividad editorial de ejemplo para probar la publicación de noticias y eventos.",
+      body: "El contenido, la fecha y la convocatoria son ficticios y existen únicamente para verificar el sistema de gestión editorial."
+    }
+  ];
+
+  for (const article of news) {
+    await prisma.newsArticle.upsert({
+      where: { slug: article.slug },
+      update: {},
+      create: {
+        ...article,
+        categoryId: category.id,
+        status: "PUBLISHED",
+        publishedAt,
+        isDevelopmentSeed: true
+      }
+    });
+  }
+
+  const events = [
+    {
+      slug: "induccion-recursos-digitales-desarrollo",
+      title: "Inducción a recursos digitales",
+      summary: "Recorrido de ejemplo por bases académicas, repositorio y herramientas de citación.",
+      body: "Evento ficticio de desarrollo. La Biblioteca debe reemplazar o retirar esta publicación antes de cualquier despliegue institucional.",
+      location: "Biblioteca Pablo Antonio Cuadra",
+      startsAt: new Date("2026-09-10T16:00:00.000Z"),
+      endsAt: new Date("2026-09-10T17:30:00.000Z")
+    },
+    {
+      slug: "club-lectura-desarrollo",
+      title: "Encuentro del club de lectura",
+      summary: "Sesión editorial de ejemplo para explorar conversación y lectura crítica.",
+      body: "Evento ficticio de desarrollo, pendiente de validación por la Biblioteca UAM.",
+      location: "Sala colaborativa — ubicación por confirmar",
+      startsAt: new Date("2026-09-18T21:00:00.000Z"),
+      endsAt: new Date("2026-09-18T22:00:00.000Z")
+    }
+  ];
+
+  for (const event of events) {
+    await prisma.event.upsert({
+      where: { slug: event.slug },
+      update: {},
+      create: {
+        ...event,
+        status: "PUBLISHED",
+        publishedAt,
+        isDevelopmentSeed: true
+      }
+    });
+  }
+
+  const faqs = [
+    [
+      "¿Puedo consultar el portal sin iniciar sesión?",
+      "Sí. Todas las páginas y recursos clasificados como públicos están disponibles sin autenticación.",
+      "Acceso"
+    ],
+    [
+      "¿El CIF funciona como contraseña?",
+      "No. El CIF es un identificador institucional. La plataforma nunca lo trata como contraseña.",
+      "Seguridad"
+    ],
+    [
+      "¿Cómo accedo a recursos por suscripción?",
+      "Cuando un recurso requiera permiso, el portal te dirigirá al proveedor institucional de identidad. La integración definitiva está pendiente.",
+      "Recursos digitales"
+    ]
+  ] as const;
+
+  let sortOrder = 0;
+  for (const [question, answer, categoryName] of faqs) {
+    const existing = await prisma.faqEntry.findFirst({ where: { question } });
+    if (!existing) {
+      await prisma.faqEntry.create({
+        data: {
+          question,
+          answer,
+          category: categoryName,
+          sortOrder: sortOrder++,
+          status: "PUBLISHED",
+          publishedAt,
+          isDevelopmentSeed: true
+        }
+      });
+    }
+  }
+
+  const theses = [
+    {
+      externalId: "dev-thesis-001",
+      slug: "arquitectura-bioclimatica-campus-universitario",
+      title: "Estrategias bioclimáticas para espacios universitarios en Managua",
+      abstract:
+        "Referencia sintética creada para validar descubrimiento, filtros y detalle sin utilizar información personal real.",
+      authors: ["Autoría ficticia de desarrollo"],
+      faculty: "Ingeniería y Arquitectura",
+      year: 2025,
+      keywords: ["arquitectura", "sostenibilidad", "Managua"]
+    },
+    {
+      externalId: "dev-thesis-002",
+      slug: "alfabetizacion-informacional-educacion-superior",
+      title: "Alfabetización informacional en la educación superior",
+      abstract:
+        "Registro sintético para probar la futura integración con el repositorio institucional.",
+      authors: ["Autoría ficticia de desarrollo"],
+      faculty: "Ciencias Jurídicas, Humanidades y Relaciones Internacionales",
+      year: 2024,
+      keywords: ["biblioteca", "educación", "información"]
+    }
+  ];
+
+  for (const thesis of theses) {
+    await prisma.thesisReference.upsert({
+      where: { externalId: thesis.externalId },
+      update: {},
+      create: {
+        ...thesis,
+        sourceUrl: "https://acervo.uam.edu.ni/",
+        isDevelopmentSeed: true
+      }
+    });
+  }
+
+  for (const provider of ["catalog", "theses", "journals"]) {
+    await prisma.integrationStatus.upsert({
+      where: { provider },
+      update: {},
+      create: {
+        provider,
+        state: "development",
+        message: "Adaptador de desarrollo; integración institucional pendiente"
+      }
+    });
+  }
+}
+
+seed()
+  .then(async () => prisma.$disconnect())
+  .catch(async (error: unknown) => {
+    console.error("No fue posible cargar los seeds de desarrollo", error);
+    await prisma.$disconnect();
+    process.exitCode = 1;
+  });

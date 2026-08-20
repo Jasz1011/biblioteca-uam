@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+coverage
+packages/database/src/generated
+apps/kiosk/.dart_tool
+apps/kiosk/build
+pnpm-lock.yaml
+PROMPT_MAESTRO_CODEX_BIBLIOTECA_UAM.md
+.corepack
+apps/kiosk
