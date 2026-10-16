@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 import { EmptyShelf, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
+import { apiData } from "@/lib/api";
 import { researchSectionLinks, searchableDirectory } from "@/lib/official-content";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Buscar",
-  description: "Buscá secciones verificadas del portal de la Biblioteca UAM.",
+  description: "Buscá contenido público y secciones verificadas de la Biblioteca UAM.",
   alternates: { canonical: "/buscar" }
 };
+
+interface PublicSearchResult {
+  id: string;
+  type: string;
+  title: string;
+  description: string;
+  href: string;
+}
 
 function normalize(value: string) {
   return value
@@ -24,29 +35,62 @@ export default async function SearchPage({
   const rawQuery = Array.isArray(params.q) ? (params.q[0] ?? "") : (params.q ?? "");
   const query = rawQuery.trim();
   const normalizedQuery = normalize(query);
-  const results =
+
+  const directoryResults =
     query.length >= 2
-      ? searchableDirectory.filter((item) =>
-          normalize(`${item.label} ${item.href.replaceAll("-", " ")}`).includes(normalizedQuery)
-        )
+      ? searchableDirectory
+          .filter((item) =>
+            normalize(`${item.label} ${item.href.replaceAll("-", " ")}`).includes(normalizedQuery)
+          )
+          .map((item) => ({
+            title: item.label,
+            description: "Acceso verificado dentro del portal de la Biblioteca UAM.",
+            meta: "Sección",
+            href: item.href,
+            action: "Abrí la página",
+            ...(item.external ? { external: true } : {})
+          }))
       : [];
+
+  let contentResults: PublicSearchResult[] = [];
+  if (query.length >= 2) {
+    try {
+      contentResults = await apiData<PublicSearchResult[]>(
+        `/search?q=${encodeURIComponent(query)}`
+      );
+    } catch {
+      contentResults = [];
+    }
+  }
+
+  const knownDestinations = new Set(contentResults.map((item) => item.href));
+  const results = [
+    ...contentResults.map((item) => ({
+      title: item.title,
+      description: item.description,
+      meta: item.type,
+      href: item.href,
+      action: "Abrí el contenido"
+    })),
+    ...directoryResults.filter((item) => !knownDestinations.has(item.href))
+  ];
 
   return (
     <PageShell
-      eyebrow="Directorio del portal"
+      eyebrow="Búsqueda pública"
       title="¿Qué necesitás encontrar?"
-      description="Buscá páginas y accesos verificados de la Biblioteca Pablo Antonio Cuadra."
+      description="Buscá contenido publicado y accesos verificados de la Biblioteca Pablo Antonio Cuadra."
       sectionLinks={researchSectionLinks}
       variant="directory"
     >
       <PageSection
         eyebrow="Búsqueda"
-        title="Escribí una sección o servicio"
-        description="Probá con recursos, catálogo, asesorías, contacto o preguntas frecuentes."
+        title="Escribí una sección, servicio o contenido"
+        description="La consulta combina el contenido público de la plataforma con su directorio verificado."
       >
         <form className="search-form" action="/buscar" method="get" role="search">
           <label className="sr-only" htmlFor="directory-search">
-            Buscar en el directorio de la Biblioteca
+            Buscar en el contenido público de la Biblioteca
           </label>
           <input
             className="ui-input"
@@ -57,7 +101,7 @@ export default async function SearchPage({
             minLength={2}
             required
             autoComplete="off"
-            placeholder="Ejemplo: catálogo, asesorías o contacto"
+            placeholder="Ejemplo: catálogo, evento, asesoría o tesis"
           />
           <button className="ui-button ui-button--primary" type="submit">
             Buscar
@@ -67,26 +111,16 @@ export default async function SearchPage({
         <div aria-live="polite">
           {!query ? (
             <EmptyShelf title="Empezá por una palabra">
-              Escribí al menos dos caracteres para recorrer el directorio del portal.
+              Escribí al menos dos caracteres para buscar en el portal.
             </EmptyShelf>
           ) : query.length < 2 ? (
             <EmptyShelf title="Necesitamos un poco más">
               Escribí al menos dos caracteres para realizar la búsqueda.
             </EmptyShelf>
           ) : results.length ? (
-            <LinkLedger
-              label={`Resultados para ${query}`}
-              items={results.map((item) => ({
-                title: item.label,
-                description: "Acceso verificado dentro del portal de la Biblioteca UAM.",
-                meta: "Sección",
-                href: item.href,
-                action: "Abrí la página",
-                ...(item.external ? { external: true } : {})
-              }))}
-            />
+            <LinkLedger label={`Resultados para ${query}`} items={results} />
           ) : (
-            <EmptyShelf title="No encontramos esa sección">
+            <EmptyShelf title="No encontramos contenido coincidente">
               Probá con un término más general o revisá los accesos sugeridos en esta página.
             </EmptyShelf>
           )}
