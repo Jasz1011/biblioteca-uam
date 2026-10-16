@@ -15,6 +15,8 @@ reemplazar componentes del Hito 1.
 
 ## Alcance de la versión de predefensa
 
+La fuente de verdad resumida para el código está en [`docs/THESIS_SCOPE.md`](docs/THESIS_SCOPE.md).
+
 La versión presentada se ajusta a los objetivos, alcances y requisitos de los capítulos I y IV.
 Incluye acceso centralizado, contenidos públicos, búsqueda, autenticación OIDC, validación y
 control de permisos. No presenta como funciones terminadas la gestión editorial, el Centro de
