@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import { Gateway, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
-import {
-  catalogUrl,
-  discoverySectionLinks,
-  institutionalAccessUrl,
-  subscriptionDatabases
-} from "@/lib/official-content";
+import { catalogUrl, discoverySectionLinks, subscriptionDatabases } from "@/lib/official-content";
 
 export const metadata: Metadata = {
   title: "Material bibliográfico",
@@ -33,9 +28,9 @@ export default function BibliographicMaterialPage() {
             title: database.name,
             description: database.description,
             meta: database.area,
-            href: database.href,
-            action: `Abrí ${database.name}`,
-            external: true
+            href: `/api/access/resources/${database.id}`,
+            action: `Ingresá a ${database.name}`,
+            external: false
           }))}
         />
       </PageSection>
@@ -46,8 +41,7 @@ export default function BibliographicMaterialPage() {
         description="Usá el ingreso institucional de Biblioteca. Para localizar libros y materiales físicos, consultá el catálogo bibliográfico."
         primary={{
           label: "Ingresá con acceso institucional",
-          href: institutionalAccessUrl,
-          external: true
+          href: "/api/auth/login?returnTo=/material-bibliografico"
         }}
         secondary={{
           label: "Abrí el catálogo",

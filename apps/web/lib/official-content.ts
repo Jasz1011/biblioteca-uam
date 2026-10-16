@@ -53,6 +53,7 @@ export const communitySectionLinks: PageLink[] = [
 
 export const subscriptionDatabases = [
   {
+    id: "vlex",
     name: "vLex",
     area: "Derecho",
     description: "Información jurídica, normativa y jurisprudencia para consulta académica.",
@@ -63,6 +64,7 @@ export const subscriptionDatabases = [
     logoTreatment: "direct"
   },
   {
+    id: "digitalia",
     name: "DIGITALIA",
     area: "Libros y revistas",
     description: "Colecciones académicas en español para lectura e investigación.",
@@ -73,6 +75,7 @@ export const subscriptionDatabases = [
     logoTreatment: "framed"
   },
   {
+    id: "elibro",
     name: "eLibro",
     area: "Biblioteca digital",
     description: "Libros académicos y textos de apoyo disponibles mediante suscripción.",
@@ -83,6 +86,7 @@ export const subscriptionDatabases = [
     logoTreatment: "framed"
   },
   {
+    id: "ebscohost",
     name: "EBSCOhost",
     area: "Investigación académica",
     description: "Artículos, revistas y bases especializadas para trabajos de investigación.",
@@ -93,6 +97,7 @@ export const subscriptionDatabases = [
     logoTreatment: "framed"
   },
   {
+    id: "ebooks-7-24",
     name: "eBooks 7/24",
     area: "Libros electrónicos",
     description: "Libros electrónicos en español para estudio, docencia y consulta.",
@@ -103,6 +108,7 @@ export const subscriptionDatabases = [
     logoTreatment: "framed"
   },
   {
+    id: "accessmedicina",
     name: "AccessMedicina",
     area: "Ciencias de la salud",
     description: "Libros, referencias y recursos especializados para el área médica.",
@@ -382,8 +388,8 @@ export const searchableDirectory = [
   { label: "Accesibilidad", href: "/accesibilidad" },
   ...subscriptionDatabases.map((database) => ({
     label: database.name,
-    href: database.href,
-    external: true
+    href: `/api/access/resources/${database.id}`,
+    external: false
   })),
   ...openAccessAreas.map((area) => ({ label: area, href: "/busqueda", external: false }))
 ].filter(

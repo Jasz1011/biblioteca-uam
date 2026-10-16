@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Gateway, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
 import { apiData } from "@/lib/api";
-import { libraryServices, serviceSectionLinks, suggestionsFormUrl } from "@/lib/official-content";
+import { libraryServices } from "@/lib/official-content";
 import type { Service } from "@/lib/types";
+import { ServicesExperience } from "./services-experience";
+import type { ServiceEntry, ServiceGroup } from "./service-explorer";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +14,27 @@ export const metadata: Metadata = {
   alternates: { canonical: "/servicios" }
 };
 
+function groupFor(meta: string): ServiceGroup {
+  const normalized = meta.toLocaleLowerCase("es-NI");
+  if (normalized.includes("espacio") || normalized.includes("sala")) return "spaces";
+  if (
+    normalized.includes("coleccion") ||
+    normalized.includes("recurso") ||
+    normalized.includes("publicacion")
+  ) {
+    return "information";
+  }
+  return "guidance";
+}
+
 export default async function ServicesPage() {
   const publishedServices = await apiData<Service[]>("/services").catch(() => []);
   const officialDestinations = new Set(libraryServices.map((service) => service.href));
-  const services = [
-    ...libraryServices,
+  const services: ServiceEntry[] = [
+    ...libraryServices.map((service) => ({
+      ...service,
+      group: groupFor(service.meta)
+    })),
     ...publishedServices
       .filter(
         (service) =>
@@ -31,44 +48,10 @@ export default async function ServicesPage() {
         description: service.summary,
         meta: service.audience,
         href: `/servicios/${service.slug}`,
-        action: "Conocé el servicio"
+        action: "Conocé el servicio",
+        group: groupFor(service.audience)
       }))
   ];
 
-  return (
-    <PageShell
-      eyebrow="Acompañamiento"
-      title="Servicios para estudiar, investigar y crear"
-      description="Encontrá orientación, espacios, formación y recursos para avanzar en tu trabajo académico."
-      image={{
-        src: "/images/uam-library/estudiantes-biblioteca.jpg",
-        alt: "Estudiantes de la UAM trabajando juntos en la Biblioteca",
-        width: 1248,
-        height: 624,
-        caption: "Acompañamiento para la comunidad UAM"
-      }}
-      sectionLinks={serviceSectionLinks}
-      variant="directory"
-    >
-      <PageSection
-        eyebrow="Directorio"
-        title="Elegí el apoyo que necesitás"
-        description="Cada acceso explica el servicio y te lleva al canal correspondiente."
-      >
-        <LinkLedger items={services} label="Servicios de la Biblioteca" />
-      </PageSection>
-
-      <Gateway
-        eyebrow="Sugerencias bibliográficas"
-        title="Ayudanos a ampliar la colección"
-        description="Proponé libros, recursos digitales u otras obras para que la Biblioteca evalúe su incorporación."
-        primary={{
-          label: "Sugerí una obra",
-          href: suggestionsFormUrl,
-          external: true
-        }}
-        secondary={{ label: "Hablá con Biblioteca", href: "/contacto" }}
-      />
-    </PageShell>
-  );
+  return <ServicesExperience services={services} />;
 }

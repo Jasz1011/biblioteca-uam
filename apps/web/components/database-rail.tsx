@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, ExternalLink, Pause, Play } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
-import { institutionalAccessUrl, subscriptionDatabases } from "@/lib/official-content";
+import { subscriptionDatabases } from "@/lib/official-content";
 
 const databases = subscriptionDatabases;
 const autoPlayDelay = 6500;
@@ -177,14 +177,8 @@ export function DatabaseRail() {
           <small>{activeDatabase.area}</small>
         </p>
 
-        <a
-          className="database-carousel__institutional"
-          href={institutionalAccessUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Acceso institucional UAM
-          <ExternalLink aria-hidden="true" />
+        <a className="database-carousel__institutional" href="/api/auth/login?returnTo=/recursos">
+          Iniciar sesión UAM
         </a>
 
         <div className="database-carousel__controls" aria-label="Controles del carrusel">
@@ -240,10 +234,8 @@ export function DatabaseRail() {
             data-active={index === activeIndex}
           >
             <a
-              href={database.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${database.name}: abrir sitio oficial en una pestaña nueva`}
+              href={`/api/access/resources/${database.id}`}
+              aria-label={`${database.name}: autenticar y abrir el sitio oficial`}
             >
               <span className="database-carousel__logo" aria-hidden="true">
                 <span

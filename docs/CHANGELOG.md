@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-10-15 — Cambios locales pendientes de aprobación
+
+- Se añadió estado visible de sesión y cierre de sesión en la cabecera.
+- Los enlaces a bases suscritas ya no evitan la autorización: pasan por una ruta permitida que
+  exige sesión OIDC y comprueba `portal:access` en la API antes de redirigir al proveedor.
+- Se incorporaron estados explícitos para falta de permiso, proveedor desconocido y servicio de
+  autorización no disponible.
+
 ## 2026-10-15 — Alineación definitiva con la tesis
 
 - Se adoptó `THESIS_SCOPE.md` como fuente normativa y se conservó exactamente el diseño público
