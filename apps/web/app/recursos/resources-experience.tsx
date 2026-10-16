@@ -197,7 +197,7 @@ export function ResourcesExperience({
                 suscripción dentro o fuera del campus.
               </p>
               <a href="/api/auth/login?returnTo=/recursos">
-                Iniciar sesión institucional <span aria-hidden="true">→</span>
+                Acceso institucional <span aria-hidden="true">→</span>
               </a>
             </div>
           </Reveal>

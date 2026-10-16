@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { accessFailureState } from "@/lib/access-authorization";
 import { getSession, publicSiteOrigin } from "@/lib/auth";
 import { subscriptionDatabases } from "@/lib/official-content";
 
@@ -40,17 +41,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     return NextResponse.redirect(portalUrl("/acceso?estado=servicio-no-disponible"));
   }
 
-  if (authorization.status === 401) {
-    const login = portalUrl("/api/auth/login");
-    login.searchParams.set("returnTo", returnTo);
-    return NextResponse.redirect(login);
-  }
-  if (authorization.status === 403) {
-    return NextResponse.redirect(portalUrl("/acceso?estado=sin-permiso"));
-  }
-  if (!authorization.ok) {
-    return NextResponse.redirect(portalUrl("/acceso?estado=servicio-no-disponible"));
-  }
+  const failureState = accessFailureState(authorization.status);
+  if (failureState) return NextResponse.redirect(portalUrl(`/acceso?estado=${failureState}`));
 
   return NextResponse.redirect(resource.href);
 }

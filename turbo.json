@@ -10,7 +10,22 @@
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "env": [
+        "API_INTERNAL_URL",
+        "API_PUBLIC_URL",
+        "APP_ENV",
+        "DATABASE_URL",
+        "NEXT_PUBLIC_SITE_URL",
+        "OIDC_API_AUDIENCE",
+        "OIDC_CLIENT_ID",
+        "OIDC_INTERNAL_ISSUER",
+        "OIDC_ISSUER",
+        "OIDC_REDIRECT_URI",
+        "REDIS_URL",
+        "SESSION_SECRET",
+        "WEB_ORIGIN"
+      ]
     },
     "lint": {
       "dependsOn": ["^build"]

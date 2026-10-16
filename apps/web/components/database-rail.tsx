@@ -178,7 +178,7 @@ export function DatabaseRail() {
         </p>
 
         <a className="database-carousel__institutional" href="/api/auth/login?returnTo=/recursos">
-          Iniciar sesión UAM
+          Acceso institucional
         </a>
 
         <div className="database-carousel__controls" aria-label="Controles del carrusel">

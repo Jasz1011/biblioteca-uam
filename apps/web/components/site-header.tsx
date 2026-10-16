@@ -110,7 +110,7 @@ export function SiteHeader() {
                 className="login-link"
                 href={`/api/auth/login?returnTo=${encodeURIComponent(pathname || "/")}`}
               >
-                <LogIn size={17} aria-hidden="true" /> <span>Iniciar sesión</span>
+                <LogIn size={17} aria-hidden="true" /> <span>Acceso institucional</span>
               </a>
             )}
             <button
@@ -167,7 +167,7 @@ export function SiteHeader() {
                   className="mobile-menu__login"
                   href={`/api/auth/login?returnTo=${encodeURIComponent(pathname || "/")}`}
                 >
-                  Iniciar sesión
+                  Acceso institucional
                 </a>
               )}
             </div>

@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
   if (!transaction || !code || !state || state !== transaction.state) {
-    return NextResponse.redirect(new URL("/?authError=invalid_transaction", siteOrigin));
+    return NextResponse.redirect(new URL("/acceso?estado=transaccion-invalida", siteOrigin));
   }
 
   const redirectUri = process.env.OIDC_REDIRECT_URI ?? `${siteOrigin}/api/auth/callback`;
@@ -45,15 +45,15 @@ export async function GET(request: NextRequest) {
       signal: AbortSignal.timeout(8_000)
     });
   } catch {
-    return NextResponse.redirect(new URL("/?authError=identity_unavailable", siteOrigin));
+    return NextResponse.redirect(new URL("/acceso?estado=servicio-no-disponible", siteOrigin));
   }
 
   if (!tokenResponse.ok) {
-    return NextResponse.redirect(new URL("/?authError=token_exchange", siteOrigin));
+    return NextResponse.redirect(new URL("/acceso?estado=identidad-invalida", siteOrigin));
   }
   const tokens = (await tokenResponse.json()) as TokenResponse;
   if (!tokens.access_token || !tokens.id_token) {
-    return NextResponse.redirect(new URL("/?authError=missing_token", siteOrigin));
+    return NextResponse.redirect(new URL("/acceso?estado=identidad-invalida", siteOrigin));
   }
 
   const jwks = createRemoteJWKSet(new URL(`${internalIssuer()}/protocol/openid-connect/certs`));
@@ -91,6 +91,6 @@ export async function GET(request: NextRequest) {
     store.delete(TRANSACTION_COOKIE);
     return NextResponse.redirect(new URL(transaction.returnTo, siteOrigin));
   } catch {
-    return NextResponse.redirect(new URL("/?authError=invalid_identity", siteOrigin));
+    return NextResponse.redirect(new URL("/acceso?estado=identidad-invalida", siteOrigin));
   }
 }
