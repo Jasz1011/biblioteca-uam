@@ -1,8 +1,6 @@
 # Plataforma Digital de la Biblioteca UAM
 
-Fundación del nuevo portal de la Biblioteca Pablo Antonio Cuadra de la Universidad
-Americana (UAM), Managua. El repositorio contiene el portal público, API modular,
-backoffice de contenido, worker, base del kiosco Flutter y herramientas de migración.
+Plataforma web integrada para centralizar el acceso a los servicios digitales seleccionados de la Biblioteca Pablo Antonio Cuadra de la Universidad Americana (UAM), Managua. La versión evaluable comprende el portal público, la API modular, PostgreSQL, búsqueda pública y autenticación OIDC.
 
 ## Estado
 
@@ -14,6 +12,15 @@ afirma una integración productiva con la UAM ni una validación formal de marca
 El estado construido, la evidencia de aceptación y el punto exacto para continuar están
 en [`docs/HITO_1_HANDOFF.md`](docs/HITO_1_HANDOFF.md). Consultarlo antes de rehacer o
 reemplazar componentes del Hito 1.
+
+## Alcance de la versión de predefensa
+
+La versión presentada se ajusta a los objetivos, alcances y requisitos de los capítulos I y IV.
+Incluye acceso centralizado, contenidos públicos, búsqueda, autenticación OIDC, validación y
+control de permisos. No presenta como funciones terminadas la gestión editorial, el Centro de
+Operaciones, las visitas, la actividad digital, los kioscos, OCR, Koha ni otras integraciones
+institucionales no confirmadas. El código experimental de esas líneas permanece aislado para no
+perder trabajo, pero sus rutas no forman parte de la versión evaluable.
 
 ## Requisitos
 
