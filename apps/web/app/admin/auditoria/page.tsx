@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { EmptyState, ErrorState } from "@biblioteca-uam/ui";
+import { OperationsError } from "@/components/operations-error";
+import { OperationsEmpty, OperationsPageHeader } from "@/components/operations-ui";
 import { adminApi } from "@/lib/admin-api";
+import { formatOperationsDateTime } from "@/lib/operations";
 
 export const metadata: Metadata = { title: "Auditoría" };
 interface Audit {
@@ -12,19 +14,28 @@ interface Audit {
   correlationId?: string | null;
   createdAt: string;
 }
+
+function humanize(value: string): string {
+  return value
+    .replaceAll("_", " ")
+    .replaceAll(".", " · ")
+    .replace(/^./, (letter) => letter.toUpperCase());
+}
+
 export default async function AuditPage() {
   try {
     const { data } = await adminApi<{ data: Audit[] }>("audit");
     return (
       <>
-        <div className="admin-title">
-          <p className="ui-eyebrow">Trazabilidad</p>
-          <h1>Auditoría editorial</h1>
-          <p>Últimas cien mutaciones registradas por la API.</p>
-        </div>
+        <OperationsPageHeader
+          eyebrow="Trazabilidad"
+          title="Registro de auditoría"
+          description="Acciones relevantes confirmadas por la API. Los identificadores técnicos permiten investigar un incidente sin exponer credenciales ni datos personales."
+        />
         {data.length ? (
-          <div style={{ overflowX: "auto" }}>
-            <table className="audit-table">
+          <div className="operations-table-wrap">
+            <table className="operations-table">
+              <caption className="sr-only">Acciones administrativas recientes</caption>
               <thead>
                 <tr>
                   <th>Fecha</th>
@@ -38,39 +49,41 @@ export default async function AuditPage() {
                 {data.map((item) => (
                   <tr key={item.id}>
                     <td>
-                      {new Intl.DateTimeFormat("es-NI", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                        timeZone: "America/Managua"
-                      }).format(new Date(item.createdAt))}
+                      <time dateTime={item.createdAt}>
+                        {formatOperationsDateTime(item.createdAt)}
+                      </time>
                     </td>
-                    <td>{item.action}</td>
+                    <td>{humanize(item.action)}</td>
                     <td>
-                      {item.entityType}
-                      <br />
+                      <strong>{humanize(item.entityType)}</strong>
                       <small>{item.entityId}</small>
                     </td>
-                    <td>{item.actorSubject}</td>
-                    <td>{item.correlationId ?? "—"}</td>
+                    <td>
+                      <strong>Identidad protegida</strong>
+                      <small>{item.actorSubject}</small>
+                    </td>
+                    <td>
+                      <code>{item.correlationId ?? "—"}</code>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState title="Sin acciones registradas">
-            Las mutaciones editoriales aparecerán aquí.
-          </EmptyState>
+          <OperationsEmpty>Las acciones administrativas aparecerán aquí.</OperationsEmpty>
         )}
       </>
     );
   } catch {
     return (
       <>
-        <div className="admin-title">
-          <h1>Auditoría</h1>
-        </div>
-        <ErrorState>No fue posible cargar la bitácora.</ErrorState>
+        <OperationsPageHeader
+          eyebrow="Trazabilidad"
+          title="Registro de auditoría"
+          description="Acciones relevantes confirmadas por la API."
+        />
+        <OperationsError title="No pudimos cargar el registro de auditoría" />
       </>
     );
   }

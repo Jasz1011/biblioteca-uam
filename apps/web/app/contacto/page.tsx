@@ -1,55 +1,87 @@
 import type { Metadata } from "next";
-import { Clock3, MapPin, Phone } from "lucide-react";
-import { Alert } from "@biblioteca-uam/ui";
-import { PageShell } from "@/components/page-shell";
+import {
+  Gateway,
+  PageNote,
+  PageSection,
+  PageShell,
+  ReadingBlock,
+  ReadingColumns
+} from "@/components/page-shell";
+import { libraryHours, librarySectionLinks, officialLibraryUrl } from "@/lib/official-content";
 
 export const metadata: Metadata = {
-  title: "Contacto",
-  description: "Ubicación y canales públicos de la Biblioteca Pablo Antonio Cuadra.",
+  title: "Contacto y horarios",
+  description: "Dirección, PBX y horarios públicos de la Biblioteca Pablo Antonio Cuadra.",
   alternates: { canonical: "/contacto" }
 };
+
 export default function ContactPage() {
   return (
     <PageShell
-      eyebrow="Conversemos"
-      title="Estamos para ayudarte a encontrar el siguiente paso"
-      description="Visitá la Biblioteca Pablo Antonio Cuadra o comunicate por los canales de la Universidad Americana."
+      eyebrow="Biblioteca Pablo Antonio Cuadra"
+      title="Contacto y horarios"
+      description="Datos públicos para ubicar la Biblioteca en el campus de la Universidad Americana y comunicarse por la central telefónica."
+      sectionLinks={librarySectionLinks}
+      variant="directory"
     >
-      <div className="contact-grid">
-        <article className="contact-card">
-          <MapPin aria-hidden="true" />
-          <h2>Visitanos</h2>
-          <p>
-            Costado noroeste Camino de Oriente
-            <br />
-            Managua, Nicaragua
-          </p>
-        </article>
-        <article className="contact-card">
-          <Phone aria-hidden="true" />
-          <h2>Llamanos</h2>
-          <p>
-            <a href="tel:+50522783800">+505 2278-3800</a>
-          </p>
-        </article>
-        <article className="contact-card">
-          <Clock3 aria-hidden="true" />
-          <h2>Horarios</h2>
-          <p>
-            Lunes y martes: 7:00 a. m.–7:00 p. m.
-            <br />
-            Miércoles a viernes: 7:00 a. m.–6:00 p. m.
-            <br />
-            Sábado: 8:00 a. m.–12:00 p. m.
-          </p>
-        </article>
-      </div>
-      <div className="section-alert">
-        <Alert title="Antes de visitarnos">
-          El horario puede variar en días feriados o actividades institucionales. Si necesitás una
-          sala o asesoría especializada, comunicate con anticipación.
-        </Alert>
-      </div>
+      <PageSection
+        eyebrow="Ubicación y teléfono"
+        title="Cómo encontrarnos"
+        description="La dirección y el PBX corresponden a la Universidad Americana en Managua."
+      >
+        <ReadingColumns>
+          <ReadingBlock title="Campus UAM">
+            <p>
+              Costado noroeste Camino de Oriente
+              <br />
+              Managua, Nicaragua
+            </p>
+          </ReadingBlock>
+          <ReadingBlock title="PBX institucional">
+            <p>
+              <a href="tel:+50522783800">+(505) 2278-3800</a>
+            </p>
+          </ReadingBlock>
+        </ReadingColumns>
+      </PageSection>
+
+      <PageSection
+        eyebrow="Atención presencial"
+        title="Horario de Biblioteca"
+        description="Horario publicado para la atención regular."
+      >
+        <ReadingColumns>
+          <ReadingBlock title="Entre semana">
+            <ul>
+              {libraryHours.slice(0, 2).map((schedule) => (
+                <li key={schedule}>{schedule}</li>
+              ))}
+            </ul>
+          </ReadingBlock>
+          <ReadingBlock title="Sábado">
+            <ul>
+              {libraryHours.slice(2).map((schedule) => (
+                <li key={schedule}>{schedule}</li>
+              ))}
+            </ul>
+          </ReadingBlock>
+        </ReadingColumns>
+      </PageSection>
+
+      <Gateway
+        eyebrow="Fuente institucional"
+        title="Sitio oficial de Biblioteca"
+        description="Consultá el sitio institucional para acceder a sus recursos y comunicaciones públicas."
+        primary={{ label: "Visitar Biblioteca UAM", href: officialLibraryUrl, external: true }}
+        secondary={{ label: "Preguntas frecuentes", href: "/preguntas-frecuentes" }}
+      />
+
+      <PageNote title="Cambios de horario">
+        <p>
+          La atención puede variar durante feriados o actividades institucionales. Confirmá el
+          horario por el PBX antes de una visita en esas fechas.
+        </p>
+      </PageNote>
     </PageShell>
   );
 }

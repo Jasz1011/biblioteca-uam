@@ -1,24 +1,24 @@
 "use client";
 
-import { ArrowRight, BookOpenText, Database, Search, University } from "lucide-react";
+import { ArrowRight, BookOpenText, Database, Headphones, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const scopes = [
   {
     id: "portal",
     label: "Todo el portal",
-    detail: "Servicios y recursos",
+    detail: "Páginas y servicios",
     action: "/buscar",
-    placeholder: "Título, autor, tema o recurso",
+    placeholder: "Página, servicio o recurso",
     icon: Search
   },
   {
-    id: "tesis",
-    label: "Tesis UAM",
-    detail: "Repositorio académico",
-    action: "/tesis",
-    placeholder: "Tema, título o facultad",
-    icon: University
+    id: "servicios",
+    label: "Servicios",
+    detail: "Asesorías, formación y espacios",
+    action: "/buscar",
+    placeholder: "Asesoría, capacitación o sala",
+    icon: Headphones
   },
   {
     id: "recursos",
@@ -56,7 +56,7 @@ export function SearchHub() {
       <div className="search-hub__heading">
         <div>
           <BookOpenText aria-hidden="true" />
-          <h2 id="home-search-title">Buscar en la Biblioteca</h2>
+          <h2 id="home-search-title">¿Qué necesitás encontrar?</h2>
         </div>
         <span className="search-hub__shortcut" aria-hidden="true">
           Presioná <kbd>/</kbd>
@@ -80,7 +80,7 @@ export function SearchHub() {
             required
           />
           <button type="submit">
-            <span>Buscar</span>
+            <span>Buscá</span>
             <ArrowRight aria-hidden="true" />
           </button>
         </div>

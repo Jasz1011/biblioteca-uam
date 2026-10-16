@@ -1,50 +1,46 @@
 import type { Metadata } from "next";
-import { Accordion, EmptyState, ErrorState } from "@biblioteca-uam/ui";
-import { PageShell } from "@/components/page-shell";
-import { apiData } from "@/lib/api";
-import type { Faq } from "@/lib/types";
+import { Gateway, PageSection, PageShell, QuestionList } from "@/components/page-shell";
+import { librarySectionLinks, verifiedFaqs } from "@/lib/official-content";
 
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Preguntas frecuentes",
-  description: "Respuestas sobre acceso, servicios y recursos de la Biblioteca UAM.",
+  description: "Respuestas verificadas sobre servicios y recursos de la Biblioteca UAM.",
   alternates: { canonical: "/preguntas-frecuentes" }
 };
-export default async function FaqPage() {
-  try {
-    const items = await apiData<Faq[]>("/faq");
-    return (
-      <PageShell
-        eyebrow="Ayuda"
-        title="Respuestas claras para seguir avanzando"
-        description="Información sobre acceso, recursos y seguridad en la nueva plataforma."
-      >
-        {items.length ? (
-          <div className="faq-list">
-            <Accordion
-              items={items.map((item) => ({
-                title: item.question,
-                content: (
-                  <>
-                    <span className="ui-eyebrow">{item.category}</span>
-                    <p>{item.answer}</p>
-                  </>
-                )
-              }))}
-            />
-          </div>
-        ) : (
-          <EmptyState title="No hay preguntas publicadas">
-            Si necesitás ayuda, escribinos o visitá la biblioteca.
-          </EmptyState>
-        )}
-      </PageShell>
-    );
-  } catch {
-    return (
-      <PageShell title="Preguntas frecuentes" description="Ayuda">
-        <ErrorState>No fue posible cargar las respuestas.</ErrorState>
-      </PageShell>
-    );
-  }
+
+const categories = Array.from(new Set(verifiedFaqs.map((item) => item.category)));
+
+export default function FaqPage() {
+  return (
+    <PageShell
+      eyebrow="Ayuda"
+      title="Respuestas para usar mejor la Biblioteca"
+      description="Consultá información sobre servicios, préstamos, recursos digitales y donaciones."
+      sectionLinks={librarySectionLinks}
+      variant="directory"
+    >
+      {categories.map((category) => {
+        const questions = verifiedFaqs.filter((item) => item.category === category);
+
+        return (
+          <PageSection
+            key={category}
+            eyebrow="Preguntas frecuentes"
+            title={category}
+            description={`${questions.length} ${questions.length === 1 ? "respuesta disponible" : "respuestas disponibles"}.`}
+          >
+            <QuestionList label={`Preguntas sobre ${category}`} items={questions} />
+          </PageSection>
+        );
+      })}
+
+      <Gateway
+        eyebrow="Atención personal"
+        title="¿Tu pregunta necesita contexto?"
+        description="Contactá al equipo de Biblioteca para recibir orientación sobre tu caso."
+        primary={{ label: "Contactá a la Biblioteca", href: "/contacto" }}
+        secondary={{ label: "Explorá los servicios", href: "/servicios" }}
+      />
+    </PageShell>
+  );
 }

@@ -41,6 +41,7 @@ Usar dependencias en contenedores y aplicaciones desde el workspace:
 Copy-Item .env.example .env
 corepack pnpm@11.22.0 install --frozen-lockfile
 docker compose up -d postgres redis keycloak minio mailpit
+$env:APP_ENV = "development"
 corepack pnpm@11.22.0 db:generate
 corepack pnpm@11.22.0 db:migrate
 corepack pnpm@11.22.0 db:seed
@@ -66,16 +67,80 @@ Si la base está vacía, ejecutar generación, migración y seed desde el worksp
 usar el portal. `db:migrate` es idempotente para migraciones ya aplicadas; el seed contiene
 solo fixtures de desarrollo identificados.
 
+## Migración y seed del centro de operaciones
+
+La carga local de esta extensión exige declarar explícitamente desarrollo. No ejecutar el seed
+operativo con `APP_ENV` ausente ni reutilizarlo para staging o producción:
+
+```powershell
+$env:APP_ENV = "development"
+corepack pnpm@11.22.0 db:generate
+corepack pnpm@11.22.0 db:migrate
+corepack pnpm@11.22.0 db:seed
+Invoke-RestMethod http://localhost:4000/api/v1/health/ready
+```
+
+La migración crea referencias institucionales minimizadas, kioscos, visitas y eventos digitales.
+El seed es idempotente y vuelve a distribuir la actividad sintética dentro del día actual de
+Managua: 24 referencias ficticias, 4 kioscos, 37 visitas y 49 eventos digitales. Todos llevan
+`isDevelopmentSeed=true`; no contienen CIF, correo, contraseña, token, IP, consulta ni imagen de
+carnet. Nunca usar estos conteos como evidencia institucional.
+
+Si `prisma generate` devuelve `EPERM` al reemplazar un archivo bajo
+`packages/database/src/generated/prisma`, consultar E35. No borrar el cliente generado ni detener
+servicios por suposición: repetir la generación en una sesión autorizada para escribir el
+workspace.
+
+## Acceso local al backoffice operativo
+
+Los endpoints `/api/v1/admin/operations/*` requieren `operations:read` en la API. El realm local
+declara el rol ficticio `library_operator` y una importación nueva lo asigna a
+`editor@biblioteca.local` junto con `content_editor`. Un realm que ya existía antes del cambio no
+se actualiza al modificar `realm-export.json`: comprobar la asignación del rol cuando el API
+responda 403; no relajar el guard ni concederlo fuera de desarrollo.
+
+Las vistas de revisión son `/admin`, `/admin/visitas`, `/admin/actividad-digital`,
+`/admin/solicitudes` y `/admin/dispositivos`. Todas deben indicar si la respuesta es
+`development-seed`, `mixed` o `live`. “Solicitudes” permanece vacía y muestra Koha
+`not-configured`; no existe una acción local para aprobar o rechazar.
+
 ## Direcciones locales
 
-| Servicio      | Dirección                        |
-| ------------- | -------------------------------- |
-| Portal        | `http://localhost:3000`          |
-| API / OpenAPI | `http://localhost:4000/api/docs` |
-| Keycloak      | `http://localhost:8080`          |
-| Mailpit       | `http://localhost:8025`          |
-| MinIO         | `http://localhost:9001`          |
-| PostgreSQL    | `localhost:55433`                |
+| Servicio                | Dirección                        |
+| ----------------------- | -------------------------------- |
+| Portal estable / Docker | `http://localhost:3000`          |
+| Portal de diseño / HMR  | `http://localhost:3001`          |
+| API / OpenAPI           | `http://localhost:4000/api/docs` |
+| Keycloak                | `http://localhost:8080`          |
+| Mailpit                 | `http://localhost:8025`          |
+| MinIO                   | `http://localhost:9001`          |
+| PostgreSQL              | `localhost:55433`                |
+
+### Regla de promoción visual
+
+`localhost:3000` es la referencia estable y `localhost:3001` es el servidor de revisión con HMR.
+No reconstruir, copiar ni reiniciar el primero mientras una propuesta esté pendiente de aprobación.
+Antes de promover 3001, comprobar como mínimo portada, calendario, búsqueda, servicios, recursos,
+modelo y reglamento, material bibliográfico, BiblioDrive, boletines, FAQ, contacto y las vistas
+responsive. La aprobación visual no se infiere de que typecheck, lint o E2E estén verdes.
+
+La portada vigente fue promovida a 3000 con autorización explícita el 21 de agosto de 2026. El
+responsable aprobó el frontend público y administrativo vigente el 15 de octubre de 2026. Esta
+aprobación permite conservar y publicar el código, pero no sustituye la validación formal de marca
+por Comunicación UAM ni autoriza integraciones productivas.
+
+Para una promoción autorizada, construir únicamente la web, iniciarla sin reconstruir dependencias
+y verificar el login sin imprimir cabeceras ni cookies:
+
+```powershell
+docker compose --profile app build web
+docker compose --profile app up -d --no-build web
+Invoke-WebRequest -UseBasicParsing http://localhost:3000
+curl.exe -sS -o NUL -w "%{http_code}" --max-redirs 0 http://localhost:3000/api/auth/login
+```
+
+El resultado esperado es `200` para la portada y `307` para iniciar el flujo OIDC. No volcar todas
+las cabeceras con `curl -I`: la respuesta establece estado OIDC temporal en una cookie.
 
 ## Matriz de verificación
 
@@ -169,6 +234,75 @@ afectado. Los errores ESM de Prisma y enlaces pnpm ya están documentados como E
 Consultar `/api/v1/integrations/status` y el código normalizado. `not-configured` no es un
 resultado vacío: debe mostrarse como integración pendiente. Reintentar solo lecturas
 marcadas `retryable`; no habilitar adaptadores ficticios en producción.
+
+### Iteración visual sin reconstruir Docker
+
+Durante una ronda de diseño, `3000` permanece como referencia estable y `3001` sirve el working
+tree con hot reload. No copiar manualmente cada cambio entre dos proyectos: ambos consumen este
+repositorio en estados de ejecución distintos. Conservar API y dependencias existentes y levantar
+la web en el puerto alterno:
+
+```powershell
+Push-Location apps/web
+$env:NEXT_DIST_DIR = ".next/dev-v4"
+$env:APP_ENV = "development"
+$env:NEXT_PUBLIC_SITE_URL = "http://localhost:3001"
+$env:API_INTERNAL_URL = "http://localhost:4000/api/v1"
+$env:OIDC_ISSUER = "http://localhost:8080/realms/biblioteca-uam"
+$env:OIDC_INTERNAL_ISSUER = "http://localhost:8080/realms/biblioteca-uam"
+$env:OIDC_REDIRECT_URI = "http://localhost:3001/api/auth/callback"
+$env:REDIS_URL = "redis://localhost:6379"
+$env:SESSION_SECRET = "local-development-session-secret-change-before-staging"
+.\node_modules\.bin\next.CMD dev -p 3001
+Pop-Location
+```
+
+Abrir `http://localhost:3001`. Los cambios de React y CSS se aplican al guardar; no ejecutar build
+ni reconstruir imágenes por cada ajuste. Un cambio en `next.config.ts` es una excepción y puede
+reiniciar el servidor de desarrollo automáticamente. Usar las herramientas ya instaladas para
+verificaciones rápidas que no requieren Corepack:
+
+La revisión actual del centro de operaciones se realiza exclusivamente en `localhost:3001`. No
+reconstruir ni promover `localhost:3000` hasta recibir aprobación explícita. El realm ficticio
+autoriza exactamente los callbacks locales de 3000 y 3001; no usar comodines ni desactivar la
+validación. Si 3001 ya estaba activo con el comando anterior, detenerlo normalmente con
+`Ctrl+C` y volverlo a iniciar con estas variables. La cookie de sesión sigue siendo una referencia
+opaca y la API comprueba `operations:read`.
+
+```powershell
+.\node_modules\.bin\prettier.cmd --check apps/web
+.\node_modules\.bin\tsc.cmd --noEmit -p apps/web/tsconfig.json
+```
+
+Para validar producción sin competir con HMR:
+
+```powershell
+Push-Location apps/web
+$env:NEXT_DIST_DIR = ".next/build-v4"
+.\node_modules\.bin\next.CMD build
+Pop-Location
+```
+
+No usar el mismo `NEXT_DIST_DIR` para ambos procesos ni eliminar `.next` mientras alguno siga vivo.
+
+`playwright.config.ts` acepta `PLAYWRIGHT_BASE_URL` y omite sus `webServer` al recibirla. Ejecutar
+la prueba focalizada con una carpeta de resultados nueva si una corrida anterior está bloqueada:
+
+```powershell
+$env:PLAYWRIGHT_BASE_URL = "http://127.0.0.1:3001"
+$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+.\apps\web\node_modules\.bin\playwright.CMD test --grep "database carousel" --output $env:TEMP\biblioteca-uam-playwright-nuevo
+```
+
+`next.config.ts` debe conservar `127.0.0.1` y `localhost` en `allowedDevOrigins`; de lo contrario,
+el documento puede cargar mientras los chunks de cliente reciben 403 y ninguna interacción se
+hidrata. Ante controles inertes, revisar primero la consola y un recurso `/_next/static/chunks/*`.
+
+Antes de usar un `--output`, resolver su ruta absoluta, confirmar que sea un directorio nuevo bajo
+el workspace o el temporal permitido y no apuntar a resultados anteriores. Reservar lint completo,
+build, Docker y toda la matriz E2E para el cierre de una ronda aprobada. Si ningún navegador ya
+instalado es visible desde una sesión restringida, no descargar una copia ni borrar artefactos:
+ejecutar la matriz final una sola vez en el contexto autorizado.
 
 ### Build o herramientas no disponibles
 

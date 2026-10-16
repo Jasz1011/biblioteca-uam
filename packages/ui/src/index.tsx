@@ -205,7 +205,7 @@ export function Toast({ children }: { children: ReactNode }) {
 
 export function Skeleton({ lines = 3 }: { lines?: number }) {
   return (
-    <div className="ui-skeleton" aria-label="Cargando contenido">
+    <div className="ui-skeleton" role="status" aria-label="Cargando contenido">
       {Array.from({ length: lines }, (_, i) => (
         <span key={i} />
       ))}

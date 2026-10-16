@@ -17,24 +17,24 @@ fallos. Incluye los incidentes encontrados durante el Hito 1 para no repetirlos.
 
 ## Comportamiento implementado
 
-| Caso                                  | Respuesta actual                                    | Recuperación esperada                                    |
-| ------------------------------------- | --------------------------------------------------- | -------------------------------------------------------- |
-| Variables inválidas                   | Zod detiene el arranque                             | Corregir entorno; no relajar el esquema                  |
-| Proveedor de desarrollo en producción | Arranque rechazado                                  | Configurar adaptador real y contrato                     |
-| Token ausente, inválido o expirado    | API 401                                             | Renovar la sesión; revisar issuer/audience si persiste   |
-| Rol sin permiso                       | API 403                                             | Corregir asignación en IdP; no ocultar el problema en UI |
-| DTO o campo desconocido               | API 400                                             | Corregir el cliente o contrato                           |
-| Tipo/recurso inexistente              | API 404                                             | Verificar ruta e identificador                           |
-| Versión editorial obsoleta            | API 409                                             | Recargar, comparar y volver a aplicar el cambio          |
-| Fecha requerida ausente               | API 400                                             | Completar la fecha del evento                            |
-| Redis de sesión falla                 | La web falla cerrada y trata la sesión como ausente | Restaurar Redis e iniciar sesión otra vez                |
-| Dependencia de API caída              | `ready` falla; `live` puede continuar en `ok`       | Revisar base/Redis y no enrutar tráfico nuevo            |
-| Proveedor no configurado              | `ProviderResult` con `not-configured`               | Mostrar estado pendiente; no sustituir datos             |
-| Proveedor excede plazo                | Error normalizado previsto como `timeout`           | Reintento limitado solo en lectura segura                |
-| Render de Next.js falla               | Límite global con acción “Intentar de nuevo”        | Reintentar y consultar logs por correlación              |
-| Proxy administrativo excede 8 s       | La solicitud se aborta                              | Revisar API/red; falta normalizarla a 504                |
-| Job BullMQ falla                      | Log estructurado con cola, job y mensaje            | Investigar antes de reencolar                            |
-| Migración insegura                    | CLI se detiene con código de error                  | Corregir opciones/aprobación; no eludir el guard         |
+| Caso                                     | Respuesta actual                                    | Recuperación esperada                                    |
+| ---------------------------------------- | --------------------------------------------------- | -------------------------------------------------------- |
+| Variables inválidas                      | Zod detiene el arranque                             | Corregir entorno; no relajar el esquema                  |
+| Proveedor de desarrollo en producción    | Arranque rechazado                                  | Configurar adaptador real y contrato                     |
+| Token ausente, inválido o expirado       | API 401                                             | Renovar la sesión; revisar issuer/audience si persiste   |
+| Rol sin permiso                          | API 403                                             | Corregir asignación en IdP; no ocultar el problema en UI |
+| DTO o campo desconocido                  | API 400                                             | Corregir el cliente o contrato                           |
+| Tipo/recurso inexistente                 | API 404                                             | Verificar ruta e identificador                           |
+| Versión editorial obsoleta               | API 409                                             | Recargar, comparar y volver a aplicar el cambio          |
+| Fecha requerida ausente                  | API 400                                             | Completar la fecha del evento                            |
+| Redis de sesión falla                    | La web falla cerrada y trata la sesión como ausente | Restaurar Redis e iniciar sesión otra vez                |
+| Dependencia de API caída                 | `ready` falla; `live` puede continuar en `ok`       | Revisar base/Redis y no enrutar tráfico nuevo            |
+| Proveedor no configurado                 | `ProviderResult` con `not-configured`               | Mostrar estado pendiente; no sustituir datos             |
+| Proveedor excede plazo                   | Error normalizado previsto como `timeout`           | Reintento limitado solo en lectura segura                |
+| Render de Next.js falla                  | Límite global con acción “Intentar de nuevo”        | Reintentar y consultar logs por correlación              |
+| BFF administrativo no conecta/excede 8 s | JSON estable 502/504 con correlación                | Revisar API/red mediante `X-Correlation-Id`              |
+| Job BullMQ falla                         | Log estructurado con cola, job y mensaje            | Investigar antes de reencolar                            |
+| Migración insegura                       | CLI se detiene con código de error                  | Corregir opciones/aprobación; no eludir el guard         |
 
 Los errores de proveedor usan los códigos `timeout`, `unavailable`, `invalid-response` y
 `not-configured`, junto con `retryable`, duración y origen cuando existe. Este contrato
@@ -49,9 +49,11 @@ debe conservarse al implementar adaptadores reales.
 - `409`: conflicto de versión optimista.
 - `429`: límite de solicitudes excedido.
 - `500`: defecto no clasificado; registrar correlación y corregir la causa.
-- `502`: respuesta inválida de proveedor externo, por implementar con adaptadores reales.
+- `502`: el BFF administrativo no puede alcanzar la API; también corresponde a una respuesta
+  inválida de un futuro proveedor externo.
 - `503`: dependencia requerida no disponible, por normalizar donde aún aplique.
-- `504`: timeout de proveedor/proxy, pendiente de normalización uniforme.
+- `504`: timeout del BFF administrativo; los futuros adaptadores deben conservar la misma
+  semántica estable.
 
 No devolver `200` con un error oculto. No convertir una caída externa en resultados
 ficticios o vacíos indistinguibles de una búsqueda válida.
@@ -61,6 +63,11 @@ ficticios o vacíos indistinguibles de una búsqueda válida.
 La API acepta únicamente correlaciones de 8 a 80 caracteres con letras, números,
 punto, guion o guion bajo; de lo contrario genera un UUID. El valor se devuelve en
 `X-Correlation-Id` y se registra en la auditoría editorial.
+
+El BFF administrativo aplica la misma validación, propaga la correlación hacia NestJS y la devuelve
+en éxitos y fallos. Una API inalcanzable responde 502 y el timeout de ocho segundos responde 504;
+ambos cuerpos incluyen `correlationId`. Esta normalización está resuelta en el BFF, aunque los
+adaptadores institucionales futuros todavía deberán implementar su propio mapeo de proveedor.
 
 Pino redacta autorización, cookies, tokens, CIF y correo. Todo código nuevo debe añadir
 al redactor cualquier dato sensible adicional. Los mensajes dirigidos al usuario no
@@ -255,10 +262,199 @@ comandos destructivos sin respaldo verificado y autorización.
 - Prevención: las E2E de efectos cliente deben esperar una señal de hidratación o completar una
   interacción real; no resolver carreras agregando esperas temporales arbitrarias.
 
+### E21 — Texto auxiliar del carrusel no cumple contraste
+
+- Síntoma: Axe reporta una relación de 3.36:1 en el contador y los nombres inactivos del índice
+  sobre el fondo turquesa profundo.
+- Causa: blanco con opacidad de `0.62` produce un color compuesto demasiado tenue para texto
+  pequeño, aunque el token de origen sea blanco.
+- Solución: usar blanco sólido en todo texto funcional; reservar la transparencia para líneas y
+  barras decorativas que no comunican información por sí solas.
+- Prevención: validar el color calculado en escritorio y móvil; no usar opacidad para diferenciar
+  estados de texto pequeño sobre fondos de marca.
+
+### E22 — El índice activo salta una tarjeta en escritorio
+
+- Síntoma: al pulsar “siguiente” desde el estado inicial, el nombre activo puede pasar de vLex a
+  eLibro en vez de DIGITALIA, mientras móvil funciona correctamente.
+- Causa: seleccionar la tarjeta cuyo centro queda más próximo al centro del viewport durante cada
+  evento de un scroll suave puede adelantar el estado mientras la animación todavía atraviesa otra
+  tarjeta; los extremos tampoco pueden centrarse fuera del rango desplazable.
+- Solución: calcular para cada tarjeta un destino centrado, limitarlo entre `0` y `maxScroll` y usar
+  una animación breve controlada por `requestAnimationFrame`. Una orden nueva cancela la anterior,
+  los eventos de scroll no reescriben el índice durante la transición y puntero/rueda devuelven el
+  control al gesto manual. Así los extremos tienen posiciones únicas y las tarjetas intermedias
+  quedan centradas.
+- Prevención: probar estado inicial, doble orden rápida, siguiente, selección directa y Fin tanto en
+  escritorio como en móvil; usar una única función de destino para puntero, teclado y gesto táctil.
+
+### E23 — La prueba visual rápida no puede reutilizar Playwright
+
+- Síntoma: la sesión restringida devuelve `EPERM` al reemplazar `.last-run.json` o informa que el
+  ejecutable de Chromium no existe en el perfil de usuario, aunque la matriz completa haya corrido
+  antes en el contexto autorizado.
+- Causa: resultados previos bloqueados y navegador almacenado fuera del workspace visible para la
+  sesión rápida; no es un fallo del carrusel ni del paquete web.
+- Solución: usar una carpeta `--output` nueva para preservar las trazas existentes. Si Chromium
+  continúa sin estar disponible, declarar `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` con un Chrome ya
+  instalado. Si el workspace no permite crear la carpeta de resultados, usar un target nuevo y
+  validado dentro del directorio temporal permitido; no borrar ni sobrescribir resultados previos.
+- Prevención: usar `PLAYWRIGHT_BASE_URL` con hot reload, no borrar resultados bloqueados ni instalar
+  navegadores duplicados durante cada cambio visual.
+
+### E24 — Un archivo grande queda contaminado con texto de truncamiento
+
+- Síntoma: PostCSS responde `Unknown word` y el archivo contiene texto literal como
+  `… tokens truncated …` en medio de una regla válida.
+- Causa: se utilizó la salida visible y recortada de `git show` o una lectura extensa como fuente
+  para reescribir el archivo. La herramienta limitó el resultado antes de que el parche lo usara.
+- Solución: recuperar o reconstruir el bloque en fragmentos acotados, aplicar cambios con
+  `apply_patch`, ejecutar Prettier y verificar que no existan marcadores de truncamiento antes de
+  volver a cargar la página.
+- Prevención: nunca escribir un archivo grande a partir de una salida posiblemente truncada. Leer
+  por rangos pequeños, validar sus límites y comparar sintaxis/diff después de cada reconstrucción.
+
+### E25 — Next muestra errores de `eval()` solo en desarrollo
+
+- Síntoma: la portada funciona, pero el indicador de Next muestra `eval() is not supported in this
+environment` y React no puede reconstruir callstacks de desarrollo.
+- Causa: la CSP compartida bloqueaba `unsafe-eval` también bajo `next dev`, aunque React lo requiere
+  para ciertas herramientas de depuración; no era una ejecución de la aplicación en producción.
+- Solución: añadir `unsafe-eval` a `script-src` únicamente cuando `NODE_ENV` no sea `production`.
+  Conservar la política de producción sin esa fuente.
+- Prevención: probar los headers efectivos tanto en desarrollo como en build; nunca relajar la CSP
+  productiva para silenciar un aviso exclusivo del entorno de desarrollo.
+
+### E26 — Sección y carrusel tienen el mismo nombre accesible
+
+- Síntoma: Axe reporta `landmark-unique` y Playwright resuelve dos regiones al buscar “Bases de
+  datos por suscripción”.
+- Causa: la `section` obtiene ese nombre desde su `h2` y el carrusel interior repetía exactamente el
+  mismo `aria-label`.
+- Solución: conservar el nombre institucional de la sección y nombrar el control interno “Carrusel
+  de bases de datos por suscripción”.
+- Prevención: ejecutar Axe sin limitarlo solo a tags WCAG —las reglas de buenas prácticas también
+  detectan ambigüedad semántica— y exigir localizadores estrictos en E2E.
+
+### E27 — Next bloquea `.next/trace` al alternar dev y build
+
+- Síntoma: `next build` o el reinicio de `next dev` termina con `EPERM` al abrir `.next/trace` o
+  `.next/trace-build`, aunque la compilación de código todavía no haya comenzado.
+- Causa: otro proceso padre/hijo de Next conserva handles sobre la salida compartida; en sesiones
+  restringidas, un proceso hijo también puede carecer de permiso para crear una salida nueva.
+- Solución: configurar `NEXT_DIST_DIR` con destinos distintos y validados, por ejemplo
+  `.next/dev-v4` para HMR y `.next/build-v4` para producción. Ejecutar la compilación final una sola
+  vez en el contexto autorizado si el sandbox impide escribir artefactos generados.
+- Prevención: no ejecutar dev y build sobre el mismo `distDir`, no borrar `.next` mientras haya un
+  proceso vivo y comprobar HTTP después de cualquier reinicio. Los artefactos permanecen ignorados
+  por Git.
+
+### E28 — La búsqueda E2E cae al ejecutar diez workers contra HMR
+
+- Síntoma: la prueba espera “No encontramos resultados”, pero la interfaz muestra correctamente
+  “No pudimos cargar esta información”; la misma URL responde 200 al repetirla fuera de la ráfaga.
+- Causa: diez workers locales compilan y solicitan rutas dinámicas simultáneamente contra `next
+dev`, provocando una caída transitoria del fetch al API. No es válido disfrazarla como resultado
+  vacío.
+- Solución: limitar Playwright local a cuatro workers y conservar el estado de error explícito. CI
+  mantiene sus retries y concurrencia administrada; la aceptación final puede ejecutarse contra el
+  build de producción cuando esté servido.
+- Prevención: no aumentar paralelismo local por encima de la capacidad del servidor HMR; distinguir
+  siempre “sin resultados” de “proveedor no disponible”.
+
+### E29 — Seeds de desarrollo aparecen como contenido institucional
+
+- Síntoma: noticias, eventos, tesis, preguntas frecuentes y servicios ficticios se muestran en
+  rutas públicas y pueden recibir metadata indexable, aunque cada registro contiene
+  `isDevelopmentSeed: true`.
+- Causa: el seed combinaba `status: "PUBLISHED"` con la marca de desarrollo y el controlador
+  público filtraba únicamente por estado. La interfaz ocultaba algunas advertencias, por lo que el
+  contenido demostrativo podía parecer real.
+- Solución: crear los seeds como `DRAFT`, excluir siempre `isDevelopmentSeed: true` en todas las
+  consultas públicas y hacer que las páginas visibles utilicen contenido institucional verificado
+  o gateways honestos hacia los sistemas oficiales. Los slugs demostrativos no deben resolver una
+  página pública.
+- Prevención: tratar `isDevelopmentSeed` como una barrera de publicación independiente del estado,
+  probar que la API nunca devuelve esos registros y evitar que metadata, sitemap o búsqueda local
+  enlacen datos sintéticos.
+
+### E30 — La página carga, pero los controles no responden en `127.0.0.1`
+
+- Síntoma: el HTML y el CSS responden 200, pero pestañas, buscador y carrusel no cambian de estado.
+  La consola del navegador muestra 403 para varios `/_next/static/chunks/*` y el WebSocket de HMR
+  no logra conectarse.
+- Causa: Next valida el origen de los recursos durante desarrollo. El servidor se abrió como
+  `localhost`, mientras Playwright solicitó la interfaz desde `127.0.0.1`; sin una autorización
+  explícita, los módulos de cliente quedaron bloqueados y React no pudo hidratar la página.
+- Solución: declarar `allowedDevOrigins: ["127.0.0.1", "localhost"]` en `next.config.ts` y repetir
+  la prueba con el mismo origen desde el que se navega. No desactivar CSP ni convertir el fallo en
+  una espera más larga.
+- Prevención: probar al menos una interacción de cliente, revisar errores de consola y comprobar
+  un chunk con encabezado `Origin` antes de diagnosticar el problema como estado de React o
+  temporización de E2E.
+
+### E31 — Axe inspecciona el esqueleto de carga antes del contenido final
+
+- Síntoma: la auditoría móvil informa que falta un `h1` y que `aria-label` está prohibido en
+  `.ui-skeleton`, aunque la ruta final sí contiene un encabezado principal.
+- Causa: una navegación cliente aún mostraba el estado de carga cuando comenzó Axe; además, el
+  esqueleto tenía nombre accesible pero ningún rol que lo admitiera.
+- Solución: declarar el esqueleto como `role="status"` y esperar un `h1` visible antes de auditar
+  la página terminada. La auditoría del estado de carga sigue siendo válida de forma separada.
+- Prevención: dar semántica completa a todos los estados transitorios y sincronizar pruebas de
+  página con una señal de contenido real, no solo con la resolución de `page.goto`.
+
+### E32 — Next no encuentra `app/` al iniciar 3001 desde la raíz del monorepo
+
+- Síntoma: `next dev -p 3001` muestra primero `Ready` y después termina con `Couldn't find any
+pages or app directory`, aunque `apps/web/app` sí existe.
+- Causa: invocar `apps/web/node_modules/.bin/next.CMD` no cambia el directorio de trabajo. Next
+  siguió tomando la raíz del monorepo como raíz de la aplicación.
+- Solución: entrar primero a `apps/web` —preferiblemente con `Push-Location apps/web`—, definir
+  allí `NEXT_DIST_DIR=.next/dev-v4` y ejecutar `./node_modules/.bin/next.CMD dev -p 3001`.
+- Prevención: todo comando operativo debe declarar tanto el ejecutable como el directorio desde el
+  que se ejecuta; probar las instrucciones desde la ubicación que el documento indica al usuario.
+
+### E33 — Docker transfiere 1.7 GB para construir solamente la web
+
+- Síntoma: `docker compose build web` permanece más de un minuto en `load build context` y envía
+  aproximadamente 1.7 GB aunque el código fuente es mucho menor.
+- Causa: `.dockerignore` excluía `.next`, `node_modules` y reportes solo en el nivel raíz o en rutas
+  puntuales; las salidas anidadas de las aplicaciones podían entrar al contexto.
+- Solución: añadir patrones recursivos para `**/.next`, `**/node_modules`, `**/.turbo`, `**/dist`,
+  `**/coverage`, `**/playwright-report` y `**/test-results`.
+- Prevención: observar el tamaño de `load build context` en cada cambio de Docker y mantener fuera
+  del contexto cualquier artefacto reproducible; no borrar esas carpetas para reducir el envío.
+
+### E34 — La comprobación del login imprime la cookie OIDC temporal
+
+- Síntoma: verificar la redirección con `curl -I` muestra `Set-Cookie` completo en la terminal o en
+  una traza, aunque solo se necesitaban el estado HTTP y el destino.
+- Causa: la ruta de login crea correctamente estado y nonce antes del 307; volcar todas las
+  cabeceras expone ese material efímero sin aportar evidencia adicional.
+- Solución: usar `curl.exe -sS -o NUL -w "%{http_code}" --max-redirs 0` y no conservar un cookie
+  jar durante la comprobación.
+- Prevención: seleccionar de antemano los campos mínimos de diagnóstico y nunca imprimir cookies,
+  tokens, `Authorization` ni parámetros sensibles completos, incluso en entornos locales.
+
+### E35 — Prisma no puede reemplazar el cliente generado en una sesión restringida
+
+- Síntoma: `prisma generate` termina con `EPERM` al intentar eliminar o reemplazar
+  `packages/database/src/generated/prisma/enums.ts` —u otro archivo vecino— en Windows.
+- Causa: la sesión restringida no tenía autorización para la operación de reemplazo dentro del
+  workspace. No era un handle retenido por la API ni corrupción del esquema o del cliente.
+- Solución: repetir exactamente `db:generate` en el contexto autorizado para escribir el
+  workspace; la generación completó sin borrar `generated`, detener servicios ni reinstalar
+  dependencias.
+- Prevención: distinguir un `EPERM` del sandbox de un bloqueo real antes de cerrar procesos. No
+  eliminar el cliente generado ni ampliar permisos de forma permanente; solicitar solo la
+  ejecución autorizada del comando de generación y volver a la matriz normal.
+
 ## Brechas conocidas antes de producción
 
-- Normalizar timeouts del proxy y proveedores a 504 con cuerpo estable y correlación.
 - Añadir filtro global de excepciones y formato uniforme para errores 5xx.
+- Extender el contrato 502/504 y la correlación ya resueltos en el BFF a cada adaptador
+  institucional cuando existan respuestas y timeouts reales.
 - Implementar circuit breaker y retry con jitter únicamente al existir adaptadores reales.
 - Definir intentos, backoff y dead-letter queues para trabajos con efectos reales.
 - Añadir E2E a CI con un IdP efímero y conservar trazas solo en fallo.

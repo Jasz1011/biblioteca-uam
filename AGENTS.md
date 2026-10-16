@@ -54,10 +54,10 @@ Antes de cambiar el sistema:
 No asumir que los contenedores siguen activos ni hardcodear sus nombres. Consultar por
 servicio mediante Docker Compose.
 
-La dirección visual implementada no está aprobada. Para cualquier trabajo de interfaz
-pública, leer `docs/ux/REDESIGN_PROPOSAL.md`, usar activos reales de la Biblioteca y
-aprobar primero una portada aislada. No extender la paleta azul/naranja, el falso logo,
-el hero oscuro ni las tarjetas genéricas existentes.
+La dirección visual vigente fue aprobada por el responsable del proyecto el 15 de octubre de 2026. Para cualquier trabajo de interfaz, leer `docs/ux/REDESIGN_PROPOSAL.md`, usar activos reales
+de la Biblioteca y conservar la línea aprobada salvo una nueva solicitud explícita. La validación
+formal de marca por Comunicación UAM continúa pendiente. No reintroducir la paleta azul/naranja,
+el falso logo, el hero oscuro ni las tarjetas genéricas descartadas.
 
 ## Convenciones y seguridad
 

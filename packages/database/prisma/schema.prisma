@@ -14,6 +14,34 @@ enum PublicationStatus {
   PUBLISHED
 }
 
+enum KioskOperationalStatus {
+  ONLINE
+  ATTENTION
+  OFFLINE
+}
+
+enum VisitCaptureMethod {
+  OCR
+  MANUAL
+}
+
+enum VisitResult {
+  VERIFIED
+  MANUAL_REVIEW
+  REJECTED
+}
+
+enum DigitalAccessKind {
+  LOGIN_SUCCESS
+  ACCESS_INITIATED
+}
+
+enum DigitalAccessOutcome {
+  SUCCESS
+  REDIRECTED
+  UNAVAILABLE
+}
+
 model ContentPage {
   id                String            @id @default(uuid()) @db.Uuid
   title             String
@@ -147,6 +175,75 @@ model ThesisReference {
   @@index([status, year])
 }
 
+model InstitutionalIdentityRef {
+  id                   String                               @id @default(uuid()) @db.Uuid
+  provider             String
+  externalRef          String
+  displayLabel         String
+  isDevelopmentSeed    Boolean                              @default(false)
+  createdAt            DateTime                             @default(now())
+  updatedAt            DateTime                             @updatedAt
+  visits               Visit[]
+  digitalAccessEvents  DigitalAccessEvent[]
+
+  @@unique([provider, externalRef])
+  @@index([isDevelopmentSeed])
+}
+
+model KioskDevice {
+  id                String                 @id @default(uuid()) @db.Uuid
+  code              String                 @unique
+  name              String
+  location          String
+  status            KioskOperationalStatus
+  lastSeenAt        DateTime?
+  isDevelopmentSeed Boolean                @default(false)
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  visits            Visit[]
+
+  @@index([status])
+  @@index([isDevelopmentSeed])
+}
+
+model Visit {
+  id                String                    @id @default(uuid()) @db.Uuid
+  identityRefId     String?                   @db.Uuid
+  identityRef       InstitutionalIdentityRef? @relation(fields: [identityRefId], references: [id], onDelete: SetNull)
+  kioskDeviceId     String                    @db.Uuid
+  kioskDevice       KioskDevice               @relation(fields: [kioskDeviceId], references: [id], onDelete: Restrict)
+  method            VisitCaptureMethod
+  result            VisitResult
+  occurredAt        DateTime
+  isDevelopmentSeed Boolean                   @default(false)
+  createdAt         DateTime                  @default(now())
+
+  @@index([occurredAt])
+  @@index([result, occurredAt])
+  @@index([kioskDeviceId, occurredAt])
+  @@index([identityRefId, occurredAt])
+  @@index([isDevelopmentSeed])
+}
+
+model DigitalAccessEvent {
+  id                  String                    @id @default(uuid()) @db.Uuid
+  identityRefId       String?                   @db.Uuid
+  identityRef         InstitutionalIdentityRef? @relation(fields: [identityRefId], references: [id], onDelete: SetNull)
+  kind                DigitalAccessKind
+  destinationCode     String
+  destinationLabel    String
+  destinationCategory String
+  outcome             DigitalAccessOutcome
+  occurredAt          DateTime
+  isDevelopmentSeed   Boolean                   @default(false)
+  createdAt           DateTime                  @default(now())
+
+  @@index([kind, occurredAt])
+  @@index([destinationCode, occurredAt])
+  @@index([identityRefId, occurredAt])
+  @@index([isDevelopmentSeed])
+}
+
 model AuditEvent {
   id            String   @id @default(uuid()) @db.Uuid
   actorSubject  String
@@ -162,14 +259,15 @@ model AuditEvent {
 }
 
 model IntegrationStatus {
-  id             String   @id @default(uuid()) @db.Uuid
-  provider       String   @unique
-  state          String
-  lastCheckedAt  DateTime?
-  lastSuccessAt  DateTime?
-  message        String?
-  consecutiveErr Int      @default(0)
-  updatedAt      DateTime @updatedAt
+  id                String   @id @default(uuid()) @db.Uuid
+  provider          String   @unique
+  state             String
+  lastCheckedAt     DateTime?
+  lastSuccessAt     DateTime?
+  message           String?
+  consecutiveErr    Int      @default(0)
+  isDevelopmentSeed Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
 }
 
 model ExternalEntityMapping {

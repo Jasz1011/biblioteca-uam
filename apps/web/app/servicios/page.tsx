@@ -1,48 +1,52 @@
 import type { Metadata } from "next";
-import { EmptyState, ErrorState, ServiceCard } from "@biblioteca-uam/ui";
-import { PageShell } from "@/components/page-shell";
-import { apiData } from "@/lib/api";
-import type { Service } from "@/lib/types";
+import { Gateway, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
+import { libraryServices, serviceSectionLinks, suggestionsFormUrl } from "@/lib/official-content";
 
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Servicios",
-  description: "Asesoría, formación y espacios para la comunidad de la Biblioteca UAM.",
+  description:
+    "Servicios y acompañamiento de la Biblioteca Pablo Antonio Cuadra para la comunidad UAM.",
   alternates: { canonical: "/servicios" }
 };
-export default async function ServicesPage() {
-  try {
-    const items = await apiData<Service[]>("/services");
-    return (
-      <PageShell
-        eyebrow="Acompañamiento"
-        title="Servicios que convierten preguntas en caminos"
-        description="Orientación bibliotecaria para buscar, evaluar, organizar y utilizar información."
+
+export default function ServicesPage() {
+  return (
+    <PageShell
+      eyebrow="Acompañamiento"
+      title="Servicios para estudiar, investigar y crear"
+      description="Encontrá orientación, espacios, formación y recursos para avanzar en tu trabajo académico."
+      image={{
+        src: "/images/uam-library/estudiantes-biblioteca.jpg",
+        alt: "Estudiantes de la UAM trabajando juntos en la Biblioteca",
+        width: 1248,
+        height: 624,
+        caption: "Acompañamiento para la comunidad UAM"
+      }}
+      sectionLinks={serviceSectionLinks}
+      variant="directory"
+    >
+      <PageSection
+        eyebrow="Directorio"
+        title="Elegí el apoyo que necesitás"
+        description="Cada acceso explica el servicio y te lleva al canal correspondiente."
       >
-        {items.length ? (
-          <div className="card-grid">
-            {items.map((item) => (
-              <ServiceCard
-                key={item.id}
-                eyebrow={item.audience}
-                title={item.name}
-                description={item.summary}
-                href={`/servicios/${item.slug}`}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState title="Aún no hay servicios publicados">
-            Contactá a la Biblioteca para recibir orientación personalizada.
-          </EmptyState>
-        )}
-      </PageShell>
-    );
-  } catch {
-    return (
-      <PageShell title="Servicios" description="Acompañamiento bibliotecario">
-        <ErrorState>No fue posible obtener los servicios.</ErrorState>
-      </PageShell>
-    );
-  }
+        <LinkLedger
+          items={libraryServices.map((service) => ({ ...service }))}
+          label="Servicios de la Biblioteca"
+        />
+      </PageSection>
+
+      <Gateway
+        eyebrow="Sugerencias bibliográficas"
+        title="Ayudanos a ampliar la colección"
+        description="Proponé libros, recursos digitales u otras obras para que la Biblioteca evalúe su incorporación."
+        primary={{
+          label: "Sugerí una obra",
+          href: suggestionsFormUrl,
+          external: true
+        }}
+        secondary={{ label: "Hablá con Biblioteca", href: "/contacto" }}
+      />
+    </PageShell>
+  );
 }

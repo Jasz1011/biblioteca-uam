@@ -30,18 +30,23 @@ export async function GET(request: NextRequest) {
   }
 
   const redirectUri = process.env.OIDC_REDIRECT_URI ?? `${siteOrigin}/api/auth/callback`;
-  const tokenResponse = await fetch(`${internalIssuer()}/protocol/openid-connect/token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "authorization_code",
-      client_id: process.env.OIDC_CLIENT_ID ?? "biblioteca-web",
-      code,
-      redirect_uri: redirectUri,
-      code_verifier: transaction.verifier
-    }),
-    signal: AbortSignal.timeout(8_000)
-  });
+  let tokenResponse: Response;
+  try {
+    tokenResponse = await fetch(`${internalIssuer()}/protocol/openid-connect/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: process.env.OIDC_CLIENT_ID ?? "biblioteca-web",
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: transaction.verifier
+      }),
+      signal: AbortSignal.timeout(8_000)
+    });
+  } catch {
+    return NextResponse.redirect(new URL("/?authError=identity_unavailable", siteOrigin));
+  }
 
   if (!tokenResponse.ok) {
     return NextResponse.redirect(new URL("/?authError=token_exchange", siteOrigin));
@@ -72,7 +77,7 @@ export async function GET(request: NextRequest) {
       {
         sub: identity.sub,
         accessToken: tokens.access_token,
-        name: typeof identity.name === "string" ? identity.name : "Editor de contenido",
+        name: typeof identity.name === "string" ? identity.name : "Usuario UAM",
         ...(typeof identity.email === "string" ? { email: identity.email } : {}),
         roles
       },

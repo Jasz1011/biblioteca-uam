@@ -6,6 +6,7 @@ import { CorrelationMiddleware } from "./common/correlation.middleware.js";
 import { HealthModule } from "./modules/health/health.module.js";
 import { PublicContentModule } from "./modules/public-content/public-content.module.js";
 import { AdminModule } from "./modules/admin/admin.module.js";
+import { AdminOperationsModule } from "./modules/operations/operations.module.js";
 
 @Module({
   imports: [
@@ -13,7 +14,8 @@ import { AdminModule } from "./modules/admin/admin.module.js";
     DatabaseModule,
     HealthModule,
     PublicContentModule,
-    AdminModule
+    AdminModule,
+    AdminOperationsModule
   ]
 })
 export class AppModule implements NestModule, OnModuleInit {

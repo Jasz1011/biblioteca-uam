@@ -1,14 +1,18 @@
 # Propuesta de rediseño visual de la Biblioteca UAM
 
-Estado: investigación revisada e implementada; pendiente de aprobación visual final.
+Estado: frontend vigente aprobado por el responsable del proyecto. La portada fue promovida a
+`localhost:3000` el 21 de agosto de 2026 y el conjunto público e interfaces administrativas recibió
+aprobación explícita el 15 de octubre de 2026. La validación institucional de marca por
+Comunicación UAM continúa pendiente.
 
-Fecha: 20 de agosto de 2026.
+Última actualización: 15 de octubre de 2026.
 
 La implementación funcional del Hito 1 se conserva. La primera dirección visual fue
-rechazada, la segunda corrigió marca y contenido pero quedó demasiado plana, y la tercera
-reconstruyó jerarquía e interacción sin reintroducir franja o pie negros, amarillo, copy
-promocional ni recortes agresivos de fotografía. `docs/ux/DESIGN_SYSTEM.md` describe el estado
-visual vigente.
+rechazada, la segunda corrigió marca y contenido pero quedó demasiado plana, la tercera
+reconstruyó jerarquía e interacción y la cuarta recuperó esa base después de una variante ajena,
+redujo los patrones que parecían generados por IA e incorporó cultura visual específica de UAM.
+No reintroduce franja o pie negros, amarillo de interfaz, copy promocional ni recortes agresivos de
+fotografía. `docs/ux/DESIGN_SYSTEM.md` describe el estado visual vigente.
 
 ## Diagnóstico
 
@@ -42,7 +46,7 @@ que la propuesta actual perdió.
 
 El rediseño debe conservar contenido y marca, no la deuda de experiencia o tecnología.
 
-### Por qué la portada implementada no funciona
+### Por qué la primera portada rechazada no funcionaba
 
 - Usa un identificador tipográfico inventado en lugar del logotipo de la Biblioteca.
 - Introduce azul marino, naranja y fondo “papel” como si fueran marca aprobada.
@@ -64,8 +68,8 @@ Biblioteca; no sustituyen un manual de marca:
 
 | Rol propuesto        | Muestra observada    | Uso                                        |
 | -------------------- | -------------------- | ------------------------------------------ |
-| Turquesa de logotipo | `#009BA8` aproximado | Marca, enlaces, estados activos y focos    |
-| Gris de logotipo     | `#7F8285` aproximado | Identidad secundaria y texto auxiliar      |
+| Turquesa de logotipo | `#009BA8` medido     | Marca, enlaces, estados activos y focos    |
+| Gris de logotipo     | `#7F8285` medido     | Identidad secundaria y texto auxiliar      |
 | Turquesa de piezas   | `#0098A0` cuantizado | Titulares y bloques de servicio            |
 | Turquesa suave       | `#DFF4F4` derivado   | Secciones de apoyo y estados seleccionados |
 | Carbón               | `#202020` aproximado | Texto principal                            |
@@ -122,7 +126,9 @@ La primera pantalla debe responder en segundos:
 8. **Footer institucional**: contacto y navegación sobre turquesa UAM, sin banda negra.
 
 En móvil, búsqueda, estado de horario y acciones principales aparecen antes de cualquier
-noticia. No habrá carrusel automático.
+noticia. La portada no usa carruseles automáticos salvo el bloque de bases aprobado después: ese
+caso avanza lentamente, tiene pausa visible, se detiene con hover/foco y respeta movimiento
+reducido.
 
 ## Interacciones y movimiento
 
@@ -139,7 +145,8 @@ permanentes:
 - Feedback inmediato en formularios; skeleton solo donde exista espera real.
 
 Reglas: duraciones de 160–400 ms, transform/opacity, cero scroll hijacking, cero video de
-fondo, cero animación infinita y respeto completo de `prefers-reduced-motion`.
+fondo, cero animación decorativa infinita y respeto completo de `prefers-reduced-motion`. El
+carrusel funcional es la única excepción automática y siempre ofrece pausa.
 
 ## Aprendizajes de referentes
 
@@ -181,24 +188,30 @@ y las variantes de `prefers-reduced-motion` documentadas en `plans/`.
 - Se reemplazó `/` después de la autorización explícita del responsable.
 - Se diseñaron escritorio y móvil con contenido real de la web original.
 - Se validaron contraste, teclado, responsive, reduced motion y build de producción.
-- La aprobación estética final sigue siendo responsabilidad del responsable del proyecto.
+- La portada recibió aprobación explícita para sustituir el build estable el 21 de agosto de 2026.
 
-### Fase 2 — Sistema visual (ejecutada para la portada)
+### Fase 2 — Sistema visual (ejecutada)
 
 Se formalizaron tokens, tipografía, espaciado, comportamientos, iconografía, componentes,
-fotografía y reglas de movimiento. Las rutas interiores reutilizan esta base y deben revisarse
-contra la portada una vez que exista aprobación visual final.
+fotografía y reglas de movimiento. Las rutas interiores usan una capa editorial aislada de la
+portada y del backoffice para conservar jerarquía común sin convertir cada destino en la misma
+plantilla.
 
-### Fase 3 — Migración por recorridos
+### Fase 3 — Migración por recorridos (ejecutada)
 
-Rediseñar servicios, recursos/bases, noticias/eventos, nosotros y búsqueda. Catálogo,
-repositorio y revistas conservan fronteras técnicas. El backoffice se ajusta después del
-portal público y no necesita replicar su composición editorial.
+Se rediseñaron biblioteca, servicios, recursos/bases, noticias/eventos, búsqueda, catálogo,
+repositorio, revistas, contacto y páginas legales. También se crearon los destinos reales que no
+existían localmente: modelo y reglamento, acceso abierto, material bibliográfico, capacitaciones,
+BiblioDrive y boletines/estadísticas. Catálogo, repositorio, revistas y formularios conservan sus
+fronteras externas explícitas. El backoffice no replica la composición editorial pública.
 
-### Fase 4 — Aceptación
+### Fase 4 — Aceptación parcial y siguiente iteración
 
-Pruebas visuales desktop/móvil, Axe, teclado, zoom 200 %, reduced motion, Core Web Vitals,
-contenido institucional y aprobación explícita antes de sustituir la portada actual.
+La portada recibió aprobación explícita y sustituyó el build estable de `localhost:3000`. Las
+rutas interiores aprobaron validaciones técnicas y se promovieron junto con ella, pero el
+responsable indicó que todavía no le convencen visualmente. Deben conservar su contenido y
+funcionalidad mientras una próxima iteración mejora composición, jerarquía e identidad; la
+promoción técnica no debe registrarse como aprobación estética de esas pantallas.
 
 ## Criterios no negociables
 
@@ -219,6 +232,10 @@ contenido institucional y aprobación explícita antes de sustituir la portada a
 - https://biblioteca.uam.edu.ni/capacitaciones-y-talleres/
 - https://biblioteca.uam.edu.ni/busqueda/
 - https://biblioteca.uam.edu.ni/boletines-y-estadisticas/
+- https://www.uam.edu.ni/miembros-de-los-clubes-de-lectura-de-uam-culminan-actividades-del-i-semestre-2024/
+- https://www.uam.edu.ni/uam-2024-un-ano-verde-de-innovacion-y-compromiso/
+- https://www.uam.edu.ni/uam-rinde-homenaje-a-la-costa-caribe-con-raices-vivas-la-5ta-edicion-de-retazos/
+- https://es.linkedin.com/posts/universidad-americana-uam-_uam-activity-7429278077102284800-U8Z4
 - https://libraries.mit.edu/
 - https://library.stanford.edu/
 - https://www.lib.umich.edu/
@@ -226,6 +243,6 @@ contenido institucional y aprobación explícita antes de sustituir la portada a
 - https://www.lib.ncsu.edu/
 - https://www.skills.sh/
 
-La inspección visual completa en el navegador integrado quedó pendiente porque no había
-una instancia disponible. Se inspeccionaron contenido público, hojas de estilo y activos
-oficiales descargados temporalmente para investigación.
+El navegador integrado no expuso una pestaña controlable. La inspección visual completa se realizó
+como alternativa con Chrome del sistema y Playwright en 1440, 768 y 390 px; se verificaron además
+teclado, autoplay/pausa, movimiento reducido y Axe en escritorio y móvil.

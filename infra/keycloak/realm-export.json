@@ -6,7 +6,13 @@
   "resetPasswordAllowed": false,
   "rememberMe": false,
   "roles": {
-    "realm": [{ "name": "content_editor", "description": "Editor ficticio de desarrollo" }]
+    "realm": [
+      { "name": "content_editor", "description": "Editor ficticio de desarrollo" },
+      {
+        "name": "library_operator",
+        "description": "Operador ficticio del centro de operaciones"
+      }
+    ]
   },
   "clients": [
     {
@@ -24,11 +30,14 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "protocol": "openid-connect",
-      "redirectUris": ["http://localhost:3000/api/auth/callback"],
-      "webOrigins": ["http://localhost:3000"],
+      "redirectUris": [
+        "http://localhost:3000/api/auth/callback",
+        "http://localhost:3001/api/auth/callback"
+      ],
+      "webOrigins": ["http://localhost:3000", "http://localhost:3001"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3000/*"
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:3001/*"
       },
       "protocolMappers": [
         {
@@ -53,7 +62,7 @@
       "lastName": "Biblioteca",
       "enabled": true,
       "emailVerified": true,
-      "realmRoles": ["content_editor"],
+      "realmRoles": ["content_editor", "library_operator"],
       "credentials": [
         {
           "type": "password",

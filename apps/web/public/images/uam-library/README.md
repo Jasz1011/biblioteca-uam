@@ -13,4 +13,31 @@ Estos archivos se descargaron de las páginas y piezas públicas de la Bibliotec
 | `asesoria-bibliografica.jpg`    | `https://biblioteca.uam.edu.ni/`                                                                             | Pieza del servicio de asesoría            |
 | `reserva-sala-ruben-dario.jpg`  | `https://biblioteca.uam.edu.ni/`                                                                             | Referencia visual del servicio de reserva |
 
+## Marcas de bases de datos por suscripción
+
+Las marcas siguientes se sirven localmente para evitar saltos de diseño, dependencias remotas y
+deformaciones. Los SVG se revisaron antes de incorporarlos: no contienen scripts ni referencias
+externas. Los colores propios de cada proveedor se conservan únicamente dentro de su superficie de
+marca; no amplían la paleta de la interfaz UAM.
+
+| Archivo local                   | Fuente pública                                                                                                                        | Destino público verificado              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `databases/vlex.svg`            | `https://correct-cows-269dec8012.media.strapiapp.com/Logo_v_Lex_part_of_Clio_Logo_White_7805410172.svg`                               | `https://vlex.com/`                     |
+| `databases/digitalia.png`       | `https://www.digitaliapublishing.com/plantilla/100/assets/images/logo.png`                                                            | `https://www.digitaliapublishing.com/`  |
+| `databases/elibro.svg`          | `https://www.elibro.com/img/logo/logo-elibro.svg`                                                                                     | `https://www.elibro.com/`               |
+| `databases/ebsco.svg`           | SVG de cabecera publicado en `https://about.ebsco.com/products/ebscohost-research-platform`                                           | `https://search.ebscohost.com/`         |
+| `databases/ebooks-7-24.png`     | `https://www.ebooks7-24.com/img/eBooks-PLus-logo.png`                                                                                 | `https://www.ebooks7-24.com/`           |
+| `databases/access-medicina.svg` | `https://mghdevcdn.silverchair-staging.com/ImageLibrary/Access_Logo_Isolated.svg`, enlazado desde la página pública de AccessMedicina | `https://accessmedicina.mhmedical.com/` |
+
+El inventario de nombres se contrastó con
+`https://biblioteca.uam.edu.ni/material-bibliografico/`. La UAM no publica destinos proxy
+individuales para estas suscripciones; su ruta pública comprobada conduce a
+`https://biblioteca.uam.edu.ni/intranet/`. No sustituir esa separación por URLs institucionales
+inferidas.
+
+Una comunicación pública reciente de UAM menciona la incorporación de ScienceDirect y un total de
+nueve bases especializadas. La portada conserva seis porque son las únicas con nombre, marca y
+destino público verificados en este inventario. Biblioteca/TI debe entregar la lista institucional
+vigente antes de ampliar el carrusel; ver `docs/OPEN_QUESTIONS.md`.
+
 Última verificación de origen: 20 de agosto de 2026. Antes de publicar fuera del entorno institucional, Comunicación UAM debe confirmar la vigencia y autorización final de cada activo.

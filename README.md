@@ -6,9 +6,10 @@ backoffice de contenido, worker, base del kiosco Flutter y herramientas de migra
 
 ## Estado
 
-Hito 1 implementado. Los datos locales son fixtures editoriales identificados como
-desarrollo. Catálogo, repositorio, revistas e identidad institucional están detrás de
-contratos sustituibles; no se afirma una integración productiva con la UAM.
+Hito 1 implementado y frontend vigente aprobado por el responsable del proyecto el 15 de octubre
+de 2026. Los datos locales son fixtures editoriales identificados como desarrollo. Catálogo,
+repositorio, revistas e identidad institucional están detrás de contratos sustituibles; no se
+afirma una integración productiva con la UAM ni una validación formal de marca institucional.
 
 El estado construido, la evidencia de aceptación y el punto exacto para continuar están
 en [`docs/HITO_1_HANDOFF.md`](docs/HITO_1_HANDOFF.md). Consultarlo antes de rehacer o

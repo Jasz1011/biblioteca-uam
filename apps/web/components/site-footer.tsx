@@ -18,16 +18,17 @@ export function SiteFooter() {
         <div>
           <h2>Biblioteca</h2>
           <Link href="/biblioteca">Nosotros</Link>
+          <Link href="/modelo-y-reglamento">Modelo y reglamento</Link>
           <Link href="/servicios">Servicios</Link>
           <Link href="/preguntas-frecuentes">Preguntas frecuentes</Link>
-          <Link href="/eventos">Calendario de eventos</Link>
         </div>
         <div>
-          <h2>Búsqueda</h2>
-          <Link href="/recursos">Bases de datos</Link>
+          <h2>Explorar</h2>
+          <Link href="/busqueda">Acceso abierto</Link>
+          <Link href="/material-bibliografico">Material bibliográfico</Link>
+          <Link href="/bibliodrive">BiblioDrive</Link>
           <Link href="/catalogo">Catálogo bibliográfico</Link>
-          <Link href="/tesis">Repositorio institucional</Link>
-          <Link href="/revistas">Revistas UAM</Link>
+          <Link href="/boletines-y-estadisticas">Boletines y estadísticas</Link>
         </div>
         <div>
           <h2>Contáctanos</h2>
@@ -40,7 +41,6 @@ export function SiteFooter() {
         <span>© 2026 Universidad Americana</span>
         <div>
           <Link href="/accesibilidad">Accesibilidad</Link>
-          <Link href="/privacidad">Privacidad</Link>
         </div>
       </div>
     </AppFooter>

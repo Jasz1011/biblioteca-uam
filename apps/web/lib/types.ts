@@ -1,4 +1,5 @@
 export interface PageContent {
+  isDevelopmentSeed?: boolean;
   id: string;
   title: string;
   slug: string;
@@ -7,6 +8,7 @@ export interface PageContent {
 }
 
 export interface Service {
+  isDevelopmentSeed?: boolean;
   id: string;
   name: string;
   slug: string;
@@ -18,6 +20,7 @@ export interface Service {
 }
 
 export interface Resource {
+  isDevelopmentSeed?: boolean;
   id: string;
   title: string;
   slug: string;
@@ -28,6 +31,7 @@ export interface Resource {
 }
 
 export interface NewsArticle {
+  isDevelopmentSeed?: boolean;
   id: string;
   title: string;
   slug: string;
@@ -38,6 +42,7 @@ export interface NewsArticle {
 }
 
 export interface LibraryEvent {
+  isDevelopmentSeed?: boolean;
   id: string;
   title: string;
   slug: string;
@@ -49,6 +54,7 @@ export interface LibraryEvent {
 }
 
 export interface Thesis {
+  isDevelopmentSeed?: boolean;
   id: string;
   externalId: string;
   slug: string;
@@ -62,6 +68,7 @@ export interface Thesis {
 }
 
 export interface Faq {
+  isDevelopmentSeed?: boolean;
   id: string;
   question: string;
   answer: string;

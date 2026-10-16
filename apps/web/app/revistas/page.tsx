@@ -1,39 +1,56 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Newspaper } from "lucide-react";
-import { Badge } from "@biblioteca-uam/ui";
-import { PageShell } from "@/components/page-shell";
+import {
+  Gateway,
+  PageSection,
+  PageShell,
+  ReadingBlock,
+  ReadingColumns
+} from "@/components/page-shell";
+import { journalsUrl, researchSectionLinks } from "@/lib/official-content";
 
 export const metadata: Metadata = {
   title: "Revistas UAM",
-  description: "Acceso al portal oficial de revistas académicas de la Universidad Americana.",
+  description: "Acceso al Portal de Revistas de la Universidad Americana.",
   alternates: { canonical: "/revistas" }
 };
 
 export default function JournalsPage() {
   return (
     <PageShell
-      eyebrow="Ciencia abierta"
-      title="Revistas que ponen el conocimiento en circulación"
-      description="Consultá las revistas científicas publicadas por la Universidad Americana y descubrí investigación de acceso abierto."
+      eyebrow="Publicaciones académicas"
+      title="Revistas UAM"
+      description="Consultá los números y artículos que las revistas académicas de la Universidad Americana publican en su portal especializado."
+      sectionLinks={researchSectionLinks}
+      variant="directory"
     >
-      <div className="integration-panel">
-        <div className="integration-panel__icon">
-          <Newspaper aria-hidden="true" />
-        </div>
-        <div>
-          <Badge>Acceso abierto</Badge>
-          <h2>Portal de Revistas UAM</h2>
-          <p className="prose">
-            El portal especializado reúne números, artículos y archivos editoriales de las revistas
-            académicas de la Universidad.
-          </p>
-          <div className="action-row">
-            <a className="ui-link ui-link--button" href="https://portalderevistas.uam.edu.ni/">
-              Visitar Portal de Revistas <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </div>
+      <Gateway
+        eyebrow="Sitio editorial externo"
+        title="Portal de Revistas UAM"
+        description="Cada revista organiza en el portal sus ediciones, artículos, información editorial y condiciones de publicación. La disponibilidad de contenido se consulta directamente allí."
+        primary={{ label: "Visitar el Portal de Revistas", href: journalsUrl, external: true }}
+        secondary={{ label: "Explorar otros recursos", href: "/recursos" }}
+      />
+
+      <PageSection
+        eyebrow="Dentro del portal"
+        title="Leé y reconocé cada publicación"
+        description="El portal conserva el contexto editorial de los artículos, no solo el archivo de lectura."
+      >
+        <ReadingColumns>
+          <ReadingBlock title="Números y artículos">
+            <p>
+              Navegá por revista y edición para consultar los textos que su equipo editorial ha
+              puesto a disposición.
+            </p>
+          </ReadingBlock>
+          <ReadingBlock title="Información editorial">
+            <p>
+              Revisá el alcance, las políticas y las indicaciones para autores publicadas por cada
+              revista antes de enviar una contribución.
+            </p>
+          </ReadingBlock>
+        </ReadingColumns>
+      </PageSection>
     </PageShell>
   );
 }

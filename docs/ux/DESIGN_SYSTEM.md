@@ -2,7 +2,12 @@
 
 ## Idea rectora
 
-La nueva experiencia se construye alrededor de una biblioteca activa: personas investigando, conversando y creando en un espacio real de la UAM. La interfaz debe sentirse institucional sin ser rígida, contemporánea sin perder claridad y tecnológica sin convertir la arquitectura interna en contenido para el público.
+La nueva experiencia se construye alrededor de una biblioteca activa: personas investigando,
+conversando y creando en un espacio real de la UAM. La interfaz debe sentirse institucional sin
+ser rígida, contemporánea sin perder claridad y tecnológica sin convertir la arquitectura interna
+en contenido para el público. La cuarta iteración añade materialidad editorial humana —fotografías
+reales, marcos desplazados, líneas finas y matrices de puntos localizadas— sin simular papel,
+sellos, retículas técnicas ni artesanía genérica.
 
 ## Marca y paleta
 
@@ -30,17 +35,60 @@ No se extienden el azul marino, naranja, amarillo ni fondos negros de propuestas
 ## Estructura de la portada
 
 1. Cabecera blanca con logotipo oficial y navegación principal.
-2. Hero editorial superpuesto: nombre oficial sobre panel blanco, fotografía de alta resolución en su proporción original y búsqueda protagonista entre ambas capas.
+2. Hero editorial superpuesto: nombre oficial sobre panel blanco, fotografía de alta resolución en
+   su proporción original, un segundo momento de comunidad UAM y búsqueda protagonista.
 3. Mesa de búsqueda con entrada grande, atajo `/` y ámbitos Todo el portal, Tesis UAM y Recursos digitales.
 4. Accesos principales en composición asimétrica con los nombres oficiales: bases de datos, material bibliográfico, inducciones y Catálogo de IA.
-5. Selector por pestañas para Horario, Reserva de salas, Asesorías en línea y Sugerencias bibliográficas; admite puntero y flechas de teclado.
-6. Bases de datos por suscripción en un rail manual con botones y `scroll-snap`.
+5. Selector por pestañas para Horario, Reserva de salas, Asesorías en línea y Sugerencias
+   bibliográficas; cada estado usa fotografía o pieza oficial y admite puntero y teclado.
+6. Bases de datos por suscripción en un carrusel editorial horizontal con tarjeta protagonista,
+   controles, índice nominal, progreso y `scroll-snap`.
 7. Calendario y noticias institucionales publicadas en el sitio UAM.
 8. Club de Lectura con texto y fotografía oficiales, más pie turquesa institucional.
 
+## Sistema de páginas interiores
+
+Las páginas internas usan `PageShell` y un módulo CSS local. El aislamiento es deliberado: la
+portada conserva su composición propia y el backoffice mantiene los componentes de
+`@biblioteca-uam/ui` sin recibir estilos editoriales por accidente.
+
+- El encabezado funciona como ficha de consulta: antetítulo, `h1`, introducción y un separador
+  turquesa reconocible. Puede incorporar una fotografía oficial con marco desplazado, sin zoom ni
+  recorte agresivo.
+- La navegación contextual muestra destinos reales de la misma familia; no usa números ni
+  etiquetas decorativas sin función.
+- `LinkLedger` organiza directorios y recursos como filas amplias, escaneables y completamente
+  enlazadas. Sustituye cuadrículas repetitivas de tarjetas genéricas.
+- `Gateway` explica con honestidad cuándo la consulta continúa en catálogo, repositorio, revistas,
+  formulario o sitio oficial externo.
+- `ReadingColumns`, `ReadingBlock`, `Article` y `PageNote` ordenan misión, modelo, políticas y
+  detalles sin disfrazarlos de productos.
+- `QuestionList` usa `details` y `summary` nativos para conservar teclado, semántica y estado sin
+  JavaScript de interacción.
+- `EmptyShelf` distingue la ausencia real de contenido de un error de proveedor; nunca rellena una
+  página con eventos, tesis o noticias ficticias.
+
+Las familias vigentes son directorio, lectura editorial, artículo y política. Todas comparten
+alineación, foco visible, áreas táctiles mínimas, reducción de movimiento y los mismos tokens UAM,
+pero varían el ritmo de contenido según la tarea.
+
 ## Elemento distintivo
 
-El “lomo de conocimiento” es la barra vertical turquesa que acompaña fotografías y encabezados. La tercera iteración lo combina con marcos desplazados de borde nítido, numeración editorial y retículas turquesa de baja opacidad. Estos gestos crean profundidad sin introducir negro, amarillo, degradados de campaña, píldoras o recortes fotográficos.
+El “lomo de conocimiento” es la barra vertical turquesa que acompaña fotografías y encabezados. La
+cuarta iteración lo combina con marcos desplazados de borde nítido, subrayados levemente irregulares,
+líneas inspiradas en estanterías y matrices de puntos observadas en piezas de Biblioteca. No usa
+numeración sin significado, retículas de interfaz técnica, círculos orbitales, sellos o citas
+inventadas. Estos gestos crean profundidad sin introducir negro, amarillo de interfaz, degradados
+de campaña, píldoras o recortes fotográficos agresivos.
+
+## Voz y contenido
+
+- La interfaz usa el voseo nicaragüense de forma natural: “Explorá”, “Conocé”, “Buscá”, “Sumate”.
+- Los títulos nombran servicios reales; no funcionan como anuncios ni agregan promesas de campaña.
+- La humanidad procede de comunidad y cultura verificables —Club de Lectura, Sala Rubén Darío,
+  lectura, escritura y poesía—, no de testimonios, horarios, cifras o beneficios inventados.
+- No usar “Atrio”, “Tomos”, “Folios”, “Gabinete”, “Hemeroteca”, “Gaceta”, “Ágora” o “Ex-Libris”
+  como taxonomía si Biblioteca no los adopta institucionalmente.
 
 ## Componentes
 
@@ -48,7 +96,17 @@ El “lomo de conocimiento” es la barra vertical turquesa que acompaña fotogr
 - Tarjetas solo cuando representan un objeto navegable. Los cuatro accesos principales no repiten una cuadrícula uniforme; codifican prioridad mediante tamaño y composición.
 - La búsqueda conserva etiqueta programática, foco visible, atajo `/` y botón textual; el cambio de ámbito actualiza acción, etiqueta y placeholder.
 - Los servicios usan semántica `tablist`/`tabpanel`, roving `tabIndex` y flechas, Inicio y Fin.
-- El rail de bases es manual, tiene nombre accesible y conserva la semántica nativa de los enlaces.
+- El carrusel de bases conserva listas, botones y enlaces nativos. Admite flechas, Inicio, Fin,
+  selección directa y deslizamiento táctil. Avanza cada 6.5 segundos, se detiene con hover o foco,
+  ofrece pausa/reanudación y no se reproduce con `prefers-reduced-motion`.
+- En escritorio la tarjeta es horizontal: ocupa cerca de tres cuartas partes del carril y mantiene
+  el panel de marca ancho, nunca una columna alta y estrecha.
+- Cada tarjeta usa el logotipo oficial sin recorte ni deformación. Los colores del proveedor se
+  conservan dentro de un soporte blanco sobre la superficie turquesa común; no se convierten en
+  tokens de interfaz ni se recolorean para simular una variante oficial.
+- Las tarjetas abren el sitio público oficial del proveedor en una pestaña nueva. El acceso
+  institucional UAM es una acción separada que dirige al intranet público comprobado; no se
+  inventan enlaces proxy por proveedor.
 - Iconos Lucide únicamente para acciones reconocibles y siempre acompañados por texto o nombre accesible.
 - Estados vacíos y de error hablan a la persona usuaria; los detalles de integración quedan en documentación técnica.
 - Imágenes locales con dimensiones o `fill` + `sizes`, texto alternativo concreto y prioridad solo para la fotografía principal.
@@ -64,6 +122,8 @@ Los valores y verificaciones completas viven en `plans/`.
 - Menú móvil: `cubic-bezier(0.32, 0.72, 0, 1)`.
 - Solo se animan `transform` y `opacity`; color, borde y sombra pueden transicionar sin movimiento.
 - `prefers-reduced-motion` elimina desplazamientos, pero conserva retroalimentación de color y opacidad.
+- El único ciclo automático es el carrusel funcional de proveedores: 6.5 segundos, pausa visible,
+  pausa por hover/foco/visibilidad y desactivación completa con movimiento reducido.
 
 ## Autocrítica previa a implementación
 

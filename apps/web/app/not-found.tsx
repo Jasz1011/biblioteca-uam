@@ -1,20 +1,20 @@
-import Link from "next/link";
-import { EmptyState } from "@biblioteca-uam/ui";
+import { Gateway, PageShell } from "@/components/page-shell";
 
 export default function NotFound() {
   return (
-    <div className="site-container page-content">
-      <EmptyState title="Esta página no está en el estante">
-        La dirección puede haber cambiado o el contenido aún no está publicado.
-      </EmptyState>
-      <div className="action-row centered-actions">
-        <Link className="ui-link ui-link--button" href="/">
-          Volver al inicio
-        </Link>
-        <Link className="ui-link" href="/buscar">
-          Buscar contenido
-        </Link>
-      </div>
-    </div>
+    <PageShell
+      eyebrow="Página no encontrada"
+      title="Esta página no está en el estante"
+      description="La dirección puede haber cambiado o el contenido todavía no está disponible."
+      variant="policy"
+    >
+      <Gateway
+        eyebrow="Podés continuar"
+        title="Volvamos a un punto conocido"
+        description="Regresá a la portada o buscá entre los servicios, recursos y páginas verificadas de la Biblioteca UAM."
+        primary={{ label: "Volver al inicio", href: "/" }}
+        secondary={{ label: "Buscar en el portal", href: "/buscar" }}
+      />
+    </PageShell>
   );
 }

@@ -18,23 +18,48 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const target = new URL(`${base}/admin/${path.map(encodeURIComponent).join("/")}`);
   target.search = request.nextUrl.search;
   const body = ["GET", "HEAD"].includes(request.method) ? undefined : await request.text();
+  const requestedCorrelation = request.headers.get("x-correlation-id");
+  const correlationId =
+    requestedCorrelation && /^[a-zA-Z0-9._-]{8,80}$/.test(requestedCorrelation)
+      ? requestedCorrelation
+      : crypto.randomUUID();
   const init: RequestInit = {
     method: request.method,
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${session.accessToken}`,
       "Content-Type": request.headers.get("content-type") ?? "application/json",
-      "X-Correlation-Id": request.headers.get("x-correlation-id") ?? crypto.randomUUID()
+      "X-Correlation-Id": correlationId
     },
     cache: "no-store",
     signal: AbortSignal.timeout(8_000)
   };
   if (body !== undefined) init.body = body;
-  const response = await fetch(target, init);
-  return new NextResponse(await response.text(), {
-    status: response.status,
-    headers: { "Content-Type": response.headers.get("content-type") ?? "application/json" }
-  });
+  try {
+    const response = await fetch(target, init);
+    return new NextResponse(await response.text(), {
+      status: response.status,
+      headers: {
+        "Content-Type": response.headers.get("content-type") ?? "application/json",
+        "X-Correlation-Id": response.headers.get("x-correlation-id") ?? correlationId
+      }
+    });
+  } catch (error: unknown) {
+    const isTimeout =
+      error instanceof DOMException && ["AbortError", "TimeoutError"].includes(error.name);
+    return NextResponse.json(
+      {
+        message: isTimeout
+          ? "La API administrativa excedió el tiempo de espera"
+          : "La API administrativa no está disponible",
+        correlationId
+      },
+      {
+        status: isTimeout ? 504 : 502,
+        headers: { "X-Correlation-Id": correlationId }
+      }
+    );
+  }
 }
 
 export const GET = forward;

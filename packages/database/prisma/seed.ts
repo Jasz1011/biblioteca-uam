@@ -1,9 +1,174 @@
+import { fileURLToPath } from "node:url";
+import { config } from "dotenv";
 import { createPrismaClient } from "../src/client.js";
+
+config({ path: fileURLToPath(new URL("../../../.env", import.meta.url)), quiet: true });
 
 const prisma = createPrismaClient();
 const publishedAt = new Date("2026-08-01T14:00:00.000Z");
+const MANAGUA_UTC_OFFSET_MS = 6 * 60 * 60 * 1_000;
+
+function assertDevelopmentSeedEnvironment(): void {
+  const appEnvironment = process.env.APP_ENV?.toLowerCase();
+  if (!appEnvironment) {
+    throw new Error("APP_ENV es obligatorio para ejecutar la semilla sintética");
+  }
+  if (appEnvironment !== "development" && appEnvironment !== "test") {
+    throw new Error(
+      `La semilla sintética solo puede ejecutarse en development o test; APP_ENV=${appEnvironment}`
+    );
+  }
+}
+
+function startOfCurrentManaguaDay(now: Date): Date {
+  const managuaClock = new Date(now.getTime() - MANAGUA_UTC_OFFSET_MS);
+  return new Date(
+    Date.UTC(
+      managuaClock.getUTCFullYear(),
+      managuaClock.getUTCMonth(),
+      managuaClock.getUTCDate(),
+      6
+    )
+  );
+}
+
+function distributedTimeToday(now: Date, index: number, total: number): Date {
+  const firstPossibleTime = startOfCurrentManaguaDay(now).getTime() + 8 * 60 * 1_000;
+  const lastPossibleTime = Math.max(firstPossibleTime, now.getTime() - 60 * 1_000);
+  const fraction = (index + 1) / (total + 1);
+  return new Date(firstPossibleTime + (lastPossibleTime - firstPossibleTime) * fraction);
+}
+
+function stableDevelopmentUuid(namespace: "visit" | "access", index: number): string {
+  const base = namespace === "visit" ? "8f4a1a10-0b5e-4a65-9c01" : "9b5b2b20-1c6f-4b76-8d02";
+  return `${base}-${index.toString(16).padStart(12, "0")}`;
+}
+
+async function seedOperationalActivity(): Promise<void> {
+  const now = new Date();
+  const identities = [];
+
+  for (let index = 1; index <= 24; index += 1) {
+    const identity = await prisma.institutionalIdentityRef.upsert({
+      where: {
+        provider_externalRef: {
+          provider: "development-directory",
+          externalRef: `demo-ref-${index.toString().padStart(3, "0")}`
+        }
+      },
+      update: {
+        displayLabel: `Estudiante demo ${index.toString().padStart(3, "0")}`,
+        isDevelopmentSeed: true
+      },
+      create: {
+        provider: "development-directory",
+        externalRef: `demo-ref-${index.toString().padStart(3, "0")}`,
+        displayLabel: `Estudiante demo ${index.toString().padStart(3, "0")}`,
+        isDevelopmentSeed: true
+      }
+    });
+    identities.push(identity);
+  }
+
+  const kioskFixtures = [
+    {
+      code: "KIOSK-DEMO-01",
+      name: "Recepción principal",
+      location: "Acceso principal — demostración",
+      status: "ONLINE" as const,
+      lastSeenAt: new Date(now.getTime() - 2 * 60 * 1_000)
+    },
+    {
+      code: "KIOSK-DEMO-02",
+      name: "Recepción norte",
+      location: "Acceso secundario — demostración",
+      status: "ONLINE" as const,
+      lastSeenAt: new Date(now.getTime() - 7 * 60 * 1_000)
+    },
+    {
+      code: "KIOSK-DEMO-03",
+      name: "Puesto de apoyo",
+      location: "Mostrador de orientación — demostración",
+      status: "ATTENTION" as const,
+      lastSeenAt: new Date(now.getTime() - 38 * 60 * 1_000)
+    },
+    {
+      code: "KIOSK-DEMO-04",
+      name: "Kiosco móvil",
+      location: "Ubicación de prueba",
+      status: "OFFLINE" as const,
+      lastSeenAt: new Date(now.getTime() - 26 * 60 * 60 * 1_000)
+    }
+  ];
+  const kiosks = [];
+
+  for (const fixture of kioskFixtures) {
+    const kiosk = await prisma.kioskDevice.upsert({
+      where: { code: fixture.code },
+      update: { ...fixture, isDevelopmentSeed: true },
+      create: { ...fixture, isDevelopmentSeed: true }
+    });
+    kiosks.push(kiosk);
+  }
+
+  const visitCount = 37;
+  for (let index = 0; index < visitCount; index += 1) {
+    const data = {
+      identityRefId: identities[index % identities.length]!.id,
+      kioskDeviceId: kiosks[index % 5 === 0 ? 1 : 0]!.id,
+      method: index % 6 === 0 ? ("MANUAL" as const) : ("OCR" as const),
+      result: index % 9 === 0 ? ("MANUAL_REVIEW" as const) : ("VERIFIED" as const),
+      occurredAt: distributedTimeToday(now, index, visitCount),
+      isDevelopmentSeed: true
+    };
+    await prisma.visit.upsert({
+      where: { id: stableDevelopmentUuid("visit", index + 1) },
+      update: data,
+      create: { id: stableDevelopmentUuid("visit", index + 1), ...data }
+    });
+  }
+
+  const destinations = [
+    ["portal", "Portal Biblioteca UAM", "Portal"],
+    ["vlex", "vLex", "Bases de datos"],
+    ["elibro", "eLibro", "Bases de datos"],
+    ["ebscohost", "EBSCOhost", "Bases de datos"],
+    ["digitalia", "Digitalia", "Bases de datos"],
+    ["acervo", "Acervo UAM", "Repositorio"],
+    ["koha", "Catálogo Koha", "Catálogo"],
+    ["revistas", "Portal de revistas UAM", "Revistas"]
+  ] as const;
+  const accessEventCount = 49;
+
+  for (let index = 0; index < accessEventCount; index += 1) {
+    const isPortalSession = index % 3 === 0;
+    const destination = isPortalSession
+      ? destinations[0]
+      : destinations[(index % (destinations.length - 1)) + 1]!;
+    const data = {
+      identityRefId: identities[(index * 5) % identities.length]!.id,
+      kind: isPortalSession ? ("LOGIN_SUCCESS" as const) : ("ACCESS_INITIATED" as const),
+      destinationCode: destination[0],
+      destinationLabel: destination[1],
+      destinationCategory: destination[2],
+      outcome: isPortalSession
+        ? ("SUCCESS" as const)
+        : index % 17 === 0
+          ? ("UNAVAILABLE" as const)
+          : ("REDIRECTED" as const),
+      occurredAt: distributedTimeToday(now, index, accessEventCount),
+      isDevelopmentSeed: true
+    };
+    await prisma.digitalAccessEvent.upsert({
+      where: { id: stableDevelopmentUuid("access", index + 1) },
+      update: data,
+      create: { id: stableDevelopmentUuid("access", index + 1), ...data }
+    });
+  }
+}
 
 async function seed(): Promise<void> {
+  assertDevelopmentSeedEnvironment();
   const category = await prisma.newsCategory.upsert({
     where: { slug: "vida-bibliotecaria" },
     update: { name: "Vida bibliotecaria" },
@@ -36,10 +201,10 @@ async function seed(): Promise<void> {
   for (const page of pages) {
     await prisma.contentPage.upsert({
       where: { slug: page.slug },
-      update: {},
+      update: { status: "DRAFT", isDevelopmentSeed: true },
       create: {
         ...page,
-        status: "PUBLISHED",
+        status: "DRAFT",
         publishedAt,
         isDevelopmentSeed: true
       }
@@ -70,14 +235,14 @@ async function seed(): Promise<void> {
   for (const [slug, name, summary, audience] of services) {
     await prisma.libraryService.upsert({
       where: { slug },
-      update: {},
+      update: { status: "DRAFT", isDevelopmentSeed: true },
       create: {
         slug,
         name,
         summary,
         body: `${summary} Las condiciones y disponibilidad mostradas son contenido de desarrollo pendiente de aprobación institucional.`,
         audience,
-        status: "PUBLISHED",
+        status: "DRAFT",
         publishedAt,
         isDevelopmentSeed: true
       }
@@ -111,7 +276,7 @@ async function seed(): Promise<void> {
   for (const [slug, title, description, categoryName, accessUrl] of resources) {
     await prisma.digitalResource.upsert({
       where: { slug },
-      update: {},
+      update: { status: "DRAFT", isDevelopmentSeed: true },
       create: {
         slug,
         title,
@@ -119,7 +284,7 @@ async function seed(): Promise<void> {
         category: categoryName,
         accessUrl,
         accessNote: accessUrl ? "Sitio oficial externo" : "Integración institucional pendiente",
-        status: "PUBLISHED",
+        status: "DRAFT",
         publishedAt,
         isDevelopmentSeed: true
       }
@@ -146,11 +311,11 @@ async function seed(): Promise<void> {
   for (const article of news) {
     await prisma.newsArticle.upsert({
       where: { slug: article.slug },
-      update: {},
+      update: { status: "DRAFT", isDevelopmentSeed: true },
       create: {
         ...article,
         categoryId: category.id,
-        status: "PUBLISHED",
+        status: "DRAFT",
         publishedAt,
         isDevelopmentSeed: true
       }
@@ -181,10 +346,10 @@ async function seed(): Promise<void> {
   for (const event of events) {
     await prisma.event.upsert({
       where: { slug: event.slug },
-      update: {},
+      update: { status: "DRAFT", isDevelopmentSeed: true },
       create: {
         ...event,
-        status: "PUBLISHED",
+        status: "DRAFT",
         publishedAt,
         isDevelopmentSeed: true
       }
@@ -219,7 +384,7 @@ async function seed(): Promise<void> {
           answer,
           category: categoryName,
           sortOrder: sortOrder++,
-          status: "PUBLISHED",
+          status: "DRAFT",
           publishedAt,
           isDevelopmentSeed: true
         }
@@ -255,10 +420,11 @@ async function seed(): Promise<void> {
   for (const thesis of theses) {
     await prisma.thesisReference.upsert({
       where: { externalId: thesis.externalId },
-      update: {},
+      update: { status: "DRAFT", isDevelopmentSeed: true },
       create: {
         ...thesis,
         sourceUrl: "https://acervo.uam.edu.ni/",
+        status: "DRAFT",
         isDevelopmentSeed: true
       }
     });
@@ -267,14 +433,21 @@ async function seed(): Promise<void> {
   for (const provider of ["catalog", "theses", "journals"]) {
     await prisma.integrationStatus.upsert({
       where: { provider },
-      update: {},
+      update: {
+        state: "development",
+        message: "Adaptador de desarrollo; integración institucional pendiente",
+        isDevelopmentSeed: true
+      },
       create: {
         provider,
         state: "development",
-        message: "Adaptador de desarrollo; integración institucional pendiente"
+        message: "Adaptador de desarrollo; integración institucional pendiente",
+        isDevelopmentSeed: true
       }
     });
   }
+
+  await seedOperationalActivity();
 }
 
 seed()

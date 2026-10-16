@@ -26,6 +26,7 @@ export function AdminContentManager({ initialItems, resource, label }: Props) {
   const [items, setItems] = useState(initialItems);
   const [editing, setEditing] = useState<AdminItem | null>(null);
   const [creating, setCreating] = useState(false);
+  const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean } | null>(null);
   const values = useMemo(
     () =>
@@ -41,7 +42,7 @@ export function AdminContentManager({ initialItems, resource, label }: Props) {
             accessUrl: editing.accessUrl ?? ""
           }
         : empty,
-    [editing, creating]
+    [editing]
   );
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -50,51 +51,67 @@ export function AdminContentManager({ initialItems, resource, label }: Props) {
     const data = new FormData(event.currentTarget);
     const payload = Object.fromEntries(data.entries());
     if (editing) payload.version = String(editing.version);
-    const response = await fetch(
-      `/api/admin/content/${resource}${editing ? `/${editing.id}` : ""}`,
-      {
-        method: editing ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, version: editing?.version })
-      }
-    );
-    const result = (await response.json().catch(() => ({}))) as {
-      data?: AdminItem;
-      message?: string | string[];
-    };
-    if (!response.ok) {
-      setFeedback({
-        text: Array.isArray(result.message)
-          ? result.message.join(" · ")
-          : (result.message ?? "No fue posible guardar"),
-        error: true
-      });
-      return;
-    }
-    if (editing)
-      setItems((current) =>
-        current.map((item) =>
-          item.id === editing.id ? { ...item, ...payload, version: editing.version + 1 } : item
-        )
+    setPending(true);
+    try {
+      const response = await fetch(
+        `/api/admin/content/${resource}${editing ? `/${editing.id}` : ""}`,
+        {
+          method: editing ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...payload, version: editing?.version })
+        }
       );
-    else {
-      const created = result.data;
-      if (created) setItems((current) => [created, ...current]);
+      const result = (await response.json().catch(() => ({}))) as {
+        data?: AdminItem;
+        message?: string | string[];
+      };
+      if (!response.ok) {
+        setFeedback({
+          text: Array.isArray(result.message)
+            ? result.message.join(" · ")
+            : (result.message ?? "No fue posible guardar"),
+          error: true
+        });
+        return;
+      }
+      if (editing)
+        setItems((current) =>
+          current.map((item) =>
+            item.id === editing.id ? { ...item, ...payload, version: editing.version + 1 } : item
+          )
+        );
+      else {
+        const created = result.data;
+        if (created) setItems((current) => [created, ...current]);
+      }
+      setFeedback({ text: editing ? "Cambios guardados" : "Contenido creado" });
+      setEditing(null);
+      setCreating(false);
+    } catch {
+      setFeedback({ text: "No fue posible conectar con la API para guardar", error: true });
+    } finally {
+      setPending(false);
     }
-    setFeedback({ text: editing ? "Cambios guardados" : "Contenido creado" });
-    setEditing(null);
-    setCreating(false);
   }
 
   async function remove(item: AdminItem) {
     if (!window.confirm(`¿Eliminar “${item.title}”? Esta acción quedará auditada.`)) return;
-    const response = await fetch(`/api/admin/content/${resource}/${item.id}`, { method: "DELETE" });
-    if (!response.ok) {
-      setFeedback({ text: "No fue posible eliminar el contenido", error: true });
-      return;
+    setPending(true);
+    try {
+      const response = await fetch(`/api/admin/content/${resource}/${item.id}`, {
+        method: "DELETE"
+      });
+      if (!response.ok) {
+        setFeedback({ text: "No fue posible eliminar el contenido", error: true });
+        return;
+      }
+      setItems((current) => current.filter((candidate) => candidate.id !== item.id));
+      setFeedback({ text: "Contenido eliminado" });
+    } catch {
+      setFeedback({ text: "No fue posible conectar con la API para eliminar", error: true });
+    } finally {
+      setPending(false);
     }
-    setItems((current) => current.filter((candidate) => candidate.id !== item.id));
-    setFeedback({ text: "Contenido eliminado" });
   }
 
   const showForm = creating || editing;
@@ -103,6 +120,7 @@ export function AdminContentManager({ initialItems, resource, label }: Props) {
       <div className="admin-toolbar">
         <p>{items.length} registros</p>
         <Button
+          disabled={pending}
           onClick={() => {
             setEditing(null);
             setCreating(true);
@@ -120,7 +138,7 @@ export function AdminContentManager({ initialItems, resource, label }: Props) {
         </p>
       )}
       {showForm && (
-        <form className="admin-form" onSubmit={save}>
+        <form className="admin-form" key={editing?.id ?? "new"} aria-busy={pending} onSubmit={save}>
           <h2>{editing ? `Editar ${label.toLowerCase()}` : `Crear ${label.toLowerCase()}`}</h2>
           <div className="admin-form__grid">
             <label>
@@ -215,10 +233,13 @@ export function AdminContentManager({ initialItems, resource, label }: Props) {
             )}
           </div>
           <div className="action-row">
-            <Button type="submit">Guardar</Button>
+            <Button disabled={pending} type="submit">
+              {pending ? "Guardando…" : "Guardar"}
+            </Button>
             <Button
               variant="quiet"
               type="button"
+              disabled={pending}
               onClick={() => {
                 setCreating(false);
                 setEditing(null);
@@ -246,6 +267,7 @@ export function AdminContentManager({ initialItems, resource, label }: Props) {
               <div className="admin-row__actions">
                 <Button
                   variant="secondary"
+                  disabled={pending}
                   onClick={() => {
                     setCreating(false);
                     setEditing(item);
@@ -253,7 +275,7 @@ export function AdminContentManager({ initialItems, resource, label }: Props) {
                 >
                   Editar
                 </Button>
-                <Button variant="quiet" onClick={() => void remove(item)}>
+                <Button disabled={pending} variant="quiet" onClick={() => void remove(item)}>
                   Eliminar
                 </Button>
               </div>

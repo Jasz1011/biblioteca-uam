@@ -4,6 +4,7 @@ export const permissions = {
   contentUpdate: "content:update",
   contentDelete: "content:delete",
   contentPublish: "content:publish",
+  operationsRead: "operations:read",
   auditRead: "audit:read"
 } as const;
 
@@ -17,7 +18,8 @@ export const rolePermissions: Record<string, readonly Permission[]> = {
     permissions.contentDelete,
     permissions.contentPublish,
     permissions.auditRead
-  ]
+  ],
+  library_operator: [permissions.operationsRead, permissions.auditRead]
 };
 
 export function hasPermission(roles: readonly string[], permission: Permission): boolean {

@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Portal digital de la Biblioteca Pablo Antonio Cuadra",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f5ef",
-    theme_color: "#0b2f4f",
+    background_color: "#ffffff",
+    theme_color: "#009ba8",
     lang: "es"
   };
 }

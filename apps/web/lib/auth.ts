@@ -118,6 +118,18 @@ export function publicSiteOrigin(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 }
 
+export function safeReturnTo(value: string | null | undefined, siteOrigin: string): string {
+  if (!value?.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
+  try {
+    const expectedOrigin = new URL(siteOrigin).origin;
+    const target = new URL(value, expectedOrigin);
+    if (target.origin !== expectedOrigin) return "/";
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return "/";
+  }
+}
+
 export function internalIssuer(): string {
   return (process.env.OIDC_INTERNAL_ISSUER ?? publicIssuer()).replace(/\/$/, "");
 }

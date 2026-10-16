@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Bot, BookOpen, CalendarDays, Database, Presentation } from "lucide-react";
+import {
+  ArrowRight,
+  Bot,
+  BookOpen,
+  CalendarDays,
+  Database,
+  ExternalLink,
+  Presentation
+} from "lucide-react";
 import { DatabaseRail } from "@/components/database-rail";
 import { LibraryTools } from "@/components/library-tools";
 import { Reveal } from "@/components/reveal";
@@ -14,14 +22,30 @@ export const metadata: Metadata = {
 };
 
 const primaryResources = [
-  { label: "Bases de datos por suscripción", href: "/recursos", icon: Database },
-  { label: "Material bibliográfico", href: "/catalogo", icon: BookOpen },
+  {
+    label: "Bases de datos por suscripción",
+    action: "Explorá las colecciones",
+    href: "/recursos",
+    icon: Database
+  },
+  {
+    label: "Material bibliográfico",
+    action: "Consultá el catálogo",
+    href: "/catalogo",
+    icon: BookOpen
+  },
   {
     label: "Inducciones y talleres",
+    action: "Conocé la programación",
     href: "/servicios/formacion-de-usuarios",
     icon: Presentation
   },
-  { label: "Catálogo de IA", href: "/buscar", icon: Bot }
+  {
+    label: "Catálogo de IA",
+    action: "Probá una búsqueda",
+    href: "/buscar",
+    icon: Bot
+  }
 ] as const;
 
 const officialNews = [
@@ -43,43 +67,65 @@ const officialNews = [
 
 export default function HomePage() {
   return (
-    <>
-      <section className="home-v3-hero">
+    <div className="home-v4">
+      <section className="home-v3-hero home-v4-hero" aria-labelledby="home-title">
         <div className="site-container">
           <div className="home-v3-hero__composition">
             <div className="home-v3-hero__title">
               <p className="ui-eyebrow">Universidad Americana</p>
-              <h1>Biblioteca Pablo Antonio Cuadra</h1>
+              <h1 id="home-title">
+                <span>Biblioteca</span>{" "}
+                <span className="home-v4-hero__name">Pablo Antonio Cuadra</span>
+              </h1>
               <span className="home-v3-hero__line" aria-hidden="true" />
             </div>
-            <figure className="home-v3-hero__image">
-              <Image
-                src="/images/uam-library/estanterias.jpg"
-                alt="Estudiante consultando un libro entre las estanterías de la Biblioteca UAM"
-                width={8207}
-                height={5471}
-                priority
-                sizes="(max-width: 920px) 100vw, 64vw"
-              />
-            </figure>
+
+            <div className="home-v4-hero__visual">
+              <figure className="home-v3-hero__image">
+                <Image
+                  src="/images/uam-library/estanterias.jpg"
+                  alt="Estudiante consultando un libro entre las estanterías de la Biblioteca UAM"
+                  width={8207}
+                  height={5471}
+                  priority
+                  sizes="(max-width: 920px) 100vw, 64vw"
+                />
+              </figure>
+              <figure className="home-v4-hero__community">
+                <Image
+                  src="/images/uam-library/estudiantes-biblioteca.jpg"
+                  alt="Estudiantes compartiendo alrededor de una mesa en la Biblioteca UAM"
+                  width={1248}
+                  height={624}
+                  priority
+                  sizes="(max-width: 620px) 44vw, 18rem"
+                />
+                <figcaption>Comunidad UAM</figcaption>
+              </figure>
+            </div>
           </div>
           <SearchHub />
         </div>
       </section>
 
-      <section className="home-v3-launchpad" aria-labelledby="primary-resources-title">
+      <section
+        className="home-v3-launchpad home-v4-launchpad"
+        aria-labelledby="primary-resources-title"
+      >
         <div className="site-container">
           <h2 id="primary-resources-title" className="sr-only">
             Recursos principales
           </h2>
           <nav className="home-v3-primary" aria-label="Recursos principales">
-            {primaryResources.map((resource, index) => {
+            {primaryResources.map((resource) => {
               const Icon = resource.icon;
               return (
                 <Link key={resource.href} href={resource.href}>
-                  <span className="home-v3-primary__index">0{index + 1}</span>
                   <Icon aria-hidden="true" />
-                  <strong>{resource.label}</strong>
+                  <span className="home-v4-primary__copy">
+                    <strong>{resource.label}</strong>
+                    <small>{resource.action}</small>
+                  </span>
                   <span className="home-v3-primary__arrow" aria-hidden="true">
                     <ArrowRight />
                   </span>
@@ -90,16 +136,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-v3-section home-v3-tools">
+      <section
+        className="home-v3-section home-v3-tools home-v4-tools"
+        aria-labelledby="services-title"
+      >
         <div className="site-container">
           <Reveal>
-            <header className="home-v3-heading">
-              <span className="home-v3-heading__number" aria-hidden="true">
-                01
-              </span>
+            <header className="home-v3-heading home-v4-heading">
+              <span className="home-v4-heading__mark" aria-hidden="true" />
               <div>
-                <p className="ui-eyebrow">Servicios</p>
-                <h2>Servicios de biblioteca</h2>
+                <p className="ui-eyebrow">Estamos para ayudarte</p>
+                <h2 id="services-title">Servicios de biblioteca</h2>
               </div>
             </header>
           </Reveal>
@@ -107,17 +154,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-v3-section home-v3-databases">
+      <section
+        className="home-v3-section home-v3-databases home-v4-databases"
+        aria-labelledby="databases-title"
+      >
         <div className="site-container">
-          <header className="home-v3-heading home-v3-heading--light">
-            <span className="home-v3-heading__number" aria-hidden="true">
-              02
-            </span>
+          <header className="home-v3-heading home-v3-heading--light home-v4-heading home-v4-heading--light">
+            <span className="home-v4-heading__mark" aria-hidden="true" />
             <div>
               <p className="ui-eyebrow">Recursos de información</p>
-              <h2>Bases de datos por suscripción</h2>
+              <h2 id="databases-title">Bases de datos por suscripción</h2>
               <Link href="/recursos">
-                Ver todos los recursos <ArrowRight aria-hidden="true" />
+                Explorá todos los recursos <ArrowRight aria-hidden="true" />
               </Link>
             </div>
           </header>
@@ -125,17 +173,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-v3-section home-v3-current">
+      <section
+        className="home-v3-section home-v3-current home-v4-current"
+        aria-labelledby="current-title"
+      >
         <div className="site-container">
-          <header className="home-v3-heading">
-            <span className="home-v3-heading__number" aria-hidden="true">
-              03
-            </span>
+          <header className="home-v3-heading home-v4-heading">
+            <span className="home-v4-heading__mark" aria-hidden="true" />
             <div>
-              <p className="ui-eyebrow">Actualidad</p>
-              <h2>Noticias y eventos</h2>
+              <p className="ui-eyebrow">Actualidad UAM</p>
+              <h2 id="current-title">Noticias y eventos</h2>
             </div>
           </header>
+
           <div className="home-v3-current__layout">
             <Link className="calendar-link-v3" href="/eventos">
               <div className="calendar-link-v3__top">
@@ -150,16 +200,17 @@ export default function HomePage() {
               <strong>Calendario de eventos</strong>
               <ArrowRight aria-hidden="true" />
             </Link>
+
             <div className="official-news-v3">
               <div className="official-news-v3__top">
-                <span>Noticias</span>
+                <span>Desde la comunidad</span>
                 <Link href="/noticias">Ver todas</Link>
               </div>
-              {officialNews.map((item, index) => (
-                <a key={item.href} href={item.href}>
-                  <span>0{index + 1}</span>
+              {officialNews.map((item) => (
+                <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer">
+                  <span className="official-news-v4__line" aria-hidden="true" />
                   <strong>{item.title}</strong>
-                  <span aria-hidden="true">↗</span>
+                  <ExternalLink aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -167,7 +218,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-v3-section home-v3-club">
+      <section
+        className="home-v3-section home-v3-club home-v4-club"
+        aria-labelledby="reading-club-title"
+      >
         <div className="site-container home-v3-club__layout">
           <figure>
             <Image
@@ -179,18 +233,22 @@ export default function HomePage() {
             />
           </figure>
           <div className="home-v3-club__copy">
-            <span className="home-v3-club__mark" aria-hidden="true">
-              “
-            </span>
-            <p className="ui-eyebrow">Club de Lectura UAM</p>
-            <h2>Únete al Club de Lectura</h2>
-            <p>Cultiva el hábito de lectura y conoce técnicas que te ayudarán en tu día a día.</p>
-            <a href="https://chat.whatsapp.com/GGBmOQa4L1wG5o3YRGDf65">
-              Forma parte del club <span aria-hidden="true">↗</span>
+            <p className="ui-eyebrow">Lectura, escritura y poesía</p>
+            <h2 id="reading-club-title">Club de Lectura UAM</h2>
+            <p>
+              Cultivá el hábito de la lectura y conocé técnicas que pueden acompañarte en tu día a
+              día.
+            </p>
+            <a
+              href="https://chat.whatsapp.com/GGBmOQa4L1wG5o3YRGDf65"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Sumate al club <ExternalLink aria-hidden="true" />
             </a>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

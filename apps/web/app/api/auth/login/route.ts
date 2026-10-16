@@ -6,6 +6,7 @@ import {
   publicIssuer,
   publicSiteOrigin,
   randomUrlSafe,
+  safeReturnTo,
   TRANSACTION_COOKIE,
   useSecureCookies
 } from "@/lib/auth";
@@ -14,11 +15,7 @@ export async function GET(request: NextRequest) {
   const state = randomUrlSafe();
   const nonce = randomUrlSafe();
   const verifier = randomUrlSafe(48);
-  const requestedReturn = request.nextUrl.searchParams.get("returnTo") ?? "/admin";
-  const returnTo =
-    requestedReturn.startsWith("/") && !requestedReturn.startsWith("//")
-      ? requestedReturn
-      : "/admin";
+  const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"), publicSiteOrigin());
   const transaction = await encryptCookie({ state, nonce, verifier, returnTo }, "10m");
   const store = await cookies();
   store.set(TRANSACTION_COOKIE, transaction, {

@@ -71,7 +71,7 @@ export function SiteHeader() {
             <Link className="icon-link" href="/buscar" aria-label="Buscar en el portal">
               <Search size={20} aria-hidden="true" />
             </Link>
-            <a className="login-link" href="/api/auth/login">
+            <a className="login-link" href="/api/auth/login?returnTo=/">
               <LogIn size={17} aria-hidden="true" /> <span>Iniciar sesión</span>
             </a>
             <button
@@ -119,7 +119,7 @@ export function SiteHeader() {
               <Link href="/contacto" onClick={() => setOpen(false)}>
                 Contacto
               </Link>
-              <a className="mobile-menu__login" href="/api/auth/login">
+              <a className="mobile-menu__login" href="/api/auth/login?returnTo=/">
                 Iniciar sesión
               </a>
             </div>

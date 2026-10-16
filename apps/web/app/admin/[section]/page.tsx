@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { ErrorState } from "@biblioteca-uam/ui";
+import { notFound, redirect } from "next/navigation";
 import { AdminContentManager } from "@/components/admin-content-manager";
+import { OperationsError } from "@/components/operations-error";
+import { OperationsPageHeader } from "@/components/operations-ui";
 import { adminApi } from "@/lib/admin-api";
+import { getSession } from "@/lib/auth";
 import type { AdminItem } from "@/lib/types";
 
 const sections: Record<string, { resource: string; label: string; description: string }> = {
@@ -46,15 +48,18 @@ export default async function AdminSection({ params }: { params: Promise<{ secti
   const { section } = await params;
   const config = sections[section];
   if (!config) notFound();
+  const session = await getSession();
+  if (!session?.roles.includes("content_editor")) redirect("/admin");
   try {
     const response = await adminApi<{ data: AdminItem[] }>(`content/${config.resource}`);
     return (
       <>
-        <div className="admin-title">
-          <p className="ui-eyebrow">Gestión editorial</p>
-          <h1>{config.label}</h1>
-          <p>{config.description}</p>
-        </div>
+        <OperationsPageHeader
+          eyebrow="Gestión editorial"
+          title={config.label}
+          description={config.description}
+          action={{ href: "/admin/editorial", label: "Volver a Editorial" }}
+        />
         <AdminContentManager
           initialItems={response.data}
           resource={config.resource}
@@ -65,12 +70,13 @@ export default async function AdminSection({ params }: { params: Promise<{ secti
   } catch {
     return (
       <>
-        <div className="admin-title">
-          <h1>{config.label}</h1>
-        </div>
-        <ErrorState>
-          No fue posible consultar la API administrativa. Revisá la sesión y el estado de Keycloak.
-        </ErrorState>
+        <OperationsPageHeader
+          eyebrow="Gestión editorial"
+          title={config.label}
+          description={config.description}
+          action={{ href: "/admin/editorial", label: "Volver a Editorial" }}
+        />
+        <OperationsError title="No pudimos consultar el contenido editorial" />
       </>
     );
   }

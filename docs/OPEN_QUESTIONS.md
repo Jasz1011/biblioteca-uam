@@ -1,17 +1,21 @@
 # Preguntas abiertas institucionales
 
-| Tema                                          | Propietario sugerido               | Impacto               | Alternativa temporal                     |
-| --------------------------------------------- | ---------------------------------- | --------------------- | ---------------------------------------- |
-| Issuer, clientes, claims y logout del IdP UAM | TI / Identidad                     | SSO productivo        | Realm Keycloak ficticio                  |
-| API de estudiantes y reglas de CIF            | Registro / TI                      | Identidad y recepción | Solo referencias sintéticas              |
-| API/protocolo autorizado de Koha              | Biblioteca / TI                    | Catálogo federado     | `CatalogProvider` de desarrollo          |
-| API/protocolo autorizado de EPrints           | Biblioteca / Investigación         | Tesis                 | `ThesisRepositoryProvider` de desarrollo |
-| API y versión de OJS                          | Investigación / Revistas           | Revistas              | `JournalProvider` de desarrollo          |
-| Fuente de estadísticas de préstamos           | Biblioteca / Equipo de circulación | Analítica             | Puerto de solo lectura desactivado       |
-| Dominios, certificados y topología            | Infraestructura                    | Despliegue            | URLs locales configurables               |
-| Retención de visitas y base jurídica          | Legal / Biblioteca                 | Privacidad            | Módulo no habilitado en Hito 1           |
-| Manual de marca y activos autorizados         | Comunicación                       | Identidad visual      | Tokens provisionales documentados        |
-| Horarios, servicios y contenido final         | Biblioteca / Comunicación          | Publicación           | Seeds marcados como desarrollo           |
-| Política de archivos y antivirus              | Seguridad / Infraestructura        | Cargas                | Almacenamiento desactivado en UI         |
+| Tema                                                                                             | Propietario sugerido               | Impacto                  | Alternativa temporal                                                           |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------- | ------------------------ | ------------------------------------------------------------------------------ |
+| Issuer, clientes, claims y logout del IdP UAM                                                    | TI / Identidad                     | SSO productivo           | Realm Keycloak ficticio                                                        |
+| Contrato de `StudentDirectoryProvider`, identificador estable, atributos mínimos y reglas de CIF | Registro / TI / Legal              | Identidad y recepción    | Referencias y etiquetas sintéticas; sin consulta institucional                 |
+| API/protocolo autorizado de Koha para catálogo y lectura de solicitudes                          | Biblioteca / TI                    | Catálogo y solicitudes   | Catálogo de desarrollo; solicitudes en `not-configured`, sin filas ni acciones |
+| Autoridad y contrato para decidir solicitudes desde el backoffice y confirmarlas en Koha         | Biblioteca / Equipo de circulación | Flujo de solicitudes     | Ningún aprobar/rechazar local; operar directamente en Koha                     |
+| API/protocolo autorizado de EPrints                                                              | Biblioteca / Investigación         | Tesis                    | `ThesisRepositoryProvider` de desarrollo                                       |
+| API y versión de OJS                                                                             | Investigación / Revistas           | Revistas                 | `JournalProvider` de desarrollo                                                |
+| Fuente de estadísticas de préstamos                                                              | Biblioteca / Equipo de circulación | Analítica                | Puerto de solo lectura desactivado                                             |
+| Dominios, certificados y topología                                                               | Infraestructura                    | Despliegue               | URLs locales configurables                                                     |
+| Retención, base jurídica, acceso nominal y anonimización de visitas y actividad digital          | Legal / Biblioteca / Seguridad     | Privacidad y analítica   | Solo seeds sin PII; ingestión institucional deshabilitada                      |
+| Manual de marca y activos autorizados                                                            | Comunicación                       | Identidad visual         | Tokens provisionales documentados                                              |
+| Horarios, servicios y contenido final                                                            | Biblioteca / Comunicación          | Publicación              | Contenido oficial verificable; seeds solo como borradores internos             |
+| Inventario vigente de bases — nueve, ScienceDirect incluida según comunicación pública reciente  | Biblioteca / TI                    | Recursos por suscripción | Mantener solo los seis proveedores con enlace público verificado               |
+| Nombre y destino institucional de “Catálogo de IA” mostrado en la portada                        | Biblioteca / Comunicación          | Navegación principal     | Conservar temporalmente la portada aprobada; no crear un catálogo ficticio     |
+| Validación institucional de la dirección visual ya aprobada por el responsable del proyecto      | Comunicación                       | Identidad y marca        | Conservar sin reinterpretar el frontend aprobado el 15 de octubre de 2026      |
+| Política de archivos y antivirus                                                                 | Seguridad / Infraestructura        | Cargas                   | Almacenamiento desactivado en UI                                               |
 
 Ninguna respuesta debe incorporarse como hecho sin confirmación del propietario.
