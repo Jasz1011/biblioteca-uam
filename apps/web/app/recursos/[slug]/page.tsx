@@ -34,11 +34,7 @@ export async function generateMetadata({
   return { title: resource.title, description: resource.description };
 }
 
-export default async function ResourceDetail({
-  params
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function ResourceDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const resource = await getResource(slug).catch(() => null);
   if (!resource || resource.isDevelopmentSeed) notFound();

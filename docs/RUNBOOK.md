@@ -41,8 +41,7 @@ Invoke-RestMethod http://localhost:4000/api/v1/health/ready
 Invoke-WebRequest -UseBasicParsing http://localhost:3000
 ```
 
-La búsqueda válida usa `/api/v1/search?q=tesis`. Consultas vacías o de un carácter deben responder
-400. `/api/v1/access/session` exige token OIDC válido y scope `portal:access`.
+La búsqueda válida usa `/api/v1/search?q=tesis`. Consultas vacías o de un carácter deben responder 400. `/api/v1/access/session` exige token OIDC válido y scope `portal:access`.
 
 ## Fallos comunes
 

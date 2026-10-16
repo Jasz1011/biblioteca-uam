@@ -281,7 +281,6 @@ async function seed(): Promise<void> {
       }
     });
   }
-
 }
 
 seed()

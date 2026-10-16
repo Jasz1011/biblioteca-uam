@@ -32,22 +32,22 @@ requieren contrato, autorización, datos de prueba y responsable técnico antes 
 
 ## Requisitos funcionales
 
-| ID | Prioridad | Exigencia |
-| --- | --- | --- |
-| RF-01 | P0 | Mostrar una entrada por cada servicio activo del inventario aprobado. |
-| RF-02 | P0 | Abrir el destino registrado al seleccionar un servicio. |
-| RF-03 | P1 | Mostrar cada página informativa publicada solicitada por su ruta. |
-| RF-04 | P1 | Mostrar los recursos digitales publicados del catálogo seleccionado. |
-| RF-05 | P1 | Mostrar los metadatos públicos de cada tesis publicada solicitada. |
-| RF-06 | P1 | Mostrar las noticias publicadas en su sección. |
-| RF-07 | P1 | Mostrar los eventos publicados en su sección. |
-| RF-08 | P1 | Mostrar las preguntas frecuentes publicadas en su sección. |
-| RF-09 | P0 | Devolver contenido público coincidente ante una consulta no vacía. |
-| RF-10 | P0 | Abrir el contenido público asociado al seleccionar un resultado. |
-| RF-11 | P0 | Iniciar el flujo con el proveedor OIDC configurado cuando se solicite iniciar sesión. |
-| RF-12 | P0 | Crear una sesión únicamente después de validar una respuesta de identidad válida. |
-| RF-13 | P0 | Denegar cualquier operación para la que el usuario no posea permiso aprobado. |
-| RF-14 | P0 | Rechazar entradas inválidas sin modificar datos persistentes. |
+| ID    | Prioridad | Exigencia                                                                             |
+| ----- | --------- | ------------------------------------------------------------------------------------- |
+| RF-01 | P0        | Mostrar una entrada por cada servicio activo del inventario aprobado.                 |
+| RF-02 | P0        | Abrir el destino registrado al seleccionar un servicio.                               |
+| RF-03 | P1        | Mostrar cada página informativa publicada solicitada por su ruta.                     |
+| RF-04 | P1        | Mostrar los recursos digitales publicados del catálogo seleccionado.                  |
+| RF-05 | P1        | Mostrar los metadatos públicos de cada tesis publicada solicitada.                    |
+| RF-06 | P1        | Mostrar las noticias publicadas en su sección.                                        |
+| RF-07 | P1        | Mostrar los eventos publicados en su sección.                                         |
+| RF-08 | P1        | Mostrar las preguntas frecuentes publicadas en su sección.                            |
+| RF-09 | P0        | Devolver contenido público coincidente ante una consulta no vacía.                    |
+| RF-10 | P0        | Abrir el contenido público asociado al seleccionar un resultado.                      |
+| RF-11 | P0        | Iniciar el flujo con el proveedor OIDC configurado cuando se solicite iniciar sesión. |
+| RF-12 | P0        | Crear una sesión únicamente después de validar una respuesta de identidad válida.     |
+| RF-13 | P0        | Denegar cualquier operación para la que el usuario no posea permiso aprobado.         |
+| RF-14 | P0        | Rechazar entradas inválidas sin modificar datos persistentes.                         |
 
 ## Reglas de negocio
 

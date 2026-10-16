@@ -10,14 +10,14 @@ retirada del código y no debe recuperarse sin un cambio formal de alcance.
 
 ## Inventario vigente
 
-| Área | Implementación |
-| --- | --- |
-| Portal | Next.js App Router, diseño aprobado, responsive y accesibilidad |
-| API | NestJS, REST versionado, OpenAPI, validación y rate limiting |
-| Datos | Prisma/PostgreSQL para contenido público seleccionado |
-| Identidad | Authorization Code + PKCE; Keycloak solo local |
-| Sesión | Redis del lado servidor y cookie HttpOnly cifrada |
-| Autorización | Scope `portal:access` comprobado en API |
+| Área         | Implementación                                                  |
+| ------------ | --------------------------------------------------------------- |
+| Portal       | Next.js App Router, diseño aprobado, responsive y accesibilidad |
+| API          | NestJS, REST versionado, OpenAPI, validación y rate limiting    |
+| Datos        | Prisma/PostgreSQL para contenido público seleccionado           |
+| Identidad    | Authorization Code + PKCE; Keycloak solo local                  |
+| Sesión       | Redis del lado servidor y cookie HttpOnly cifrada               |
+| Autorización | Scope `portal:access` comprobado en API                         |
 
 ## Reglas de continuidad
 
