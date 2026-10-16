@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     process.env.OIDC_REDIRECT_URI ?? `${publicSiteOrigin()}/api/auth/callback`
   );
   authorization.searchParams.set("response_type", "code");
-  authorization.searchParams.set("scope", "openid profile email");
+  authorization.searchParams.set("scope", "openid profile email portal:access");
   authorization.searchParams.set("state", state);
   authorization.searchParams.set("nonce", nonce);
   authorization.searchParams.set("code_challenge", pkceChallenge(verifier));

@@ -11,7 +11,7 @@ export interface SessionPayload extends JWTPayload {
   accessToken: string;
   name: string;
   email?: string;
-  roles: string[];
+  permissions: string[];
 }
 
 interface SessionReference extends JWTPayload {

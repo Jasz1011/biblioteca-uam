@@ -10,11 +10,11 @@ const base = {
 };
 
 describe("environmentSchema", () => {
-  it("rejects development providers in production", () => {
-    expect(() => environmentSchema.parse({ ...base, APP_ENV: "production" })).toThrow();
+  it("accepts the required portal infrastructure locally", () => {
+    expect(environmentSchema.parse(base).APP_ENV).toBe("development");
   });
 
-  it("accepts isolated development providers locally", () => {
-    expect(environmentSchema.parse(base).APP_ENV).toBe("development");
+  it("rejects an invalid OIDC issuer", () => {
+    expect(() => environmentSchema.parse({ ...base, OIDC_ISSUER: "not-a-url" })).toThrow();
   });
 });

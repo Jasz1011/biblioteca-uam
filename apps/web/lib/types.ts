@@ -82,19 +82,3 @@ export interface SearchResult {
   description: string;
   href: string;
 }
-
-export interface AdminItem {
-  id: string;
-  title: string;
-  slug?: string | null;
-  summary: string;
-  body: string;
-  status: "DRAFT" | "PUBLISHED";
-  version: number;
-  category?: string | null;
-  audience?: string | null;
-  location?: string | null;
-  startsAt?: string | null;
-  accessUrl?: string | null;
-  updatedAt: string;
-}

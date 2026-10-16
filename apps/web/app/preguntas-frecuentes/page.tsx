@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Gateway, PageSection, PageShell, QuestionList } from "@/components/page-shell";
+import { apiData } from "@/lib/api";
 import { librarySectionLinks, verifiedFaqs } from "@/lib/official-content";
+import type { Faq } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Preguntas frecuentes",
@@ -8,9 +12,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/preguntas-frecuentes" }
 };
 
-const categories = Array.from(new Set(verifiedFaqs.map((item) => item.category)));
+export default async function FaqPage() {
+  const publishedFaqs = await apiData<Faq[]>("/faq").catch(() => []);
+  const questions = [
+    ...publishedFaqs
+      .filter((item) => !item.isDevelopmentSeed)
+      .map((item) => ({ ...item, anchorId: `faq-${item.id}` })),
+    ...verifiedFaqs
+  ];
+  const categories = Array.from(new Set(questions.map((item) => item.category)));
 
-export default function FaqPage() {
   return (
     <PageShell
       eyebrow="Ayuda"
@@ -20,16 +31,16 @@ export default function FaqPage() {
       variant="directory"
     >
       {categories.map((category) => {
-        const questions = verifiedFaqs.filter((item) => item.category === category);
+        const categoryQuestions = questions.filter((item) => item.category === category);
 
         return (
           <PageSection
             key={category}
             eyebrow="Preguntas frecuentes"
             title={category}
-            description={`${questions.length} ${questions.length === 1 ? "respuesta disponible" : "respuestas disponibles"}.`}
+            description={`${categoryQuestions.length} ${categoryQuestions.length === 1 ? "respuesta disponible" : "respuestas disponibles"}.`}
           >
-            <QuestionList label={`Preguntas sobre ${category}`} items={questions} />
+            <QuestionList label={`Preguntas sobre ${category}`} items={categoryQuestions} />
           </PageSection>
         );
       })}

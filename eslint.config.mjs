@@ -4,7 +4,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/.next/**", "**/generated/**", "**/coverage/**", "apps/kiosk/**"] },
+  { ignores: ["**/dist/**", "**/.next/**", "**/generated/**", "**/coverage/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

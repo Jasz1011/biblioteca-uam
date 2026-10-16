@@ -1,25 +1,25 @@
 # Contexto del sistema
 
 ```text
-Público / editor
-       |
-   Next.js web ---- OIDC ---- IdP UAM (Keycloak solo en desarrollo)
-       |
-   NestJS API ---- PostgreSQL (dominios nuevos)
-       |  \
-       |   Redis / worker / almacenamiento / correo
-       |
-       +-- puertos de integración -- Koha / EPrints / OJS / directorio / analítica
+Persona usuaria
+      |
+Next.js web ---- OIDC/PKCE ---- IdP UAM futuro
+      |                         Keycloak solo en desarrollo
+NestJS API
+      |---- PostgreSQL: contenido público y metadatos seleccionados
+      +---- Redis: sesiones OIDC del lado servidor
+
+Enlaces externos identificados ---- catálogo / repositorio / revistas / bases
 ```
 
-## Fuentes de verdad
+## Fronteras
 
-PostgreSQL conserva páginas, noticias, eventos, recursos, servicios, FAQ, referencias,
-auditoría y mapeos nuevos. Koha conserva catálogo y circulación; EPrints conserva
-documentos; OJS conserva el proceso editorial. No se copian indiscriminadamente.
+La API expone únicamente contenido `PUBLISHED` con `isDevelopmentSeed=false`, valida entradas,
+limita solicitudes y vuelve a verificar identidad y permisos en endpoints protegidos. Los portales
+externos permanecen como destinos enlazados; no existe una integración productiva implícita.
 
-## Límites de confianza
+## Decisiones
 
-El navegador, IdP, API, red de datos y proveedores externos son límites separados. La
-sesión web es cifrada y HttpOnly; la API vuelve a verificar cada token. Los adaptadores
-normalizan respuestas externas y aplican timeout, errores y degradación explícita.
+Next.js conserva la interfaz pública aprobada. NestJS concentra consulta, validación y control de
+acceso. PostgreSQL es la fuente de los registros públicos que pertenezcan a esta plataforma y Redis
+almacena las sesiones OIDC; el navegador recibe solo una referencia opaca cifrada.

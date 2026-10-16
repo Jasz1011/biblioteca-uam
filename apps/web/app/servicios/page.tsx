@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Gateway, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
+import { apiData } from "@/lib/api";
 import { libraryServices, serviceSectionLinks, suggestionsFormUrl } from "@/lib/official-content";
+import type { Service } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Servicios",
@@ -9,7 +13,28 @@ export const metadata: Metadata = {
   alternates: { canonical: "/servicios" }
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const publishedServices = await apiData<Service[]>("/services").catch(() => []);
+  const officialDestinations = new Set(libraryServices.map((service) => service.href));
+  const services = [
+    ...libraryServices,
+    ...publishedServices
+      .filter(
+        (service) =>
+          !service.isDevelopmentSeed &&
+          !officialDestinations.has(
+            `/servicios/${service.slug}` as (typeof libraryServices)[number]["href"]
+          )
+      )
+      .map((service) => ({
+        title: service.name,
+        description: service.summary,
+        meta: service.audience,
+        href: `/servicios/${service.slug}`,
+        action: "Conocé el servicio"
+      }))
+  ];
+
   return (
     <PageShell
       eyebrow="Acompañamiento"
@@ -30,10 +55,7 @@ export default function ServicesPage() {
         title="Elegí el apoyo que necesitás"
         description="Cada acceso explica el servicio y te lleva al canal correspondiente."
       >
-        <LinkLedger
-          items={libraryServices.map((service) => ({ ...service }))}
-          label="Servicios de la Biblioteca"
-        />
+        <LinkLedger items={services} label="Servicios de la Biblioteca" />
       </PageSection>
 
       <Gateway

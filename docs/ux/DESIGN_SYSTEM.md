@@ -49,8 +49,8 @@ No se extienden el azul marino, naranja, amarillo ni fondos negros de propuestas
 ## Sistema de páginas interiores
 
 Las páginas internas usan `PageShell` y un módulo CSS local. El aislamiento es deliberado: la
-portada conserva su composición propia y el backoffice mantiene los componentes de
-`@biblioteca-uam/ui` sin recibir estilos editoriales por accidente.
+portada conserva su composición propia y las rutas editoriales comparten jerarquía sin recibir
+estilos de forma accidental.
 
 - El encabezado funciona como ficha de consulta: antetítulo, `h1`, introducción y un separador
   turquesa reconocible. Puede incorporar una fotografía oficial con marco desplazado, sin zoom ni

@@ -1,74 +1,42 @@
 # Guía para agentes
 
-## Contexto
+## Fuente de verdad
 
-Esta plataforma unifica la experiencia digital de la Biblioteca Pablo Antonio Cuadra de
-la UAM. El software debe permanecer listo para integración institucional sin presentar
-adaptadores ficticios como servicios reales.
+Leer primero `docs/THESIS_SCOPE.md`. Ante cualquier contradicción con documentación histórica,
+prevalece ese archivo. El objetivo es una plataforma web integrada para acceder a servicios
+digitales seleccionados de la Biblioteca UAM, no una transformación administrativa integral.
 
 ## Reglas no negociables
 
+- Conservar exactamente el diseño público aprobado salvo solicitud explícita.
 - El contenido público nunca requiere sesión.
-- No almacenar claves institucionales ni usar el CIF como contraseña.
-- No implementar préstamos, devoluciones, multas o circulación.
-- No usar datos personales reales ni conservar imágenes de carnets por defecto.
-- No activar proveedores `development` cuando `APP_ENV=production`.
-- Toda autorización administrativa se comprueba en API, no solo en la interfaz.
-- Todo cambio editorial relevante genera auditoría.
+- No exponer registros `DRAFT` ni `isDevelopmentSeed=true`.
+- No almacenar contraseñas institucionales ni inferir permisos desde nombre, CIF o correo.
+- Validar identidad, entradas y permisos en la API.
+- No implementar backoffice, operaciones, circulación, visitas, kioscos, OCR ni integraciones
+  institucionales sin contrato y autorización.
+- Los enlaces externos deben identificar su destino antes de abandonar el portal.
 
-## Arquitectura
+## Arquitectura vigente
 
-Monorepo pnpm/Turborepo. Next.js consume la API NestJS; PostgreSQL es fuente de verdad
-para dominios nuevos. Los sistemas externos se acceden únicamente mediante puertos en
-`packages/integrations`. Prisma vive en `packages/database`.
+Monorepo pnpm/Turborepo con `apps/web` (Next.js), `apps/api` (NestJS), PostgreSQL/Prisma,
+Redis para sesiones OIDC y Keycloak exclusivamente como proveedor local de prueba.
 
-El kiosco aplica MVVM y Repository: las vistas no acceden a cámara, HTTP o persistencia
-directamente. El migrator siempre inicia en `dry-run` salvo confirmación explícita.
-
-## Comandos
-
-```text
-corepack pnpm dev
-corepack pnpm lint
-corepack pnpm typecheck
-corepack pnpm test
-corepack pnpm build
-corepack pnpm db:migrate
-corepack pnpm db:seed
-```
-
-## Protocolo de continuidad
+## Continuidad
 
 Antes de cambiar el sistema:
 
-1. Leer `PROMPT_MAESTRO_CODEX_BIBLIOTECA_UAM.md`, `docs/HITO_1_HANDOFF.md`,
-   `docs/ERROR_HANDLING.md` y `docs/OPEN_QUESTIONS.md`.
-2. Ejecutar el preflight de `docs/RUNBOOK.md` y partir de la línea base existente. No
-   reconstruir un componente que ya está aceptado salvo evidencia de regresión.
-3. Consultar el registro E01–E16 antes de diagnosticar un error conocido.
-4. Si se descubre un fallo nuevo, conservar síntoma y correlación, corregir la causa,
-   añadir prueba de regresión y documentar prevención.
-5. Al cerrar una sesión material, actualizar `docs/CHANGELOG.md`, el handoff y la
-   evidencia de verificación afectada.
+1. Leer `docs/THESIS_SCOPE.md`, `docs/HITO_1_HANDOFF.md`, `docs/ERROR_HANDLING.md` y
+   `docs/OPEN_QUESTIONS.md`.
+2. Ejecutar el preflight de `docs/RUNBOOK.md` y conservar la línea visual aprobada.
+3. No editar migraciones aplicadas; crear una migración nueva.
+4. Actualizar `docs/CHANGELOG.md` y el handoff al cerrar una sesión material.
 
-No asumir que los contenedores siguen activos ni hardcodear sus nombres. Consultar por
-servicio mediante Docker Compose.
+## Verificación
 
-La dirección visual vigente fue aprobada por el responsable del proyecto el 15 de octubre de 2026. Para cualquier trabajo de interfaz, leer `docs/ux/REDESIGN_PROPOSAL.md`, usar activos reales
-de la Biblioteca y conservar la línea aprobada salvo una nueva solicitud explícita. La validación
-formal de marca por Comunicación UAM continúa pendiente. No reintroducir la paleta azul/naranja,
-el falso logo, el hero oscuro ni las tarjetas genéricas descartadas.
+```text
+corepack pnpm typecheck
+corepack pnpm build
+```
 
-## Convenciones y seguridad
-
-- TypeScript estricto, ESM y DTO con validación explícita.
-- Componentes públicos semánticos, teclado completo, foco visible y contraste AA.
-- Logs JSON con correlación; nunca registrar tokens, CIF, correos completos o documentos.
-- Secretos por entorno. Los valores del realm local son fixtures, no credenciales reales.
-- Conservar las fronteras de dominio y evitar imports directos desde adaptadores externos.
-
-## Definición de terminado
-
-El trabajo termina solo con lint, tipos, pruebas y build verdes, migración reproducible,
-revisión de rutas públicas y administrativas, documentación actualizada y dependencias
-institucionales declaradas con honestidad.
+Ejecutar pruebas focalizadas solo cuando el cambio lo requiera.

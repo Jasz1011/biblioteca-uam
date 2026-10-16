@@ -17,7 +17,7 @@ export const RequirePermission = (permission: Permission) =>
   SetMetadata(REQUIRED_PERMISSION, permission);
 
 export interface AuthenticatedRequest extends Request {
-  user?: { subject: string; roles: string[] };
+  user?: { subject: string; permissions: string[] };
 }
 
 @Injectable()
@@ -40,12 +40,17 @@ export class OidcGuard implements CanActivate {
         issuer: this.issuer,
         audience: this.audience
       });
-      const realmAccess = payload.realm_access as { roles?: unknown } | undefined;
-      const roles = Array.isArray(realmAccess?.roles)
-        ? realmAccess.roles.filter((role): role is string => typeof role === "string")
+      const scopePermissions = typeof payload.scope === "string" ? payload.scope.split(" ") : [];
+      const claimPermissions = Array.isArray(payload.permissions)
+        ? payload.permissions.filter(
+            (permission): permission is string => typeof permission === "string"
+          )
         : [];
       if (!payload.sub) throw new UnauthorizedException();
-      request.user = { subject: payload.sub, roles };
+      request.user = {
+        subject: payload.sub,
+        permissions: [...new Set([...scopePermissions, ...claimPermissions])]
+      };
       return true;
     } catch (error: unknown) {
       if (error instanceof UnauthorizedException) throw error;
@@ -65,7 +70,7 @@ export class PermissionGuard implements CanActivate {
     ]);
     if (!required) return true;
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    if (!request.user || !hasPermission(request.user.roles, required)) {
+    if (!request.user || !hasPermission(request.user.permissions, required)) {
       throw new ForbiddenException("No tenés permiso para realizar esta acción");
     }
     return true;

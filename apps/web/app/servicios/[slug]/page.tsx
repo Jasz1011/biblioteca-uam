@@ -1,15 +1,69 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Article, Gateway, PageNote, PageShell } from "@/components/page-shell";
+import { cache } from "react";
+import { Article, Gateway, PageNote, PageShell, type PageImage } from "@/components/page-shell";
+import { apiData } from "@/lib/api";
 import { serviceDetails, serviceSectionLinks } from "@/lib/official-content";
+import type { Service } from "@/lib/types";
 
 type ServiceSlug = keyof typeof serviceDetails;
 
-export const dynamicParams = false;
+export const dynamic = "force-dynamic";
 
-function findService(slug: string) {
-  if (!Object.prototype.hasOwnProperty.call(serviceDetails, slug)) return null;
-  return serviceDetails[slug as ServiceSlug];
+type ServiceView = {
+  name: string;
+  summary: string;
+  body: string;
+  eyebrow: string;
+  image?: PageImage;
+  highlights?: readonly string[];
+  steps?: readonly string[];
+  actionLabel: string;
+  actionUrl: string;
+  actionExternal: boolean;
+};
+
+const fetchService = cache((slug: string) =>
+  apiData<Service>(`/services/${encodeURIComponent(slug)}`)
+);
+
+function externalDestination(value: string): boolean {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+async function findService(slug: string): Promise<ServiceView | null> {
+  if (Object.prototype.hasOwnProperty.call(serviceDetails, slug)) {
+    const service = serviceDetails[slug as ServiceSlug];
+    return {
+      name: service.name,
+      summary: service.summary,
+      body: service.body,
+      eyebrow: service.eyebrow,
+      ...(service.image ? { image: service.image } : {}),
+      ...("highlights" in service ? { highlights: service.highlights } : {}),
+      ...("steps" in service ? { steps: service.steps } : {}),
+      actionLabel: service.actionLabel,
+      actionUrl: service.actionUrl,
+      actionExternal: service.actionExternal
+    };
+  }
+
+  const service = await fetchService(slug).catch(() => null);
+  if (!service || service.isDevelopmentSeed) return null;
+  const actionUrl = service.actionUrl ?? "/contacto";
+  return {
+    name: service.name,
+    summary: service.summary,
+    body: service.body,
+    eyebrow: service.audience,
+    actionLabel: service.actionLabel ?? "Contactá a la Biblioteca",
+    actionUrl,
+    actionExternal: externalDestination(actionUrl)
+  };
 }
 
 export function generateStaticParams() {
@@ -22,7 +76,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = findService(slug);
+  const service = await findService(slug);
 
   if (!service) notFound();
 
@@ -35,7 +89,7 @@ export async function generateMetadata({
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const service = findService(slug);
+  const service = await findService(slug);
 
   if (!service) notFound();
 
@@ -44,14 +98,14 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       eyebrow={service.eyebrow}
       title={service.name}
       description={service.summary}
-      image={service.image}
+      {...(service.image ? { image: service.image } : {})}
       sectionLinks={serviceSectionLinks}
       variant="article"
     >
       <Article>
         <h2>Cómo te acompaña la Biblioteca</h2>
         <p>{service.body}</p>
-        {"highlights" in service ? (
+        {service.highlights?.length ? (
           <>
             <h2>Qué podés trabajar</h2>
             <ul>
@@ -61,7 +115,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             </ul>
           </>
         ) : null}
-        {"steps" in service ? (
+        {service.steps?.length ? (
           <>
             <h2>Pasos publicados para la reserva</h2>
             <ol>

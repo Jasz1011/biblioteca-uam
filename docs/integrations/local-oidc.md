@@ -1,18 +1,14 @@
 # OIDC local
 
-Keycloak importa `infra/keycloak/realm-export.json` con un cliente público que exige PKCE
-y un audience dedicado para la API. Es una simulación estándar del IdP, no su reemplazo.
-El fixture admite únicamente los callbacks exactos `localhost:3000` (estable) y
-`localhost:3001` (revisión con HMR); no utiliza comodines para el inicio de sesión.
+Keycloak importa `infra/keycloak/realm-export.json` como proveedor exclusivo de desarrollo. El
+cliente público usa Authorization Code + PKCE y callbacks exactos de `localhost:3000` y `3001`.
 
-Cuenta ficticia: `editor@biblioteca.local` / `Biblioteca-Desarrollo-2026`. En un realm importado
-desde cero recibe `content_editor` y `library_operator`; este último habilita `operations:read`
-para revisar el centro de operaciones. Los realms locales ya creados no se actualizan solo por
-editar el JSON: comprobar la asignación antes de diagnosticar un 403. El realm y la
-cuenta deben eliminarse fuera de desarrollo. La web conserva los tokens exclusivamente
-en Redis y entrega al navegador una referencia de sesión cifrada en cookie HttpOnly; la
-API valida el access token independientemente. Esto evita exponer tokens y exceder el
-límite de tamaño de las cookies.
+Cuenta ficticia local: `editor@biblioteca.local` / `Biblioteca-Desarrollo-2026`.
 
-Para conectar el IdP UAM se requieren issuer, client ID, redirect URIs, audience, claims
-de roles, política de MFA, expiraciones y endpoint de cierre global.
+La cuenta no representa un rol institucional. El cliente entrega el scope local `portal:access`
+para probar RF-13. La API valida firma, issuer, audience, expiración y permiso; la web valida además
+`state`, `nonce` y coincidencia de sujeto. Los tokens quedan en Redis y el navegador recibe una
+referencia opaca en cookie HttpOnly.
+
+Para conectar el IdP UAM se requieren issuer, client ID, callbacks, audience, scopes/claims
+aprobados, política MFA, expiraciones y logout. No reutilizar la cuenta local fuera de desarrollo.

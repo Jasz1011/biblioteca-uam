@@ -1,6 +1,6 @@
 export const developmentActor = {
-  subject: "fixture-content-editor",
-  roles: ["content_editor"]
+  subject: "fixture-oidc-user",
+  permissions: ["portal:access"]
 } as const;
 
 export function fixedDate(): Date {

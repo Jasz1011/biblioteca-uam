@@ -1,9 +1,8 @@
 # Propuesta de rediseño visual de la Biblioteca UAM
 
-Estado: frontend vigente aprobado por el responsable del proyecto. La portada fue promovida a
-`localhost:3000` el 21 de agosto de 2026 y el conjunto público e interfaces administrativas recibió
-aprobación explícita el 15 de octubre de 2026. La validación institucional de marca por
-Comunicación UAM continúa pendiente.
+Estado: frontend público vigente aprobado por el responsable del proyecto. La portada fue promovida
+a `localhost:3000` el 21 de agosto de 2026 y el conjunto público recibió aprobación definitiva el
+15 de octubre de 2026. La validación institucional de marca por Comunicación UAM continúa pendiente.
 
 Última actualización: 15 de octubre de 2026.
 
@@ -194,24 +193,20 @@ y las variantes de `prefers-reduced-motion` documentadas en `plans/`.
 
 Se formalizaron tokens, tipografía, espaciado, comportamientos, iconografía, componentes,
 fotografía y reglas de movimiento. Las rutas interiores usan una capa editorial aislada de la
-portada y del backoffice para conservar jerarquía común sin convertir cada destino en la misma
-plantilla.
+portada para conservar jerarquía común sin convertir cada destino en la misma plantilla.
 
 ### Fase 3 — Migración por recorridos (ejecutada)
 
 Se rediseñaron biblioteca, servicios, recursos/bases, noticias/eventos, búsqueda, catálogo,
-repositorio, revistas, contacto y páginas legales. También se crearon los destinos reales que no
+repositorio, revistas, contacto y páginas legales. También se crearon los destinos públicos que no
 existían localmente: modelo y reglamento, acceso abierto, material bibliográfico, capacitaciones,
 BiblioDrive y boletines/estadísticas. Catálogo, repositorio, revistas y formularios conservan sus
-fronteras externas explícitas. El backoffice no replica la composición editorial pública.
+fronteras externas explícitas.
 
-### Fase 4 — Aceptación parcial y siguiente iteración
+### Fase 4 — Aceptación
 
-La portada recibió aprobación explícita y sustituyó el build estable de `localhost:3000`. Las
-rutas interiores aprobaron validaciones técnicas y se promovieron junto con ella, pero el
-responsable indicó que todavía no le convencen visualmente. Deben conservar su contenido y
-funcionalidad mientras una próxima iteración mejora composición, jerarquía e identidad; la
-promoción técnica no debe registrarse como aprobación estética de esas pantallas.
+La portada y las rutas públicas recibieron aprobación explícita. Deben conservarse como línea base
+visual de la tesis; cualquier cambio posterior requiere una solicitud nueva del responsable.
 
 ## Criterios no negociables
 

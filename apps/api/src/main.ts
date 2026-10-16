@@ -29,9 +29,7 @@ app.useGlobalPipes(
 
 const swaggerConfig = new DocumentBuilder()
   .setTitle("Biblioteca UAM API")
-  .setDescription(
-    "API modular del portal y backoffice. Los endpoints administrativos requieren OIDC."
-  )
+  .setDescription("API del portal público integrado. Los endpoints restringidos requieren OIDC.")
   .setVersion("1.0")
   .addBearerAuth()
   .build();

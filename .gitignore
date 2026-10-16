@@ -9,16 +9,14 @@ apps/web/playwright-report/
 apps/web/test-results/
 .runtime/
 *.log
+*.tsbuildinfo
+# Artefacto local heredado que puede quedar bloqueado por Gradle/Windows; no forma parte del repo.
+apps/kiosk/build/
 .env
 .env.local
 .env.*.local
 !.env.example
 packages/database/src/generated/
-apps/kiosk/.dart_tool/
-apps/kiosk/.flutter-plugins*
-apps/kiosk/build/
-apps/kiosk/android/.gradle/
-apps/kiosk/android/local.properties
 .idea/
 .vscode/
 *.iml

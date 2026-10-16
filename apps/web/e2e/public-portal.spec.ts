@@ -11,7 +11,6 @@ test("the public home is usable without authentication", async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
-
 test("keyboard users can reach the main content", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
@@ -112,7 +111,7 @@ test("the database carousel exposes verified links and works with pointer and ke
 
 test("search exposes an explicit empty state", async ({ page }) => {
   await page.goto("/buscar?q=resultado-improbable-xyz");
-  await expect(page.getByText("No encontramos esa sección")).toBeVisible();
+  await expect(page.getByText("No encontramos contenido coincidente")).toBeVisible();
 });
 
 test("the redesigned institutional sections expose verified public content", async ({ page }) => {
@@ -164,49 +163,4 @@ test("representative redesigned sections pass automated accessibility checks", a
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations, `Violaciones de accesibilidad en ${path}`).toEqual([]);
   }
-});
-
-test("local OIDC grants the editor access to the protected backoffice", async ({
-  page
-}, testInfo) => {
-  const portalOrigin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
-  await page.goto(`${portalOrigin}/admin`);
-  await expect(page).toHaveURL(/localhost:8080\/realms\/biblioteca-uam/);
-
-  await page.locator("#username").fill("editor@biblioteca.local");
-  await page.locator("#password").fill("Biblioteca-Desarrollo-2026");
-  await page.locator("#kc-login").click();
-
-  await expect(page).toHaveURL(`${portalOrigin}/admin`);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "La biblioteca, de un vistazo" })
-  ).toBeVisible();
-
-  await page.goto(`${portalOrigin}/admin/solicitudes`);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Solicitudes realizadas en Koha" })
-  ).toBeVisible();
-  await expect(page.getByText("Integración pendiente", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /aprobar|rechazar/i })).toHaveCount(0);
-
-  await page.goto(`${portalOrigin}/admin/noticias`);
-  await expect(page.getByRole("button", { name: "Crear noticia" })).toBeVisible();
-
-  const suffix = `${testInfo.project.name}-${Date.now()}`;
-  const title = `Noticia E2E ${suffix}`;
-  await page.getByRole("button", { name: "Crear noticia" }).click();
-  await page.getByLabel("Título o pregunta").fill(title);
-  await page.getByLabel("Slug").fill(`noticia-e2e-${suffix}`);
-  await page.getByLabel("Resumen").fill("Resumen sintético para validar el CRUD administrativo.");
-  await page
-    .getByLabel("Contenido")
-    .fill("Contenido sintético y temporal creado exclusivamente por la prueba E2E.");
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByRole("status")).toHaveText("Contenido creado");
-
-  const created = page.locator("article").filter({ hasText: title });
-  await expect(created).toBeVisible();
-  page.once("dialog", (dialog) => dialog.accept());
-  await created.getByRole("button", { name: "Eliminar" }).click();
-  await expect(page.getByRole("status")).toHaveText("Contenido eliminado");
 });

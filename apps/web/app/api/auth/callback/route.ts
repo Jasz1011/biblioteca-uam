@@ -68,10 +68,8 @@ export async function GET(request: NextRequest) {
     });
     if (identity.nonce !== transaction.nonce || !identity.sub) throw new Error("invalid_nonce");
     if (authorization.sub !== identity.sub) throw new Error("subject_mismatch");
-    const realmAccess = authorization.realm_access as { roles?: unknown } | undefined;
-    const roles = Array.isArray(realmAccess?.roles)
-      ? realmAccess.roles.filter((role): role is string => typeof role === "string")
-      : [];
+    const permissions =
+      typeof authorization.scope === "string" ? authorization.scope.split(" ") : [];
     const expiresIn = Math.min(tokens.expires_in ?? 300, 3_600);
     const session = await createSessionCookie(
       {
@@ -79,7 +77,7 @@ export async function GET(request: NextRequest) {
         accessToken: tokens.access_token,
         name: typeof identity.name === "string" ? identity.name : "Usuario UAM",
         ...(typeof identity.email === "string" ? { email: identity.email } : {}),
-        roles
+        permissions
       },
       Math.max(60, expiresIn - 15)
     );

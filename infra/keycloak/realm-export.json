@@ -5,15 +5,14 @@
   "registrationAllowed": false,
   "resetPasswordAllowed": false,
   "rememberMe": false,
-  "roles": {
-    "realm": [
-      { "name": "content_editor", "description": "Editor ficticio de desarrollo" },
-      {
-        "name": "library_operator",
-        "description": "Operador ficticio del centro de operaciones"
-      }
-    ]
-  },
+  "clientScopes": [
+    {
+      "name": "portal:access",
+      "description": "Permiso local de prueba para acceder a endpoints protegidos del portal",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true" }
+    }
+  ],
   "clients": [
     {
       "clientId": "biblioteca-api",
@@ -39,6 +38,7 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:3001/*"
       },
+      "defaultClientScopes": ["profile", "email", "roles", "web-origins", "portal:access"],
       "protocolMappers": [
         {
           "name": "biblioteca-api-audience",
@@ -62,7 +62,6 @@
       "lastName": "Biblioteca",
       "enabled": true,
       "emailVerified": true,
-      "realmRoles": ["content_editor", "library_operator"],
       "credentials": [
         {
           "type": "password",

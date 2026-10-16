@@ -227,13 +227,13 @@ export function QuestionList({
   items,
   label
 }: {
-  items: readonly { question: string; answer: string }[];
+  items: readonly { question: string; answer: string; anchorId?: string }[];
   label: string;
 }) {
   return (
     <ul className={styles.questions} aria-label={label}>
       {items.map((item) => (
-        <li key={item.question}>
+        <li key={item.question} {...(item.anchorId ? { id: item.anchorId } : {})}>
           <details>
             <summary>
               <span>{item.question}</span>

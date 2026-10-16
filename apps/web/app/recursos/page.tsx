@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Gateway, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
+import { apiData } from "@/lib/api";
 import {
   catalogUrl,
   discoverySectionLinks,
@@ -7,6 +8,9 @@ import {
   journalsUrl,
   repositoryUrl
 } from "@/lib/official-content";
+import type { Resource } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Recursos",
@@ -14,7 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/recursos" }
 };
 
-export default function ResourcesPage() {
+export default async function ResourcesPage() {
   const resourceDirectory = [
     {
       title: "Catálogo bibliográfico",
@@ -51,6 +55,23 @@ export default function ResourcesPage() {
       action: "Explorá las bases"
     }
   ];
+  const publishedResources = await apiData<Resource[]>("/resources").catch(() => []);
+  const knownDestinations = new Set(resourceDirectory.map((resource) => resource.href));
+  const resources = [
+    ...resourceDirectory,
+    ...publishedResources
+      .filter(
+        (resource) =>
+          !resource.isDevelopmentSeed && !knownDestinations.has(`/recursos/${resource.slug}`)
+      )
+      .map((resource) => ({
+        title: resource.title,
+        description: resource.description,
+        meta: resource.category,
+        href: `/recursos/${resource.slug}`,
+        action: "Conocé el recurso"
+      }))
+  ];
 
   return (
     <PageShell
@@ -72,7 +93,7 @@ export default function ResourcesPage() {
         title="Elegí dónde comenzar"
         description="Cada destino indica qué vas a encontrar y si abre un portal externo."
       >
-        <LinkLedger items={resourceDirectory} label="Directorio de recursos académicos" />
+        <LinkLedger items={resources} label="Directorio de recursos académicos" />
       </PageSection>
 
       <Gateway

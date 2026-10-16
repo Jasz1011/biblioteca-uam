@@ -1,7 +1,78 @@
 import { Controller, Get, Inject, Module, NotFoundException, Param, Query } from "@nestjs/common";
 import { ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
+import { Transform } from "class-transformer";
+import { IsString, MaxLength, MinLength } from "class-validator";
 import type { PrismaClient } from "@biblioteca-uam/database";
 import { PRISMA } from "../../database.module.js";
+
+class SearchQueryDto {
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === "string" ? value.trim() : value
+  )
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  q!: string;
+}
+
+const approvedPublicDirectory = [
+  {
+    id: "page-biblioteca",
+    type: "página",
+    title: "Biblioteca Pablo Antonio Cuadra",
+    description: "Información, misión, visión y acompañamiento de la Biblioteca UAM.",
+    href: "/biblioteca"
+  },
+  {
+    id: "services-directory",
+    type: "servicios",
+    title: "Servicios de la Biblioteca",
+    description: "Préstamo, espacios, asesorías, capacitaciones y acompañamiento académico.",
+    href: "/servicios"
+  },
+  {
+    id: "resources-directory",
+    type: "recursos",
+    title: "Recursos digitales",
+    description: "Catálogo, repositorio, revistas y bases de datos académicas.",
+    href: "/recursos"
+  },
+  {
+    id: "theses-directory",
+    type: "tesis",
+    title: "Tesis y producción académica",
+    description: "Acceso identificado al Repositorio Institucional UAM.",
+    href: "/tesis"
+  },
+  {
+    id: "news-directory",
+    type: "noticias",
+    title: "Noticias de la Biblioteca",
+    description: "Historias y publicaciones públicas verificadas de la comunidad UAM.",
+    href: "/noticias"
+  },
+  {
+    id: "events-directory",
+    type: "eventos",
+    title: "Calendario de eventos",
+    description: "Actividades públicas y acceso a la agenda oficial de la Biblioteca.",
+    href: "/eventos"
+  },
+  {
+    id: "faq-directory",
+    type: "preguntas frecuentes",
+    title: "Preguntas frecuentes",
+    description: "Respuestas sobre servicios, préstamos, recursos digitales y donaciones.",
+    href: "/preguntas-frecuentes"
+  }
+] as const;
+
+function normalizedSearchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es-NI");
+}
 
 function pagination(pageValue?: string, pageSizeValue?: string) {
   const page = Math.max(1, Number.parseInt(pageValue ?? "1", 10) || 1);
@@ -51,6 +122,15 @@ export class PublicContentController {
         orderBy: [{ category: "asc" }, { title: "asc" }]
       })
     };
+  }
+
+  @Get("resources/:slug")
+  async resource(@Param("slug") slug: string) {
+    const resource = await this.prisma.digitalResource.findFirst({
+      where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
+    });
+    if (!resource) throw new NotFoundException("Recurso no encontrado");
+    return { data: resource };
   }
 
   @Get("news")
@@ -143,11 +223,23 @@ export class PublicContentController {
   }
 
   @Get("search")
-  @ApiOperation({ summary: "Búsqueda inicial en contenido local publicado" })
-  async search(@Query("q") rawQuery?: string) {
-    const q = rawQuery?.trim();
-    if (!q || q.length < 2) return { data: [], meta: { query: q ?? "", total: 0 } };
-    const [news, services, resources, theses] = await Promise.all([
+  @ApiOperation({ summary: "Búsqueda en todo el contenido público publicado" })
+  async search(@Query() query: SearchQueryDto) {
+    const q = query.q;
+    const normalizedQuery = normalizedSearchText(q);
+    const [pages, news, events, services, resources, theses, faq] = await Promise.all([
+      this.prisma.contentPage.findMany({
+        where: {
+          status: "PUBLISHED",
+          isDevelopmentSeed: false,
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { summary: { contains: q, mode: "insensitive" } },
+            { body: { contains: q, mode: "insensitive" } }
+          ]
+        },
+        take: 8
+      }),
       this.prisma.newsArticle.findMany({
         where: {
           status: "PUBLISHED",
@@ -155,6 +247,19 @@ export class PublicContentController {
           OR: [
             { title: { contains: q, mode: "insensitive" } },
             { excerpt: { contains: q, mode: "insensitive" } }
+          ]
+        },
+        take: 8
+      }),
+      this.prisma.event.findMany({
+        where: {
+          status: "PUBLISHED",
+          isDevelopmentSeed: false,
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { summary: { contains: q, mode: "insensitive" } },
+            { body: { contains: q, mode: "insensitive" } },
+            { location: { contains: q, mode: "insensitive" } }
           ]
         },
         take: 8
@@ -191,15 +296,41 @@ export class PublicContentController {
           ]
         },
         take: 8
+      }),
+      this.prisma.faqEntry.findMany({
+        where: {
+          status: "PUBLISHED",
+          isDevelopmentSeed: false,
+          OR: [
+            { question: { contains: q, mode: "insensitive" } },
+            { answer: { contains: q, mode: "insensitive" } },
+            { category: { contains: q, mode: "insensitive" } }
+          ]
+        },
+        take: 8
       })
     ]);
-    const data = [
+    const databaseResults = [
+      ...pages.map((item) => ({
+        id: item.id,
+        type: "página",
+        title: item.title,
+        description: item.summary,
+        href: `/paginas/${item.slug}`
+      })),
       ...news.map((item: { id: string; title: string; excerpt: string; slug: string }) => ({
         id: item.id,
         type: "noticia",
         title: item.title,
         description: item.excerpt,
         href: `/noticias/${item.slug}`
+      })),
+      ...events.map((item) => ({
+        id: item.id,
+        type: "evento",
+        title: item.title,
+        description: item.summary,
+        href: `/eventos/${item.slug}`
       })),
       ...services.map((item: { id: string; name: string; summary: string; slug: string }) => ({
         id: item.id,
@@ -208,12 +339,12 @@ export class PublicContentController {
         description: item.summary,
         href: `/servicios/${item.slug}`
       })),
-      ...resources.map((item: { id: string; title: string; description: string }) => ({
+      ...resources.map((item) => ({
         id: item.id,
         type: "recurso",
         title: item.title,
         description: item.description,
-        href: "/recursos"
+        href: `/recursos/${item.slug}`
       })),
       ...theses.map((item: { id: string; title: string; abstract: string; slug: string }) => ({
         id: item.id,
@@ -221,19 +352,26 @@ export class PublicContentController {
         title: item.title,
         description: item.abstract,
         href: `/tesis/${item.slug}`
+      })),
+      ...faq.map((item) => ({
+        id: item.id,
+        type: "pregunta frecuente",
+        title: item.question,
+        description: item.answer,
+        href: `/preguntas-frecuentes#faq-${item.id}`
       }))
     ];
+    const directoryResults = approvedPublicDirectory.filter((item) =>
+      normalizedSearchText(`${item.title} ${item.description} ${item.type}`).includes(
+        normalizedQuery
+      )
+    );
+    const knownDestinations = new Set<string>(directoryResults.map((item) => item.href));
+    const data = [
+      ...directoryResults,
+      ...databaseResults.filter((item) => !knownDestinations.has(item.href))
+    ];
     return { data, meta: { query: q, total: data.length } };
-  }
-
-  @Get("integrations/status")
-  async integrationStatus() {
-    return {
-      data: await this.prisma.integrationStatus.findMany({
-        where: { provider: { in: ["catalog", "theses", "journals"] } },
-        orderBy: { provider: "asc" }
-      })
-    };
   }
 }
 

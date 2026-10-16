@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { LinkLedger, PageSection, PageShell } from "@/components/page-shell";
+import { apiData } from "@/lib/api";
 import { communitySectionLinks, verifiedNews } from "@/lib/official-content";
+import type { NewsArticle } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Historias de Biblioteca",
@@ -14,7 +18,21 @@ const officialNewsItems = verifiedNews.map((item) => ({
   external: true
 }));
 
-export default function NewsPage() {
+export default async function NewsPage() {
+  const publishedNews = await apiData<NewsArticle[]>("/news?pageSize=50").catch(() => []);
+  const items = [
+    ...publishedNews
+      .filter((item) => !item.isDevelopmentSeed)
+      .map((item) => ({
+        title: item.title,
+        description: item.excerpt,
+        meta: item.category?.name ?? "Biblioteca UAM",
+        href: `/noticias/${item.slug}`,
+        action: "Leer noticia"
+      })),
+    ...officialNewsItems
+  ];
+
   return (
     <PageShell
       eyebrow="Comunidad y formación"
@@ -35,10 +53,7 @@ export default function NewsPage() {
         title="Publicaciones verificadas"
         description="Cada historia abre su publicación original con fecha y contexto institucional."
       >
-        <LinkLedger
-          items={officialNewsItems}
-          label="Historias oficiales de la Universidad Americana"
-        />
+        <LinkLedger items={items} label="Historias oficiales de la Universidad Americana" />
       </PageSection>
     </PageShell>
   );

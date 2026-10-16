@@ -1,24 +1,24 @@
-# Roadmap
+# Hoja de ruta
 
-## Hito 1 — Fundación y portal público
+## 1. Cierre de predefensa
 
-Monorepo, datos, API, portal, OIDC local, backoffice básico, pruebas y operación local.
+- Mantener RF-01 a RF-14 verificables.
+- Confirmar que únicamente contenido `PUBLISHED` y no demostrativo aparece en público.
+- Validar búsqueda, destinos, OIDC, entradas inválidas y denegación por permisos.
+- Conservar el diseño público aprobado y documentar evidencia técnica.
 
-## Hito 2 — Integración institucional
+## 2. Validación institucional
 
-Validar IdP UAM, contratos Koha/EPrints/OJS, sincronización controlada, contenido aprobado
-y despliegue de staging. Requiere propietarios y ambientes institucionales.
+- Obtener inventario definitivo de servicios y contenido.
+- Confirmar manual de marca, dominios, TLS y política de privacidad.
+- Recibir configuración y claims aprobados del IdP UAM.
+- Verificar enlaces externos desde las redes objetivo.
 
-Entrada requerida: línea base del Hito 1 verde y al menos un contrato institucional
-confirmado con propietario, ambiente, autenticación, límites y datos de prueba. Seguir el
-protocolo de `HITO_1_HANDOFF.md`; no sustituir varios proveedores simultáneamente.
+## 3. Despliegue controlado
 
-## Hito 3 — Servicios y analítica
+- Preparar staging con secretos gestionados fuera del repositorio.
+- Ejecutar migraciones con respaldo y plan de reversión.
+- Repetir pruebas funcionales, accesibilidad, seguridad y rendimiento definidas para la tesis.
 
-Workflows autorizados, notificaciones, paneles, indicadores y lectura estadística de
-préstamos sin asumir operaciones de circulación.
-
-## Hito 4 — Recepción y reconocimiento
-
-Dataset autorizado, medición de ML Kit, captura segura de carnet, visitas, excepciones y
-operación offline solo si la política institucional lo aprueba.
+No se planifican módulos administrativos, OCR, circulación ni integraciones productivas sin una
+ampliación formal del alcance académico e institucional.
