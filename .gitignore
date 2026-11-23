@@ -22,3 +22,7 @@ packages/database/src/generated/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Fuentes locales de trabajo; no publicar binarios de tesis ni copias de arte ya ubicadas en public/.
+/*.docx
+/svg/

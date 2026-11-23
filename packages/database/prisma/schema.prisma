@@ -139,7 +139,7 @@ model ThesisReference {
   year              Int
   keywords          String[]
   sourceUrl         String
-  status            PublicationStatus @default(PUBLISHED)
+  status            PublicationStatus @default(DRAFT)
   isDevelopmentSeed Boolean           @default(false)
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt

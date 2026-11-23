@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="1368" viewBox="0 0 2048 684"><defs>
+<linearGradient id="soil" x1="0" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#078997"/><stop offset=".63" stop-color="#099eaa"/><stop offset="1" stop-color="#0398a6"/></linearGradient>
+<linearGradient id="path" x1="0" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ade0e4"/><stop offset="1" stop-color="#b1e2e6"/></linearGradient>
+</defs><path fill="url(#soil)" d="M0 609 C111 600 291 596.4 457 596.7 C666 595 806 596 943 601 C1134 607 1310 609 1450 613 L2048 619 V684 H0 Z"/><path fill="url(#path)" d="M0 609 C111 601 291 596.5 457 596.7 C666 595 806 596 943 601 C1134 607 1310 609 1450 613 L1485 616 C1274 618 1133 633 1025 684 H726 C789 660 867 644 957 630 C792 607 451 610 187 622 L0 632 Z"/></svg>

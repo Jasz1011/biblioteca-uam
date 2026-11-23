@@ -16,6 +16,7 @@ docker compose --profile app ps
 Copy-Item .env.example .env
 corepack pnpm@11.22.0 install --frozen-lockfile
 docker compose up -d postgres redis keycloak
+docker compose run --rm keycloak-fixture
 $env:APP_ENV = "development"
 corepack pnpm@11.22.0 db:generate
 corepack pnpm@11.22.0 db:migrate
@@ -25,6 +26,10 @@ corepack pnpm@11.22.0 dev
 
 Los fixtures son borradores no publicables. PostgreSQL usa `localhost:55433`; Redis, `6379`;
 Keycloak, `8080`; el portal, `3000`; y la API, `4000`.
+
+El usuario OIDC local se aprovisiona desde `LOCAL_AUTH_CIF` y `LOCAL_AUTH_PASSWORD` en `.env`.
+Estos valores no se documentan ni se versionan. Si Keycloak se recrea, repetí el comando
+`keycloak-fixture` antes de probar el acceso.
 
 ## Verificación requerida
 

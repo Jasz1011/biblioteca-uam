@@ -1,32 +1,36 @@
 "use client";
 
-import { ArrowRight, BookOpenText, Database, Headphones, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const scopes = [
   {
     id: "portal",
-    label: "Todo el portal",
-    detail: "Páginas y servicios",
+    label: "Todo",
+    srSuffix: " el portal",
     action: "/buscar",
-    placeholder: "Página, servicio o recurso",
-    icon: Search
+    placeholder: "Buscar libros, artículos, tesis, revistas y más..."
+  },
+  {
+    id: "catalogo",
+    label: "Catálogo",
+    srSuffix: " bibliográfico",
+    action: "/buscar",
+    placeholder: "Título, autor, materia o ISBN en el catálogo..."
   },
   {
     id: "servicios",
     label: "Servicios",
-    detail: "Asesorías, formación y espacios",
+    srSuffix: " de biblioteca",
     action: "/buscar",
-    placeholder: "Asesoría, capacitación o sala",
-    icon: Headphones
+    placeholder: "Asesoría bibliográfica, taller o reserva de sala..."
   },
   {
     id: "recursos",
     label: "Recursos digitales",
-    detail: "Bases de datos y revistas",
+    srSuffix: "",
     action: "/buscar",
-    placeholder: "Base de datos, revista o colección",
-    icon: Database
+    placeholder: "Base de datos, revista o colección"
   }
 ] as const;
 
@@ -52,58 +56,49 @@ export function SearchHub() {
   }, []);
 
   return (
-    <section className="search-hub" aria-labelledby="home-search-title">
-      <div className="search-hub__heading">
-        <div>
-          <BookOpenText aria-hidden="true" />
-          <h2 id="home-search-title">¿Qué necesitás encontrar?</h2>
-        </div>
-        <span className="search-hub__shortcut" aria-hidden="true">
-          Presioná <kbd>/</kbd>
-        </span>
-      </div>
-
-      <form className="search-hub__form" action={active.action}>
-        <label className="sr-only" htmlFor="home-search">
-          Buscar en {active.label}
-        </label>
-        <div className="search-hub__input-row">
-          <Search aria-hidden="true" />
-          <input
-            ref={inputRef}
-            id="home-search"
-            name="q"
-            type="search"
-            placeholder={active.placeholder}
-            minLength={2}
-            autoComplete="off"
-            required
-          />
-          <button type="submit">
-            <span>Buscá</span>
-            <ArrowRight aria-hidden="true" />
-          </button>
-        </div>
-      </form>
+    <section className="search-hub search-hub--skyglass" aria-labelledby="home-search-title">
+      <h2 id="home-search-title" className="sr-only">
+        Buscador general de la Biblioteca UAM
+      </h2>
 
       <div className="search-hub__scopes" role="group" aria-label="Buscar en">
-        {scopes.map((scope) => {
-          const Icon = scope.icon;
-          return (
-            <button
-              key={scope.id}
-              type="button"
-              aria-pressed={active.id === scope.id}
-              onClick={() => setActive(scope)}
-            >
-              <Icon aria-hidden="true" />
-              <span>
-                <strong>{scope.label}</strong>
-                <small>{scope.detail}</small>
-              </span>
-            </button>
-          );
-        })}
+        {scopes.map((scope) => (
+          <button
+            key={scope.id}
+            type="button"
+            aria-pressed={active.id === scope.id}
+            onClick={() => setActive(scope)}
+          >
+            <strong>
+              {scope.label}
+              {scope.srSuffix ? <span className="sr-only">{scope.srSuffix}</span> : null}
+            </strong>
+          </button>
+        ))}
+      </div>
+
+      <div className="search-hub__console">
+        <form className="search-hub__form" action={active.action}>
+          <label className="sr-only" htmlFor="home-search">
+            Buscar en {active.label}
+          </label>
+          <div className="search-hub__input-row">
+            <span className="search-hub__field">
+              <Search aria-hidden="true" />
+              <input
+                ref={inputRef}
+                id="home-search"
+                name="q"
+                type="search"
+                placeholder={active.placeholder}
+                minLength={2}
+                autoComplete="off"
+                required
+              />
+            </span>
+            <button type="submit">Buscar</button>
+          </div>
+        </form>
       </div>
     </section>
   );

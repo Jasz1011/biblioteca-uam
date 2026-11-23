@@ -4876,3 +4876,1963 @@ svg {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Home UAM Creative — Rediseño integral desde cero en paleta oficial UAM
+   Escenario vectorial SVG en 3 capas (Suelo -> Árboles -> Edificios) +
+   Composición editorial fotográfica, vitrinas dimensionales y cristal turquesa
+   ========================================================================== */
+
+.home-uam-creative {
+  background: #f5fbfb;
+  color: #0d2b30;
+}
+
+/* --------------------------------------------------------------------------
+   00 · Escenario ilustrado vectorial UAM (4096 × 1368 SVG) + Bienvenida + Buscador
+   -------------------------------------------------------------------------- */
+
+.uam-illustrated-hero {
+  --parallax-x: 0;
+  --parallax-y: 0;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: calc(100dvh - 4.75rem);
+  min-height: 37rem;
+  overflow: hidden;
+  border-bottom: 4px solid #005c66;
+  background-color: #bfe8ee;
+  background-image: linear-gradient(
+    180deg,
+    #a8dfea 0%,
+    #c9ecf2 36%,
+    #e5f7fa 70%,
+    #f6fcfd 88%,
+    #0699a6 88%,
+    #0699a6 100%
+  );
+  padding-top: clamp(0.65rem, 1.8vh, 1.35rem);
+  padding-bottom: 0;
+}
+
+.uam-hero-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.uam-hero-sky__glow {
+  position: absolute;
+  inset: -9rem auto auto 52%;
+  width: clamp(30rem, 56vw, 52rem);
+  height: clamp(20rem, 34vw, 30rem);
+  transform: translate3d(-50%, 0, 0);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.92) 0%,
+    rgb(225 247 250 / 0.52) 48%,
+    transparent 74%
+  );
+}
+
+.uam-hero-cloud {
+  position: absolute;
+  color: rgb(255 255 255 / 0.74);
+  will-change: transform;
+}
+
+.uam-hero-cloud--left {
+  top: clamp(2.2rem, 5vh, 4rem);
+  left: clamp(18%, 22vw, 25%);
+  width: clamp(7.5rem, 11vw, 11.5rem);
+  height: auto;
+  animation: uam-cloud-drift-left 24s ease-in-out infinite alternate;
+}
+
+.uam-hero-cloud--center {
+  top: clamp(1.1rem, 3vh, 2.2rem);
+  left: clamp(64%, 68vw, 72%);
+  width: clamp(6rem, 9vw, 9.5rem);
+  height: auto;
+  color: rgb(255 255 255 / 0.68);
+  animation: uam-cloud-drift-right 28s ease-in-out infinite alternate;
+}
+
+.uam-hero-cloud--right {
+  top: clamp(3.4rem, 7vh, 5.2rem);
+  right: clamp(6%, 10vw, 14%);
+  width: clamp(7rem, 10.5vw, 11rem);
+  height: auto;
+  animation: uam-cloud-drift-left 26s ease-in-out infinite alternate-reverse;
+}
+
+/* Rama superior izquierda vectorial enmarcando la esquina superior izquierda */
+.uam-hero-canopy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  aspect-ratio: 4096 / 1368;
+  height: auto;
+  clip-path: polygon(0% 0%, 42% 0%, 42% 42.4%, 0% 42.4%);
+  pointer-events: none;
+}
+
+.uam-hero-canopy--left {
+  transform-origin: 0% 0%;
+  animation:
+    uam-canopy-left-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both,
+    uam-canopy-left-breeze 7.5s ease-in-out 1450ms infinite alternate;
+}
+
+/* Bloque central en el claro del cielo (no choca con la rama izquierda) */
+.uam-hero-centerpiece {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.uam-hero-welcome-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  line-height: 1;
+}
+
+.uam-hero-welcome-title__eyebrow {
+  display: block;
+  color: #08333f;
+  font-size: clamp(1.08rem, 2vh, 1.42rem);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.82);
+}
+
+.uam-hero-welcome-title__main {
+  display: block;
+  margin-top: 0.06rem;
+  background: linear-gradient(180deg, #004e59 0%, #007784 56%, #009ba8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgb(255 255 255 / 0.85));
+  font-size: clamp(2rem, 3.9vh, 3.05rem);
+  font-style: italic;
+  font-weight: 860;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+}
+
+.uam-hero-welcome-title__arc {
+  width: clamp(9.5rem, 17vw, 13.2rem);
+  height: auto;
+  margin-top: 0.14rem;
+  color: #009ba8;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.75));
+}
+
+/* Buscador traslúcido en cristal turquesa integrado con el cielo ilustrado */
+.uam-hero-search-dock {
+  width: min(45.5rem, 100%);
+  margin-top: clamp(0.45rem, 1.1vh, 0.78rem);
+}
+
+.search-hub--skyglass {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
+.search-hub--skyglass .search-hub__scopes {
+  display: flex;
+  justify-content: center;
+  gap: 0.28rem;
+  margin: 0 auto;
+  padding-inline: 0.75rem;
+  border: 0;
+}
+
+.search-hub--skyglass .search-hub__scopes button {
+  display: inline-flex;
+  min-height: 2.28rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-bottom: 0;
+  border-radius: 0.68rem 0.68rem 0 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.88) 0%, rgb(219 245 248 / 0.82) 100%);
+  backdrop-filter: blur(8px);
+  color: #083d47;
+  padding: 0.34rem 1.2rem;
+  font-family: var(--font-display), sans-serif;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.search-hub--skyglass .search-hub__scopes strong {
+  font-size: 0.8rem;
+  font-weight: 780;
+  letter-spacing: -0.01em;
+}
+
+.search-hub--skyglass .search-hub__scopes button:hover:not([aria-pressed="true"]) {
+  background: #ffffff;
+  color: #005b66;
+}
+
+.search-hub--skyglass .search-hub__scopes button[aria-pressed="true"] {
+  border-color: #005560;
+  background: linear-gradient(180deg, #007280 0%, #004e57 100%);
+  color: #ffffff;
+  box-shadow: 0 -4px 14px rgb(0 78 87 / 0.16);
+}
+
+.search-hub--skyglass .search-hub__scopes button[aria-pressed="true"]::after {
+  display: none;
+}
+
+.search-hub--skyglass .search-hub__console {
+  border: 1.5px solid rgb(255 255 255 / 0.92);
+  border-radius: 0.95rem;
+  background: linear-gradient(180deg, rgb(225 247 250 / 0.86) 0%, rgb(196 236 242 / 0.88) 100%);
+  backdrop-filter: blur(12px);
+  padding: 0.48rem 0.58rem;
+  box-shadow:
+    0 16px 36px rgb(0 68 76 / 0.16),
+    0 0 0 1px rgb(0 155 168 / 0.12);
+}
+
+.search-hub--skyglass .search-hub__form > .search-hub__input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.48rem;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.search-hub--skyglass .search-hub__field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.58rem;
+  min-height: 2.65rem;
+  border: 1px solid rgb(0 109 117 / 0.16);
+  border-radius: 0.58rem;
+  background: #ffffff;
+  padding: 0.28rem 0.88rem;
+  box-shadow: inset 0 1px 3px rgb(0 46 52 / 0.05);
+}
+
+.search-hub--skyglass .search-hub__field > svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: #007b88;
+}
+
+.search-hub--skyglass .search-hub__field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #0a2b32;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.search-hub--skyglass .search-hub__field input::placeholder {
+  color: #4f6f76;
+  font-style: italic;
+}
+
+.search-hub--skyglass .search-hub__field:focus-within {
+  outline: 2.5px solid #008896;
+  outline-offset: 1px;
+}
+
+.search-hub--skyglass .search-hub__input-row button {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.58rem;
+  background: linear-gradient(180deg, #007482 0%, #004e57 100%);
+  color: #ffffff;
+  padding-inline: 1.5rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 14px rgb(0 78 87 / 0.22);
+  cursor: pointer;
+  transition:
+    filter var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.search-hub--skyglass .search-hub__input-row button:hover {
+  filter: brightness(1.08);
+  transform: translate3d(0, -1px, 0);
+}
+
+/* Escenario ilustrado vectorial (SVG 4096 × 1368) a pantalla completa */
+.uam-hero-stage-frame {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 4096 / 1368;
+  height: auto;
+}
+
+.uam-hero-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+.uam-hero-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity, clip-path;
+}
+
+.uam-hero-layer__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* 1. Suelo (aparece primero desde la base) */
+.uam-hero-layer--suelo {
+  z-index: 1;
+  transform-origin: 50% 100%;
+  animation: uam-layer-suelo-enter 720ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+/* 2. Árboles y jardines del campus (aparecen segundo, creciendo desde el terreno) */
+.uam-hero-layer--arboles-base {
+  z-index: 2;
+  clip-path: polygon(0% 42.4%, 42% 42.4%, 42% 0%, 100% 0%, 100% 100%, 0% 100%);
+  transform-origin: 50% 100%;
+  animation:
+    uam-layer-arboles-enter 840ms cubic-bezier(0.2, 1.12, 0.32, 1) 520ms both,
+    uam-trees-ambient 6.5s ease-in-out 1450ms infinite alternate;
+}
+
+/* 3. Edificios y monumento UAM (aparecen tercero, emergiendo tras los árboles) */
+.uam-hero-layer--edificios {
+  z-index: 3;
+  transform-origin: 55% 94%;
+  animation: uam-layer-edificios-enter 980ms cubic-bezier(0.19, 1, 0.22, 1) 1080ms both;
+}
+
+.uam-hero-layer__glint {
+  position: absolute;
+  inset: 12% 16% 18% 36%;
+  background: linear-gradient(
+    112deg,
+    transparent 36%,
+    rgb(255 255 255 / 0.42) 48%,
+    rgb(255 255 255 / 0.12) 54%,
+    transparent 66%
+  );
+  background-size: 240% 100%;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: uam-building-glint 2.2s ease-out 1850ms both;
+}
+
+@keyframes uam-layer-suelo-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22%, 0) scaleY(0.78);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(calc(var(--parallax-x) * -3px), 0, 0) scaleY(1);
+  }
+}
+
+@keyframes uam-layer-arboles-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14%, 0) scale(0.95, 0.84);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(calc(var(--parallax-x) * -5px), 0, 0) scale(1, 1);
+  }
+}
+
+@keyframes uam-canopy-left-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(-6%, -10%, 0) rotate(-4deg) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes uam-canopy-left-breeze {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    transform: translate3d(2px, 1px, 0) rotate(0.8deg) scale(1.006);
+  }
+}
+
+@keyframes uam-trees-ambient {
+  0% {
+    transform: translate3d(calc(var(--parallax-x) * -5px), 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(calc(var(--parallax-x) * -5px + 1px), 0, 0) scale(1.004, 1.006);
+  }
+}
+
+@keyframes uam-layer-edificios-enter {
+  0% {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 6%, 0) scale(0.97);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0% 0 0 0);
+    transform: translate3d(calc(var(--parallax-x) * 4px), calc(var(--parallax-y) * 2px), 0) scale(1);
+  }
+}
+
+@keyframes uam-building-glint {
+  0% {
+    background-position: 180% 0;
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    background-position: -60% 0;
+    opacity: 0;
+  }
+}
+
+@keyframes uam-cloud-drift-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(22px, -3px, 0);
+  }
+}
+
+@keyframes uam-cloud-drift-right {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-18px, 2px, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Componentes reutilizables del nuevo diseño creativo UAM
+   -------------------------------------------------------------------------- */
+
+.uam-creative-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  margin-bottom: clamp(2.2rem, 4.2vw, 3.4rem);
+}
+
+.uam-creative-header__intro {
+  max-width: 44rem;
+}
+
+.uam-creative-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  border: 1px solid rgb(0 155 168 / 0.28);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e0f5f7 0%, #f2fbfc 100%);
+  color: #005b66;
+  padding: 0.38rem 0.95rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.uam-creative-pill svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: #009ba8;
+}
+
+.uam-creative-pill--dark {
+  border-color: rgb(126 232 242 / 0.35);
+  background: rgb(255 255 255 / 0.1);
+  color: #b7f2f7;
+}
+
+.uam-creative-pill--dark svg {
+  color: #5ee2ee;
+}
+
+.uam-creative-header h2 {
+  margin: 0;
+  color: #082830;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2rem, 3.8vw, 3.15rem);
+  font-weight: 820;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.uam-creative-header h2 em {
+  background: linear-gradient(135deg, #005f6b 0%, #009ba8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+}
+
+.uam-creative-header__desc {
+  max-width: 36ch;
+  margin: 0;
+  color: #395c64;
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.uam-outline-cta {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1.5px solid #006d78;
+  border-radius: 0.85rem;
+  background: #ffffff;
+  color: #004e57;
+  padding: 0.6rem 1.35rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgb(0 78 87 / 0.08);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.uam-outline-cta svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.uam-outline-cta:hover {
+  background: #004e57;
+  color: #ffffff;
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 14px 30px rgb(0 78 87 / 0.16);
+}
+
+.uam-outline-cta:hover svg {
+  transform: translate3d(4px, 0, 0);
+}
+
+.uam-outline-cta:focus-visible,
+.uam-portal-card:focus-visible,
+.uam-acervo-feature:focus-visible,
+.uam-collection-card:focus-visible,
+.uam-vault-cta:focus-visible,
+.uam-compass-card:focus-visible,
+.uam-reading-stage__copy > a:focus-visible {
+  outline: 3px solid #007784;
+  outline-offset: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   1 · Portales ilustrados con personalidad propia (conectados al hero)
+   -------------------------------------------------------------------------- */
+
+.uam-stage-dock {
+  position: relative;
+  z-index: 8;
+  margin-top: -2.6rem;
+  padding-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+
+.uam-stage-dock__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.uam-portal-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  min-height: 11.4rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  border: 1.5px solid #bfe3e8;
+  border-radius: 1.35rem;
+  background: linear-gradient(165deg, #ffffff 0%, #eef9fb 100%);
+  color: #07262e;
+  padding: 1.35rem 1.4rem;
+  text-decoration: none;
+  box-shadow: 0 18px 38px rgb(0 64 72 / 0.1);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-portal-card::after {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: linear-gradient(90deg, #009ba8 0%, #5ee2ee 100%);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-portal-card--databases {
+  border-color: #005560;
+  background:
+    radial-gradient(circle at 88% 18%, rgb(103 226 238 / 0.25), transparent 10rem),
+    linear-gradient(145deg, #003b43 0%, #006470 62%, #008896 100%);
+  color: #ffffff;
+  box-shadow: 0 22px 44px rgb(0 58 66 / 0.24);
+}
+
+.uam-portal-card__scene {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.45rem;
+  z-index: -1;
+  width: 9.8rem;
+  height: auto;
+  pointer-events: none;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-portal-card__scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.uam-portal-card__content {
+  display: grid;
+  gap: 0.24rem;
+  max-width: 14.5rem;
+  padding-right: 2.2rem;
+}
+
+.uam-portal-card__kicker {
+  color: #007784;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.uam-portal-card--databases .uam-portal-card__kicker {
+  color: #84eaf3;
+}
+
+.uam-portal-card__content strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.14rem;
+  font-weight: 820;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+}
+
+.uam-portal-card__content small {
+  margin-top: 0.1rem;
+  color: #436870;
+  font-size: 0.83rem;
+  line-height: 1.38;
+}
+
+.uam-portal-card--databases .uam-portal-card__content small {
+  color: #d6f4f7;
+}
+
+.uam-portal-card__orb {
+  position: absolute;
+  right: 1.15rem;
+  bottom: 1.15rem;
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #dff4f7;
+  color: #005b66;
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-portal-card--databases .uam-portal-card__orb {
+  background: rgb(255 255 255 / 0.18);
+  color: #ffffff;
+}
+
+.uam-portal-card__orb svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.uam-portal-card:hover {
+  border-color: #008290;
+  transform: translate3d(0, -6px, 0);
+  box-shadow: 0 26px 48px rgb(0 64 72 / 0.16);
+}
+
+.uam-portal-card:hover::after {
+  transform: scaleX(1);
+}
+
+.uam-portal-card:hover .uam-portal-card__scene {
+  transform: translate3d(-4px, 3px, 0) scale(1.07) rotate(-2deg);
+}
+
+.uam-portal-card:hover .uam-portal-card__orb {
+  background: #007784;
+  color: #ffffff;
+  transform: scale(1.08) rotate(12deg);
+}
+
+.uam-portal-card--databases:hover .uam-portal-card__orb {
+  background: #ffffff;
+  color: #00444c;
+}
+
+/* --------------------------------------------------------------------------
+   2 · Colecciones Digitales UAM (Diseño limpio, visual y sin ruido)
+   -------------------------------------------------------------------------- */
+
+.uam-ecosystem-spread {
+  position: relative;
+  background: linear-gradient(180deg, #f5fbfb 0%, #ffffff 100%);
+  padding-block: clamp(3rem, 5.5vw, 5rem);
+}
+
+.uam-collections-head {
+  margin-bottom: clamp(1.8rem, 3.2vw, 2.5rem);
+}
+
+.uam-collections-head__kicker {
+  margin: 0 0 0.35rem;
+  color: #007784;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.uam-collections-head h2 {
+  margin: 0;
+  color: #082830;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+  font-weight: 820;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+.uam-collections-layout {
+  display: grid;
+  gap: 1.35rem;
+}
+
+/* Pieza principal dividida: texto despejado + fotografía sin superposición */
+.uam-acervo-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #cce7eb;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  color: #082830;
+  text-decoration: none;
+  box-shadow: 0 18px 42px rgb(0 68 76 / 0.07);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-acervo-feature:hover {
+  border-color: #008896;
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 24px 52px rgb(0 68 76 / 0.13);
+}
+
+.uam-acervo-feature__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2rem, 3.8vw, 3.25rem);
+}
+
+.uam-acervo-feature__label {
+  color: #007784;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.uam-acervo-feature__copy h3 {
+  margin: 0.45rem 0 0;
+  color: #07262e;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 830;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.uam-acervo-feature__copy p {
+  max-width: 38ch;
+  margin: 0.85rem 0 0;
+  color: #42666e;
+  font-size: 1.04rem;
+  line-height: 1.58;
+}
+
+.uam-acervo-feature__cta {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.65rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #007482 0%, #004e57 100%);
+  color: #ffffff;
+  padding: 0.72rem 1.3rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgb(0 78 87 / 0.2);
+}
+
+.uam-acervo-feature__cta svg {
+  width: 0.98rem;
+  height: 0.98rem;
+  transition: transform 240ms ease;
+}
+
+.uam-acervo-feature:hover .uam-acervo-feature__cta svg {
+  transform: translate3d(4px, 0, 0);
+}
+
+.uam-acervo-feature__visual {
+  position: relative;
+  min-height: 19.5rem;
+  overflow: hidden;
+  background: #dff3f6;
+}
+
+.uam-acervo-feature__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-acervo-feature:hover .uam-acervo-feature__img {
+  transform: scale(1.04);
+}
+
+/* Tres tarjetas limpias con ilustraciones vectoriales UAM */
+.uam-collections-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.uam-collection-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #cce7eb;
+  border-radius: 1.35rem;
+  background: #ffffff;
+  color: #082830;
+  text-decoration: none;
+  box-shadow: 0 14px 32px rgb(0 68 76 / 0.05);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-collection-card:hover {
+  border-color: #008896;
+  transform: translate3d(0, -5px, 0);
+  box-shadow: 0 22px 44px rgb(0 68 76 / 0.12);
+}
+
+.uam-collection-card__art {
+  display: grid;
+  height: 9.8rem;
+  place-items: center;
+  border-bottom: 1px solid #e3f4f6;
+  background: linear-gradient(180deg, #dff4f7 0%, #f2fbfc 100%);
+  padding: 1rem;
+}
+
+.uam-collection-card__art svg {
+  width: 100%;
+  max-width: 13.5rem;
+  height: auto;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-collection-card:hover .uam-collection-card__art svg {
+  transform: translate3d(0, -4px, 0) scale(1.04);
+}
+
+.uam-collection-card__body {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.4rem 1.5rem 1.55rem;
+}
+
+.uam-collection-card__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.uam-collection-card__title-row h3 {
+  margin: 0;
+  color: #07262e;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 820;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.uam-collection-card__title-row svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  color: #007784;
+  transition: transform 240ms ease;
+}
+
+.uam-collection-card:hover .uam-collection-card__title-row svg {
+  transform: translate3d(3px, -3px, 0);
+}
+
+.uam-collection-card__body p {
+  margin: 0;
+  color: #456870;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   3 · Carrusel Editorial Azul UAM (Tira Minimalista + Tarjetas Verticales)
+   -------------------------------------------------------------------------- */
+
+.uam-vault-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top: 1px solid #b8dfea;
+  border-bottom: 1px solid #b8dfea;
+  background:
+    radial-gradient(rgb(1 92 114 / 0.16) 1.15px, transparent 1.15px) 0 0 / 16px 16px,
+    linear-gradient(170deg, #d1ebf3 0%, #e1f2f7 52%, #cbe7f0 100%);
+  padding-block: clamp(3.5rem, 5.5vw, 5rem);
+}
+
+.uam-vault-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.uam-vault-header__copy {
+  max-width: 38rem;
+}
+
+.uam-vault-header__kicker {
+  margin: 0 0 0.35rem;
+  color: #01667d;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.uam-vault-header__copy h2 {
+  margin: 0;
+  color: #062b3b;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  font-weight: 820;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+.uam-vault-header__copy p {
+  max-width: 50ch;
+  margin: 0.5rem 0 0;
+  color: #2f5b6b;
+  font-size: 0.94rem;
+  line-height: 1.52;
+}
+
+.uam-vault-cta {
+  display: inline-flex;
+  min-height: 2.6rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(1 88 111 / 0.28);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  backdrop-filter: blur(8px);
+  color: #014b61;
+  padding: 0.45rem 1.15rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 780;
+  text-decoration: none;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+.uam-vault-cta svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  transition: transform 220ms ease;
+}
+
+.uam-vault-cta:hover {
+  border-color: #01586f;
+  background: #01586f;
+  color: #ffffff;
+  transform: translate3d(0, -1px, 0);
+}
+
+.uam-vault-cta:hover svg {
+  transform: translate3d(3px, 0, 0);
+}
+
+/* ==========================================================================
+   Carrusel Editorial Horizontal Limpio (Portadas Grandes + Spring Motion)
+   ========================================================================== */
+
+.uam-editorial-carousel {
+  position: relative;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.uam-editorial-carousel__meta-row {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.uam-editorial-carousel__status.database-carousel__status {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.uam-editorial-carousel__status.database-carousel__status > span.uam-editorial-carousel__num {
+  color: #01687f;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.uam-editorial-carousel__status.database-carousel__status strong {
+  overflow: visible;
+  max-width: none;
+  margin-left: 0;
+  color: #062b3b;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.92rem;
+  font-weight: 820;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.uam-editorial-carousel__institutional {
+  color: #014b61;
+  border-bottom: 1px solid rgb(1 75 97 / 0.35);
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 760;
+  padding-bottom: 0.1rem;
+  text-decoration: none;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.uam-editorial-carousel__institutional:hover {
+  color: #012b3a;
+  border-color: #012b3a;
+}
+
+.uam-editorial-carousel__viewport {
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+  padding-block: 1.15rem 1.55rem;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
+.uam-editorial-carousel__track.database-carousel__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-columns: unset;
+  grid-auto-flow: unset;
+  gap: 0;
+  place-items: center;
+  min-height: 26rem;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  scroll-snap-type: none;
+  scrollbar-width: none;
+}
+
+.uam-editorial-carousel__track.database-carousel__track:focus-visible {
+  outline: 2px solid #01586f;
+  outline-offset: 6px;
+  border-radius: 1rem;
+}
+
+.uam-editorial-carousel__slide {
+  grid-area: 1 / 1;
+  width: clamp(19rem, 25vw, 22.5rem);
+  list-style: none;
+  will-change: transform, opacity;
+}
+
+.uam-editorial-carousel__slide[data-offset="3"] {
+  pointer-events: none;
+}
+
+.uam-editorial-carousel__card {
+  display: flex;
+  min-height: 24.5rem;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 1.15rem;
+  padding: 0.9rem;
+  text-decoration: none;
+  box-shadow: 0 16px 36px rgb(1 46 64 / 0.16);
+  transition:
+    box-shadow 280ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-editorial-carousel__slide[data-active="true"] .uam-editorial-carousel__card {
+  box-shadow:
+    0 28px 56px rgb(1 35 52 / 0.28),
+    0 0 0 2.5px #ffffff;
+}
+
+.uam-editorial-carousel__slide:not([data-offset="0"]) .uam-editorial-carousel__card {
+  cursor: pointer;
+}
+
+.uam-editorial-carousel__card:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow:
+    0 30px 60px rgb(1 35 52 / 0.3),
+    0 0 0 2px rgb(255 255 255 / 0.86);
+}
+
+/* Paleta Monocromática Azul Editorial UAM */
+.uam-editorial-carousel__slide[data-tone="0"] .uam-editorial-carousel__card {
+  background: #082b4b;
+  color: #f4fbff;
+}
+
+.uam-editorial-carousel__slide[data-tone="1"] .uam-editorial-carousel__card {
+  background: #01647e;
+  color: #f4fbff;
+}
+
+.uam-editorial-carousel__slide[data-tone="2"] .uam-editorial-carousel__card {
+  background: #9ae0ec;
+  color: #052b3b;
+}
+
+.uam-editorial-carousel__slide[data-tone="3"] .uam-editorial-carousel__card {
+  background: #014358;
+  color: #f4fbff;
+}
+
+.uam-editorial-carousel__slide[data-tone="4"] .uam-editorial-carousel__card {
+  background: #145b8a;
+  color: #f4fbff;
+}
+
+.uam-editorial-carousel__slide[data-tone="5"] .uam-editorial-carousel__card {
+  background: #008294;
+  color: #f4fbff;
+}
+
+.uam-editorial-carousel__cover {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 11.75rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: linear-gradient(160deg, #ffffff 0%, #ebf8fb 100%);
+  padding: 1.35rem 1.45rem;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    0 8px 20px rgb(1 31 44 / 0.12);
+}
+
+.uam-editorial-carousel__cover[data-treatment="direct"] {
+  background:
+    radial-gradient(circle at 50% 42%, rgb(1 181 193 / 0.28), transparent 72%),
+    linear-gradient(155deg, #062542 0%, #0b4674 100%);
+  box-shadow: inset 0 0 0 1px rgb(154 233 242 / 0.28);
+}
+
+.uam-editorial-carousel__cover-img {
+  display: block;
+  width: 84%;
+  height: 6.75rem;
+  max-width: 100%;
+  max-height: 6.75rem;
+  object-fit: contain;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uam-editorial-carousel__card:hover .uam-editorial-carousel__cover-img {
+  transform: scale(1.05);
+}
+
+.uam-editorial-carousel__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 0.45rem 0.35rem;
+}
+
+.uam-editorial-carousel__headline {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.04rem;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  line-height: 1.42;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.uam-editorial-carousel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.24);
+  padding-top: 0.85rem;
+}
+
+.uam-editorial-carousel__slide[data-tone="2"] .uam-editorial-carousel__footer {
+  border-top-color: rgb(5 43 59 / 0.18);
+}
+
+.uam-editorial-carousel__label {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.uam-editorial-carousel__label span {
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.9rem;
+  font-weight: 780;
+  letter-spacing: -0.01em;
+}
+
+.uam-editorial-carousel__label small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.uam-editorial-carousel__arrow {
+  display: grid;
+  width: 2.15rem;
+  height: 2.15rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.48);
+  border-radius: 50%;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+.uam-editorial-carousel__arrow svg {
+  width: 0.92rem;
+  height: 0.92rem;
+}
+
+.uam-editorial-carousel__slide[data-tone="2"] .uam-editorial-carousel__arrow {
+  border-color: rgb(5 43 59 / 0.34);
+}
+
+.uam-editorial-carousel__card:hover .uam-editorial-carousel__arrow {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #062b3b;
+  transform: translate3d(2px, 0, 0);
+}
+
+.uam-editorial-carousel__slide[data-tone="2"]
+  .uam-editorial-carousel__card:hover
+  .uam-editorial-carousel__arrow {
+  background: #052b3b;
+  border-color: #052b3b;
+  color: #ffffff;
+}
+
+/* Navegación Inferior Minimalista (Igual al Ejemplo Webflow/August) */
+.uam-editorial-carousel__nav {
+  position: relative;
+  z-index: 40;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.1rem;
+}
+
+.uam-editorial-carousel__arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.uam-editorial-carousel__circle-btn {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border: 1px solid rgb(1 75 97 / 0.34);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.72);
+  color: #013f54;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.uam-editorial-carousel__circle-btn svg {
+  width: 0.98rem;
+  height: 0.98rem;
+  pointer-events: none;
+}
+
+.uam-editorial-carousel__circle-btn--subtle {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-color: rgb(1 75 97 / 0.24);
+  background: rgb(255 255 255 / 0.46);
+  color: #01586f;
+}
+
+.uam-editorial-carousel__circle-btn--subtle svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.uam-editorial-carousel__circle-btn--subtle[aria-pressed="true"] {
+  border-color: #01586f;
+  background: #01586f;
+  color: #ffffff;
+}
+
+.uam-editorial-carousel__circle-btn:hover:not(:disabled) {
+  border-color: #01586f;
+  background: #01586f;
+  color: #ffffff;
+  transform: translate3d(0, -1px, 0);
+}
+
+.uam-editorial-carousel__circle-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.34;
+}
+
+.uam-editorial-carousel__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.uam-editorial-carousel__dot {
+  display: grid;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0 0.2rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.uam-editorial-carousel__dot-pill {
+  display: block;
+  width: 0.52rem;
+  height: 0.52rem;
+  border-radius: 999px;
+  background: rgb(1 75 97 / 0.28);
+  pointer-events: none;
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease;
+}
+
+.uam-editorial-carousel__dot:hover .uam-editorial-carousel__dot-pill {
+  background: rgb(1 75 97 / 0.58);
+}
+
+.uam-editorial-carousel__dot[data-active="true"] .uam-editorial-carousel__dot-pill {
+  width: 1.65rem;
+  background: #01586f;
+}
+
+/* --------------------------------------------------------------------------
+   4 · Pabellón de Servicios y Brújula del Lector
+   -------------------------------------------------------------------------- */
+
+.uam-pavilion-section {
+  background:
+    radial-gradient(circle at 92% 12%, rgb(0 155 168 / 0.08), transparent 26rem),
+    linear-gradient(180deg, #ffffff 0%, #f1fafa 100%);
+  padding-block: clamp(4.25rem, 7vw, 6.5rem);
+}
+
+.uam-pavilion-section .library-tools__choices button {
+  border-radius: 1rem;
+  box-shadow: 0 10px 24px rgb(0 68 76 / 0.05);
+}
+
+.uam-pavilion-section .library-tools__detail {
+  border-radius: 1.45rem;
+  box-shadow: 0 24px 54px rgb(0 68 76 / 0.12);
+}
+
+.uam-compass-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2.25rem;
+}
+
+.uam-compass-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+  border: 1px solid #bce2e6;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  color: #0a2b32;
+  padding: 1.35rem 1.4rem;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgb(0 68 76 / 0.05);
+  transition:
+    transform 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.uam-compass-card__icon {
+  display: grid;
+  width: 2.85rem;
+  height: 2.85rem;
+  place-items: center;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #dcf4f7 0%, #effafb 100%);
+  color: #006773;
+}
+
+.uam-compass-card__icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.uam-compass-card__body {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.uam-compass-card__body small {
+  color: #007784;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.uam-compass-card__body strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.uam-compass-card__body p {
+  margin: 0.15rem 0 0;
+  color: #416770;
+  font-size: 0.84rem;
+  line-height: 1.48;
+}
+
+.uam-compass-card__arrow {
+  align-self: center;
+  color: #006773;
+  transition: transform 240ms ease;
+}
+
+.uam-compass-card__arrow svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.uam-compass-card:hover {
+  border-color: #007b88;
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 18px 36px rgb(0 68 76 / 0.11);
+}
+
+.uam-compass-card:hover .uam-compass-card__arrow {
+  transform: translate3d(4px, 0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   5 · Pulso Académico y Agenda Cultural
+   -------------------------------------------------------------------------- */
+
+.uam-culture-section {
+  background: #ffffff;
+  padding-block: clamp(4.25rem, 7vw, 6.5rem);
+}
+
+.uam-culture-section .calendar-link-v3 {
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 88% 14%, rgb(94 226 238 / 0.26), transparent 16rem),
+    linear-gradient(155deg, #003b42 0%, #00626e 62%, #008896 100%);
+  box-shadow: 0 24px 52px rgb(0 62 70 / 0.2);
+}
+
+.uam-culture-section .calendar-link-v3__grid span {
+  border-radius: 0.4rem;
+}
+
+.uam-news-showcase {
+  gap: 1rem;
+  border-top: 0;
+}
+
+.uam-news-showcase .official-news-v3__top {
+  min-height: 3rem;
+  border-bottom: 2px solid #006773;
+  padding-bottom: 0.55rem;
+}
+
+.uam-culture-section .official-news-v3.uam-news-showcase > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem 1.25rem;
+  min-height: 0;
+  border: 1px solid #c2e5e9;
+  border-left: 5px solid #008c99;
+  border-radius: 1.15rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f4fbfc 100%);
+  padding: 1.25rem 1.45rem;
+  box-shadow: 0 10px 26px rgb(0 68 76 / 0.05);
+  transition:
+    transform 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.uam-news-showcase__badge {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.uam-news-showcase__badge span {
+  border-radius: 999px;
+  background: #dff4f7;
+  color: #005862;
+  padding: 0.2rem 0.68rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.uam-news-showcase__badge small {
+  color: #4b7078;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.uam-news-showcase__title {
+  grid-column: 1;
+  color: #0a2b32;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+}
+
+.uam-news-showcase__action {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #006773;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.uam-news-showcase__action svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.uam-culture-section .official-news-v3.uam-news-showcase > a:hover {
+  border-color: #006773;
+  transform: translate3d(4px, -2px, 0);
+  box-shadow: 0 16px 34px rgb(0 68 76 / 0.11);
+}
+
+/* --------------------------------------------------------------------------
+   6 · Cierre Editorial: Escenario del Club de Lectura UAM
+   -------------------------------------------------------------------------- */
+
+.uam-reading-banner {
+  background: linear-gradient(180deg, #ffffff 0%, #e7f6f8 100%);
+  padding-block: clamp(3.5rem, 6.5vw, 6rem);
+}
+
+.uam-reading-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.uam-reading-stage__media {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1.5px solid #b5dfe4;
+  border-radius: 1.6rem;
+  background: #ffffff;
+  padding: 0.65rem;
+  box-shadow: 0 22px 48px rgb(0 68 76 / 0.12);
+}
+
+.uam-reading-stage__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.15rem;
+  object-fit: cover;
+}
+
+.uam-reading-stage__caption {
+  position: absolute;
+  bottom: 1.35rem;
+  left: 1.35rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: rgb(2 38 44 / 0.72);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  padding: 0.35rem 0.9rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.uam-reading-stage__copy {
+  border-radius: 1.6rem;
+  background:
+    radial-gradient(circle at 90% 14%, rgb(94 226 238 / 0.25), transparent 16rem),
+    linear-gradient(145deg, #003840 0%, #005e6a 64%, #007e8c 100%) !important;
+  box-shadow: 0 26px 56px rgb(0 58 66 / 0.22) !important;
+}
+
+.uam-reading-stage__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0 1.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.uam-reading-stage__tags li {
+  border: 1px solid rgb(126 232 242 / 0.35);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #e6fcfd;
+  padding: 0.28rem 0.78rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Adaptabilidad móvil y accesibilidad de movimiento
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1050px) {
+  .uam-stage-dock__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .uam-acervo-feature {
+    grid-template-columns: 1fr;
+  }
+
+  .uam-collections-trio {
+    grid-template-columns: 1fr;
+  }
+
+  .uam-compass-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .uam-reading-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 850px) {
+  .search-hub--skyglass .search-hub__scopes {
+    flex-wrap: wrap;
+    padding-inline: 0;
+  }
+
+  .search-hub--skyglass .search-hub__scopes button {
+    flex: 1 1 auto;
+    padding: 0.38rem 0.75rem;
+  }
+
+  .uam-editorial-carousel__slide {
+    width: clamp(17rem, 45vw, 20.5rem);
+  }
+
+  .uam-editorial-carousel__cover {
+    height: 10.5rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .search-hub--skyglass .search-hub__form > .search-hub__input-row {
+    grid-template-columns: 1fr;
+  }
+
+  .search-hub--skyglass .search-hub__input-row button {
+    width: 100%;
+  }
+
+  .uam-stage-dock {
+    margin-top: -1.25rem;
+  }
+
+  .uam-stage-dock__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .uam-editorial-carousel__viewport {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .uam-editorial-carousel__track.database-carousel__track {
+    min-height: 24rem;
+  }
+
+  .uam-editorial-carousel__slide {
+    width: min(21rem, 80vw);
+  }
+
+  .uam-editorial-carousel__card {
+    min-height: 22.5rem;
+  }
+
+  .uam-editorial-carousel__cover {
+    height: 9.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uam-hero-cloud,
+  .uam-hero-canopy--left,
+  .uam-hero-layer--suelo,
+  .uam-hero-layer--arboles-base,
+  .uam-hero-layer--edificios,
+  .uam-hero-layer__glint {
+    animation: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .uam-editorial-carousel__card,
+  .uam-editorial-carousel__cover-img,
+  .uam-editorial-carousel__dot-pill,
+  .uam-editorial-carousel__arrow,
+  .uam-editorial-carousel__circle-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .uam-outline-cta,
+  .uam-outline-cta svg,
+  .uam-portal-card,
+  .uam-portal-card::after,
+  .uam-portal-card__scene,
+  .uam-portal-card__orb,
+  .uam-acervo-feature,
+  .uam-acervo-feature__cta svg,
+  .uam-acervo-feature__img,
+  .uam-collection-card,
+  .uam-collection-card__art svg,
+  .uam-collection-card__title-row svg,
+  .uam-vault-cta,
+  .uam-vault-cta svg {
+    transition: none !important;
+  }
+
+  .uam-hero-canopy--left {
+    clip-path: polygon(0% 0%, 42% 0%, 42% 42.4%, 0% 42.4%) !important;
+  }
+
+  .uam-hero-layer--arboles-base {
+    clip-path: polygon(0% 42.4%, 42% 42.4%, 42% 0%, 100% 0%, 100% 100%, 0% 100%) !important;
+  }
+}

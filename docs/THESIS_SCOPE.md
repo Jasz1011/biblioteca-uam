@@ -69,14 +69,30 @@ requieren contrato, autorización, datos de prueba y responsable técnico antes 
 - CA-05: un actor sin permiso recibe denegación y la operación no se ejecuta.
 - CA-06: una entrada inválida se rechaza sin alterar la persistencia.
 
-## Requisitos no funcionales centrales
+## Requisitos no funcionales
 
-- Accesibilidad WCAG 2.2 A y AA en los recorridos evaluados.
-- Cero contraseñas institucionales almacenadas.
-- TLS 1.2 o superior en puntos de acceso protegidos de un despliegue.
-- Cero secretos activos en repositorio e imágenes.
-- Enlaces del inventario verificados antes de la entrega.
-- Rendimiento y fiabilidad solo pueden declararse con evidencia de las pruebas definidas.
+| ID     | Prioridad | Exigencia y criterio verificable                                                                                                                |
+| ------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| RNF-01 | P0        | API pública y búsqueda con p95 menor o igual a 3 s, 20 usuarios virtuales durante 10 minutos y al menos 1,000 registros de prueba documentados. |
+| RNF-02 | P0        | Respuestas HTTP 5xx menores o iguales al 1 % bajo la carga definida en RNF-01.                                                                  |
+| RNF-03 | P0        | Cumplir el 100 % de criterios WCAG 2.2 A/AA aplicables en páginas y recorridos evaluados, mediante matriz manual y análisis automatizado.       |
+| RNF-04 | P0        | Mantener cero contraseñas institucionales en base de datos, archivos y registros de aplicación.                                                 |
+| RNF-05 | P0        | Usar TLS 1.2 o superior en el 100 % de puntos protegidos propios del despliegue evaluado.                                                       |
+| RNF-06 | P0        | Mantener cero secretos activos en repositorio e imágenes, comprobado mediante análisis documentado.                                             |
+| RNF-07 | P1        | Crear al menos una copia de seguridad recuperable cada 24 horas.                                                                                |
+| RNF-08 | P1        | Conservar al menos siete copias diarias recuperables.                                                                                           |
+| RNF-09 | P1        | Restaurar el servicio en un máximo de ocho horas durante un ejercicio autorizado.                                                               |
+| RNF-10 | P0        | Verificar el 100 % de rutas internas y destinos del inventario aprobado antes de la entrega.                                                    |
+
+RNF-07 a RNF-09 pasan a P0 para producción cuando la UAM confirme infraestructura, responsables y
+política de respaldo. Ningún resultado de rendimiento, accesibilidad, seguridad o recuperación se
+declara cumplido sin conservar la evidencia correspondiente.
+
+## Trazabilidad y evidencia
+
+La relación vigente entre requisitos, componentes, estado, comprobaciones y dependencias se
+mantiene en [`REQUIREMENTS_TRACEABILITY.md`](REQUIREMENTS_TRACEABILITY.md). El procedimiento mínimo
+para producir evidencia reproducible está en [`VALIDATION_PLAN.md`](VALIDATION_PLAN.md).
 
 ## Funciones no confirmadas y fuera de la versión evaluable
 

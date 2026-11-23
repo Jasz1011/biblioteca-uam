@@ -13,6 +13,10 @@ La fuente normativa es [`docs/THESIS_SCOPE.md`](docs/THESIS_SCOPE.md). La versi�
 - Autenticación OIDC Authorization Code + PKCE.
 - Validación de entradas, rate limiting y permisos comprobados por la API.
 
+La cobertura y evidencia de cada requisito se registra en
+[`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md); las comprobaciones mínimas
+están definidas en [`docs/VALIDATION_PLAN.md`](docs/VALIDATION_PLAN.md).
+
 No incluye gestión editorial, operaciones bibliotecarias, estadísticas administrativas, visitas,
 circulación, dispositivos, OCR ni integraciones productivas con sistemas institucionales.
 
@@ -28,6 +32,7 @@ circulación, dispositivos, OCR ni integraciones productivas con sistemas instit
 Copy-Item .env.example .env
 corepack pnpm install --frozen-lockfile
 docker compose up -d postgres redis keycloak
+docker compose run --rm keycloak-fixture
 $env:APP_ENV = "development"
 corepack pnpm db:generate
 corepack pnpm db:migrate

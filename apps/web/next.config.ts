@@ -5,7 +5,7 @@ const outputDirectory = process.env.NEXT_DIST_DIR;
 
 const nextConfig: NextConfig = {
   ...(outputDirectory ? { distDir: outputDirectory } : {}),
-  allowedDevOrigins: ["127.0.0.1", "localhost"],
+  allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.56.1"],
   output: "standalone",
   transpilePackages: ["@biblioteca-uam/ui", "@biblioteca-uam/contracts"],
   poweredByHeader: false,

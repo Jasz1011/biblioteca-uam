@@ -8,10 +8,10 @@
     "node": ">=22.0.0 <25"
   },
   "scripts": {
-    "build": "turbo run build",
+    "build": "corepack pnpm@11.22.0 --recursive --workspace-concurrency=4 --if-present run build",
     "dev": "dotenv -e .env -- corepack pnpm@11.22.0 --parallel --filter @biblioteca-uam/api --filter @biblioteca-uam/web run dev",
     "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck",
+    "typecheck": "corepack pnpm@11.22.0 --recursive --workspace-concurrency=4 --if-present run typecheck",
     "test": "turbo run test",
     "e2e": "corepack pnpm@11.22.0 --filter @biblioteca-uam/web e2e",
     "format": "prettier --write .",

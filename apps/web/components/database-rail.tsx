@@ -1,289 +1,317 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ExternalLink, Pause, Play } from "lucide-react";
-import { useReducedMotion } from "motion/react";
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
-import { subscriptionDatabases } from "@/lib/official-content";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { MotionConfig, motion, useReducedMotion } from "motion/react";
+import type { KeyboardEvent, MouseEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { subscriptionDatabases } from "../lib/official-content";
 
-const databases = subscriptionDatabases;
-const autoPlayDelay = 6500;
+const AUTOPLAY_INTERVAL_MS = 3500;
 
-function getCardScrollTarget(track: HTMLOListElement, card: HTMLLIElement) {
-  const maxScroll = Math.max(track.scrollWidth - track.clientWidth, 0);
-  const centered = card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
-  return Math.min(Math.max(centered, 0), maxScroll);
+function getCircularOffset(index: number, activeIndex: number, total: number): number {
+  let diff = index - activeIndex;
+  if (diff > total / 2) {
+    diff -= total;
+  } else if (diff < -total / 2) {
+    diff += total;
+  }
+  if (diff <= -3 || diff >= 3) {
+    return 3;
+  }
+  return diff;
+}
+
+interface SlideVisualSpec {
+  readonly xPercent: string;
+  readonly scale: number;
+  readonly opacity: number;
+  readonly zIndex: number;
+}
+
+function getSlideVisualSpec(offset: number): SlideVisualSpec {
+  switch (offset) {
+    case -2:
+      return { xPercent: "-212%", scale: 0.9, opacity: 0.65, zIndex: 2 };
+    case -1:
+      return { xPercent: "-106%", scale: 0.95, opacity: 0.96, zIndex: 4 };
+    case 0:
+      return { xPercent: "0%", scale: 1.03, opacity: 1, zIndex: 6 };
+    case 1:
+      return { xPercent: "106%", scale: 0.95, opacity: 0.96, zIndex: 4 };
+    case 2:
+      return { xPercent: "212%", scale: 0.9, opacity: 0.65, zIndex: 2 };
+    default:
+      return { xPercent: "318%", scale: 0.85, opacity: 0, zIndex: 1 };
+  }
 }
 
 export function DatabaseRail() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [manualPaused, setManualPaused] = useState(false);
-  const [pointerPaused, setPointerPaused] = useState(false);
-  const [focusPaused, setFocusPaused] = useState(false);
-  const [visibilityPaused, setVisibilityPaused] = useState(false);
-  const trackRef = useRef<HTMLOListElement>(null);
-  const cardRefs = useRef<Array<HTMLLIElement | null>>([]);
-  const animationFrameRef = useRef(0);
-  const settleTimerRef = useRef(0);
-  const reduced = useReducedMotion();
-  const autoPlayActive =
-    !reduced && !manualPaused && !pointerPaused && !focusPaused && !visibilityPaused;
+  const databases = subscriptionDatabases;
+  const total = databases.length;
+  const lastIndex = total - 1;
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
-  const cancelProgrammaticScroll = useCallback(() => {
-    window.cancelAnimationFrame(animationFrameRef.current);
-    animationFrameRef.current = 0;
-    trackRef.current?.style.removeProperty("scroll-snap-type");
-  }, []);
+  const [slideState, setSlideState] = useState({ index: 0, prevIndex: 0 });
+  const [isPausedByUser, setIsPausedByUser] = useState(false);
+  const [isViewportHovered, setIsViewportHovered] = useState(false);
 
-  const goTo = useCallback(
-    (requestedIndex: number) => {
-      const index = Math.min(Math.max(requestedIndex, 0), databases.length - 1);
-      const track = trackRef.current;
-      const card = cardRefs.current[index];
-      if (!track || !card) return;
-
-      cancelProgrammaticScroll();
-      window.clearTimeout(settleTimerRef.current);
-
-      const target = getCardScrollTarget(track, card);
-      setActiveIndex(index);
-
-      if (reduced || Math.abs(track.scrollLeft - target) < 1) {
-        track.scrollTo({ left: target, behavior: "auto" });
-        return;
-      }
-
-      const start = track.scrollLeft;
-      const distance = target - start;
-      const duration = Math.min(480, Math.max(280, Math.abs(distance) * 0.08 + 280));
-      const startedAt = performance.now();
-      track.style.scrollSnapType = "none";
-
-      const animate = (now: number) => {
-        const progress = Math.min((now - startedAt) / duration, 1);
-        const eased = 1 - (1 - progress) ** 4;
-        track.scrollLeft = start + distance * eased;
-
-        if (progress < 1) {
-          animationFrameRef.current = window.requestAnimationFrame(animate);
-          return;
-        }
-
-        animationFrameRef.current = 0;
-        track.scrollLeft = target;
-        track.style.removeProperty("scroll-snap-type");
-        setActiveIndex(index);
-      };
-
-      animationFrameRef.current = window.requestAnimationFrame(animate);
-    },
-    [cancelProgrammaticScroll, reduced]
-  );
+  const activeIndex = slideState.index;
+  // El avance automático corre siempre que el usuario no esté interactuando con las tarjetas
+  // (cursor encima o dedo apoyado) ni lo haya pausado explícitamente. Con movimiento reducido
+  // del sistema se mantiene el cambio, pero sin animación de deslizamiento.
+  const autoPlayEnabled = !isPausedByUser && !isViewportHovered;
+  const effectiveAutoPlayFlag = !isPausedByUser;
 
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const updateActiveCard = () => {
-      let closestIndex = 0;
-      let closestDistance = Number.POSITIVE_INFINITY;
-
-      cardRefs.current.forEach((card, index) => {
-        if (!card) return;
-        const distance = Math.abs(track.scrollLeft - getCardScrollTarget(track, card));
-        if (distance >= closestDistance) return;
-        closestIndex = index;
-        closestDistance = distance;
-      });
-
-      setActiveIndex(closestIndex);
-    };
-
-    const handleScroll = () => {
-      window.clearTimeout(settleTimerRef.current);
-      if (animationFrameRef.current) return;
-      settleTimerRef.current = window.setTimeout(updateActiveCard, 100);
-    };
-
-    updateActiveCard();
-    track.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.clearTimeout(settleTimerRef.current);
-      track.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  useEffect(() => cancelProgrammaticScroll, [cancelProgrammaticScroll]);
-
-  useEffect(() => {
-    const updateVisibility = () => setVisibilityPaused(document.hidden);
-    updateVisibility();
-    document.addEventListener("visibilitychange", updateVisibility);
-    return () => document.removeEventListener("visibilitychange", updateVisibility);
-  }, []);
-
-  useEffect(() => {
-    if (!autoPlayActive) return;
+    if (!autoPlayEnabled || total <= 1) {
+      return;
+    }
 
     const timer = window.setTimeout(() => {
-      goTo(activeIndex === databases.length - 1 ? 0 : activeIndex + 1);
-    }, autoPlayDelay);
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, autoPlayActive, goTo]);
+      setSlideState((current) => ({
+        index: (current.index + 1) % total,
+        prevIndex: current.index
+      }));
+    }, AUTOPLAY_INTERVAL_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [activeIndex, autoPlayEnabled, total]);
+
+  const goTo = useCallback(
+    (index: number) => {
+      const normalized = ((index % total) + total) % total;
+      setSlideState((current) => ({
+        index: normalized,
+        prevIndex: current.index
+      }));
+    },
+    [total]
+  );
+
+  const goPrevious = useCallback(() => {
+    setSlideState((current) => ({
+      index: current.index <= 0 ? lastIndex : current.index - 1,
+      prevIndex: current.index
+    }));
+  }, [lastIndex]);
+
+  const goNext = useCallback(() => {
+    setSlideState((current) => ({
+      index: current.index >= lastIndex ? 0 : current.index + 1,
+      prevIndex: current.index
+    }));
+  }, [lastIndex]);
+
+  const toggleAutoPlay = useCallback(() => {
+    setIsPausedByUser((current) => !current);
+  }, []);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLOListElement>) => {
-    if (event.currentTarget !== event.target) return;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goNext();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goPrevious();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      goTo(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      goTo(lastIndex);
+    }
+  };
 
-    const destinations: Partial<Record<string, number>> = {
-      ArrowLeft: activeIndex - 1,
-      ArrowRight: activeIndex + 1,
-      Home: 0,
-      End: databases.length - 1
-    };
-    const destination = destinations[event.key];
-    if (destination === undefined) return;
-
-    event.preventDefault();
-    goTo(destination);
+  const handleCardClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    index: number,
+    isActive: boolean
+  ) => {
+    if (!isActive) {
+      event.preventDefault();
+      goTo(index);
+    }
   };
 
   const activeDatabase = databases[activeIndex] ?? databases[0];
+  if (!activeDatabase) {
+    return null;
+  }
 
   return (
-    <div
-      className="database-carousel"
-      role="region"
-      aria-roledescription="carrusel"
-      aria-label="Carrusel de bases de datos por suscripción"
-      data-autoplay={autoPlayActive}
-      onPointerEnter={() => setPointerPaused(true)}
-      onPointerLeave={() => setPointerPaused(false)}
-      onFocusCapture={() => setFocusPaused(true)}
-      onBlurCapture={(event) => {
-        const nextFocus = event.relatedTarget as Node | null;
-        if (!event.currentTarget.contains(nextFocus)) setFocusPaused(false);
-      }}
-    >
-      <div className="database-carousel__toolbar">
-        <p
-          className="database-carousel__status"
-          aria-live={autoPlayActive ? "off" : "polite"}
-          aria-atomic="true"
+    <MotionConfig reducedMotion="user">
+      <div
+        className="database-carousel uam-editorial-carousel"
+        role="region"
+        aria-roledescription="carrusel"
+        aria-label="Carrusel de bases de datos por suscripción"
+        data-autoplay={effectiveAutoPlayFlag ? "true" : "false"}
+      >
+        <div className="uam-editorial-carousel__meta-row">
+          <div
+            className="database-carousel__status uam-editorial-carousel__status"
+            aria-live="polite"
+          >
+            <span className="uam-editorial-carousel__num">
+              {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            </span>
+            <strong>{activeDatabase.name}</strong>
+          </div>
+
+          <a
+            className="uam-editorial-carousel__institutional"
+            href="/api/auth/login?returnTo=/recursos"
+          >
+            Acceso institucional
+          </a>
+        </div>
+
+        <div
+          className="uam-editorial-carousel__viewport"
+          onPointerEnter={() => setIsViewportHovered(true)}
+          onPointerLeave={() => setIsViewportHovered(false)}
         >
-          <span className="sr-only">
-            Recurso {activeIndex + 1} de {databases.length}:{" "}
-          </span>
-          <strong translate="no">{activeDatabase.name}</strong>
-          <small>{activeDatabase.area}</small>
-        </p>
+          <ol
+            className="database-carousel__track uam-editorial-carousel__track"
+            aria-label="Catálogo de bases de datos suscritas"
+            tabIndex={0}
+            onKeyDown={handleKeyDown}
+          >
+            {databases.map((database, index) => {
+              const offset = getCircularOffset(index, activeIndex, total);
+              const previousOffset = getCircularOffset(index, slideState.prevIndex, total);
+              const isWrapping = Math.abs(offset - previousOffset) > 2;
+              const visual = getSlideVisualSpec(offset);
+              const isActive = offset === 0;
 
-        <a className="database-carousel__institutional" href="/api/auth/login?returnTo=/recursos">
-          Acceso institucional
-        </a>
+              return (
+                <motion.li
+                  key={database.id}
+                  className="uam-editorial-carousel__slide"
+                  data-active={isActive ? "true" : "false"}
+                  data-offset={offset}
+                  data-tone={index}
+                  initial={false}
+                  animate={{
+                    x: visual.xPercent,
+                    scale: visual.scale,
+                    opacity: visual.opacity
+                  }}
+                  transition={
+                    prefersReducedMotion || isWrapping
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 250, damping: 27, mass: 0.9 }
+                  }
+                  style={{ zIndex: visual.zIndex }}
+                >
+                  <a
+                    href={`/api/access/resources/${database.id}`}
+                    className="uam-editorial-carousel__card"
+                    aria-label={`${database.name}: autenticar y abrir el sitio oficial`}
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={(event) => handleCardClick(event, index, isActive)}
+                  >
+                    <div
+                      className="uam-editorial-carousel__cover"
+                      data-treatment={database.logoTreatment}
+                    >
+                      <Image
+                        src={database.logo}
+                        alt={`Portada de ${database.name}`}
+                        width={database.logoWidth}
+                        height={database.logoHeight}
+                        className="uam-editorial-carousel__cover-img"
+                        loading="eager"
+                        unoptimized
+                      />
+                    </div>
 
-        <div className="database-carousel__controls" aria-label="Controles del carrusel">
-          <button
-            type="button"
-            onClick={() => goTo(activeIndex - 1)}
-            disabled={activeIndex === 0}
-            aria-label="Ver base de datos anterior"
+                    <div className="uam-editorial-carousel__body">
+                      <p className="uam-editorial-carousel__headline">{database.description}</p>
+
+                      <div className="uam-editorial-carousel__footer">
+                        <div className="uam-editorial-carousel__label">
+                          <span>{database.name}</span>
+                          <small>{database.area}</small>
+                        </div>
+
+                        <span className="uam-editorial-carousel__arrow" aria-hidden="true">
+                          <ArrowRight />
+                        </span>
+                      </div>
+                    </div>
+                  </a>
+                </motion.li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="uam-editorial-carousel__nav">
+          <div
+            className="uam-editorial-carousel__arrows"
+            role="group"
+            aria-label="Controles del carrusel"
           >
-            <ArrowLeft aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setManualPaused((paused) => !paused)}
-            disabled={Boolean(reduced)}
-            aria-label={
-              reduced
-                ? "Avance automático desactivado por preferencias de movimiento"
-                : manualPaused
-                  ? "Reanudar avance automático"
-                  : "Pausar avance automático"
-            }
+            <button
+              type="button"
+              className="uam-editorial-carousel__circle-btn"
+              onClick={goPrevious}
+              aria-label="Ver base de datos anterior"
+            >
+              <ArrowLeft aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className="uam-editorial-carousel__circle-btn uam-editorial-carousel__circle-btn--subtle"
+              onClick={toggleAutoPlay}
+              aria-label={
+                isPausedByUser ? "Reanudar avance automático" : "Pausar avance automático"
+              }
+              aria-pressed={isPausedByUser}
+            >
+              {isPausedByUser ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+            </button>
+
+            <button
+              type="button"
+              className="uam-editorial-carousel__circle-btn"
+              onClick={goNext}
+              aria-label="Ver base de datos siguiente"
+            >
+              <ArrowRight aria-hidden="true" />
+            </button>
+          </div>
+
+          <div
+            className="uam-editorial-carousel__dots"
+            role="group"
+            aria-label="Seleccionar base de datos"
           >
-            {manualPaused || reduced ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => goTo(activeIndex + 1)}
-            disabled={activeIndex === databases.length - 1}
-            aria-label="Ver base de datos siguiente"
-          >
-            <ArrowRight aria-hidden="true" />
-          </button>
+            {databases.map((database, index) => {
+              const isActive = index === activeIndex;
+
+              return (
+                <button
+                  key={database.id}
+                  type="button"
+                  className="uam-editorial-carousel__dot"
+                  onClick={() => goTo(index)}
+                  aria-label={`Mostrar ${database.name}`}
+                  aria-current={isActive ? "true" : undefined}
+                  data-active={isActive ? "true" : "false"}
+                >
+                  <span className="uam-editorial-carousel__dot-pill" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
-
-      <ol
-        ref={trackRef}
-        className="database-carousel__track"
-        onKeyDown={handleKeyDown}
-        onPointerDown={cancelProgrammaticScroll}
-        onWheel={cancelProgrammaticScroll}
-        aria-label="Bases disponibles. Usa las flechas del teclado para recorrerlas."
-        tabIndex={0}
-      >
-        {databases.map((database, index) => (
-          <li
-            key={database.name}
-            ref={(node) => {
-              cardRefs.current[index] = node;
-            }}
-            className="database-carousel__slide"
-            data-active={index === activeIndex}
-          >
-            <a
-              href={`/api/access/resources/${database.id}`}
-              aria-label={`${database.name}: autenticar y abrir el sitio oficial`}
-            >
-              <span className="database-carousel__logo" aria-hidden="true">
-                <span
-                  className="database-carousel__logo-frame"
-                  data-treatment={database.logoTreatment}
-                >
-                  <Image
-                    src={database.logo}
-                    alt=""
-                    width={database.logoWidth}
-                    height={database.logoHeight}
-                    sizes="(max-width: 720px) 70vw, 32vw"
-                  />
-                </span>
-              </span>
-
-              <span className="database-carousel__body">
-                <span className="database-carousel__meta">
-                  <small>{database.area}</small>
-                </span>
-                <strong translate="no">{database.name}</strong>
-                <span className="database-carousel__description">{database.description}</span>
-                <span className="database-carousel__action">
-                  Abrí el sitio oficial
-                  <ExternalLink aria-hidden="true" />
-                </span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-
-      <div className="database-carousel__index" aria-label="Seleccionar una base de datos">
-        {databases.map((database, index) => (
-          <button
-            key={database.name}
-            type="button"
-            onClick={() => goTo(index)}
-            aria-label={`Mostrar ${database.name}`}
-            aria-current={index === activeIndex ? "true" : undefined}
-          >
-            <span aria-hidden="true">
-              <span />
-            </span>
-            <small translate="no">{database.name}</small>
-          </button>
-        ))}
-      </div>
-    </div>
+    </MotionConfig>
   );
 }

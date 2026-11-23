@@ -58,27 +58,27 @@ test("the database carousel exposes verified links and works with pointer and ke
   const carousel = page.getByRole("region", {
     name: "Carrusel de bases de datos por suscripción"
   });
-  const officialLinks = [
-    ["vLex", "https://vlex.com/"],
-    ["DIGITALIA", "https://www.digitaliapublishing.com/"],
-    ["eLibro", "https://www.elibro.com/"],
-    ["EBSCOhost", "https://search.ebscohost.com/"],
-    ["eBooks 7/24", "https://www.ebooks7-24.com/"],
-    ["AccessMedicina", "https://accessmedicina.mhmedical.com/"]
+  const protectedLinks = [
+    ["vLex", "/api/access/resources/vlex"],
+    ["DIGITALIA", "/api/access/resources/digitalia"],
+    ["eLibro", "/api/access/resources/elibro"],
+    ["EBSCOhost", "/api/access/resources/ebscohost"],
+    ["eBooks 7/24", "/api/access/resources/ebooks-7-24"],
+    ["AccessMedicina", "/api/access/resources/accessmedicina"]
   ] as const;
 
-  for (const [name, href] of officialLinks) {
+  for (const [name, href] of protectedLinks) {
     await expect(
       carousel.getByRole("link", {
-        name: `${name}: abrir sitio oficial en una pestaña nueva`,
+        name: `${name}: autenticar y abrir el sitio oficial`,
         exact: true
       })
     ).toHaveAttribute("href", href);
   }
 
   await expect(
-    carousel.getByRole("link", { name: "Acceso institucional UAM", exact: true })
-  ).toHaveAttribute("href", "https://biblioteca.uam.edu.ni/intranet/");
+    carousel.getByRole("link", { name: "Acceso institucional", exact: true })
+  ).toHaveAttribute("href", "/api/auth/login?returnTo=/recursos");
 
   const status = carousel.locator(".database-carousel__status strong");
   await expect(carousel).toHaveAttribute("data-autoplay", "true");

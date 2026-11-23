@@ -44,6 +44,8 @@ services:
       - "8080:8080"
     volumes:
       - ./infra/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+      - ./infra/keycloak/themes/uam-library:/opt/keycloak/themes/uam-library:ro
+      - ./apps/web/public/images/uam-library:/opt/keycloak/themes/uam-library/login/resources/img:ro
     healthcheck:
       test:
         [
@@ -53,6 +55,20 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
+
+  keycloak-fixture:
+    image: quay.io/keycloak/keycloak:26.3
+    restart: "no"
+    depends_on:
+      keycloak: { condition: service_healthy }
+    environment:
+      KEYCLOAK_ADMIN_USERNAME: admin
+      KEYCLOAK_ADMIN_PASSWORD: development-only
+      LOCAL_AUTH_CIF: ${LOCAL_AUTH_CIF:-}
+      LOCAL_AUTH_PASSWORD: ${LOCAL_AUTH_PASSWORD:-}
+    volumes:
+      - ./infra/keycloak/provision-local-user.sh:/opt/keycloak/provision-local-user.sh:ro
+    entrypoint: ["/bin/sh", "/opt/keycloak/provision-local-user.sh"]
 
   api:
     profiles: ["app"]
@@ -92,6 +108,7 @@ services:
       OIDC_CLIENT_ID: biblioteca-web
       OIDC_API_AUDIENCE: biblioteca-api
       OIDC_REDIRECT_URI: http://localhost:3000/api/auth/callback
+      OIDC_SCOPES: openid portal:access
       SESSION_SECRET: ${SESSION_SECRET:-local-development-session-secret-change-before-staging}
       REDIS_URL: redis://redis:6379
     ports:

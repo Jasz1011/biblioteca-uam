@@ -134,6 +134,10 @@ export function internalIssuer(): string {
   return (process.env.OIDC_INTERNAL_ISSUER ?? publicIssuer()).replace(/\/$/, "");
 }
 
+export function oidcScopes(): string {
+  return process.env.OIDC_SCOPES?.trim() || "openid portal:access";
+}
+
 export function useSecureCookies(): boolean {
   return ["staging", "production"].includes(process.env.APP_ENV ?? "development");
 }

@@ -1,7 +1,16 @@
 import { Controller, Get, Inject, Module, NotFoundException, Param, Query } from "@nestjs/common";
 import { ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import { IsString, MaxLength, MinLength } from "class-validator";
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength
+} from "class-validator";
 import type { PrismaClient } from "@biblioteca-uam/database";
 import { PRISMA } from "../../database.module.js";
 
@@ -11,6 +20,36 @@ class SearchQueryDto {
   @MinLength(2)
   @MaxLength(120)
   q!: string;
+}
+
+class OptionalSearchQueryDto {
+  @Transform(({ value }: { value: unknown }) => (typeof value === "string" ? value.trim() : value))
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  q?: string;
+}
+
+class SlugParamDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(160)
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  slug!: string;
+}
+
+class PaginationQueryDto {
+  @Transform(({ value }: { value: unknown }) => (value === undefined ? 1 : Number(value)))
+  @IsInt()
+  @Min(1)
+  page = 1;
+
+  @Transform(({ value }: { value: unknown }) => (value === undefined ? 12 : Number(value)))
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  pageSize = 12;
 }
 
 const approvedPublicDirectory = [
@@ -72,9 +111,7 @@ function normalizedSearchText(value: string): string {
     .toLocaleLowerCase("es-NI");
 }
 
-function pagination(pageValue?: string, pageSizeValue?: string) {
-  const page = Math.max(1, Number.parseInt(pageValue ?? "1", 10) || 1);
-  const pageSize = Math.min(50, Math.max(1, Number.parseInt(pageSizeValue ?? "12", 10) || 12));
+function pagination({ page, pageSize }: PaginationQueryDto) {
   return { page, pageSize, skip: (page - 1) * pageSize };
 }
 
@@ -85,7 +122,7 @@ export class PublicContentController {
 
   @Get("content/pages/:slug")
   @ApiOperation({ summary: "Página editorial publicada" })
-  async page(@Param("slug") slug: string) {
+  async page(@Param() { slug }: SlugParamDto) {
     const page = await this.prisma.contentPage.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -104,7 +141,7 @@ export class PublicContentController {
   }
 
   @Get("services/:slug")
-  async service(@Param("slug") slug: string) {
+  async service(@Param() { slug }: SlugParamDto) {
     const service = await this.prisma.libraryService.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -123,7 +160,7 @@ export class PublicContentController {
   }
 
   @Get("resources/:slug")
-  async resource(@Param("slug") slug: string) {
+  async resource(@Param() { slug }: SlugParamDto) {
     const resource = await this.prisma.digitalResource.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -133,8 +170,9 @@ export class PublicContentController {
 
   @Get("news")
   @ApiQuery({ name: "page", required: false })
-  async news(@Query("page") pageValue?: string, @Query("pageSize") pageSizeValue?: string) {
-    const { page, pageSize, skip } = pagination(pageValue, pageSizeValue);
+  @ApiQuery({ name: "pageSize", required: false })
+  async news(@Query() query: PaginationQueryDto) {
+    const { page, pageSize, skip } = pagination(query);
     const where = { status: "PUBLISHED" as const, isDevelopmentSeed: false };
     const [data, total] = await Promise.all([
       this.prisma.newsArticle.findMany({
@@ -150,7 +188,7 @@ export class PublicContentController {
   }
 
   @Get("news/:slug")
-  async newsArticle(@Param("slug") slug: string) {
+  async newsArticle(@Param() { slug }: SlugParamDto) {
     const article = await this.prisma.newsArticle.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false },
       include: { category: true }
@@ -170,7 +208,7 @@ export class PublicContentController {
   }
 
   @Get("events/:slug")
-  async event(@Param("slug") slug: string) {
+  async event(@Param() { slug }: SlugParamDto) {
     const event = await this.prisma.event.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -189,8 +227,8 @@ export class PublicContentController {
   }
 
   @Get("theses")
-  async theses(@Query("q") query?: string) {
-    const q = query?.trim();
+  async theses(@Query() query: OptionalSearchQueryDto) {
+    const q = query.q;
     return {
       data: await this.prisma.thesisReference.findMany({
         where: {
@@ -212,7 +250,7 @@ export class PublicContentController {
   }
 
   @Get("theses/:slug")
-  async thesis(@Param("slug") slug: string) {
+  async thesis(@Param() { slug }: SlugParamDto) {
     const thesis = await this.prisma.thesisReference.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });

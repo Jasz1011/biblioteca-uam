@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { decryptCookie, encryptCookie, safeReturnTo } from "./auth";
+import { decryptCookie, encryptCookie, oidcScopes, safeReturnTo } from "./auth";
 
 describe("encrypted session cookies", () => {
   afterEach(() => {
@@ -35,5 +35,20 @@ describe("OIDC return paths", () => {
     "not-a-path"
   ])("rejects an external or ambiguous return target: %s", (target) => {
     expect(safeReturnTo(target, origin)).toBe("/");
+  });
+});
+
+describe("OIDC scopes", () => {
+  afterEach(() => {
+    delete process.env.OIDC_SCOPES;
+  });
+
+  it("requests only scopes supplied by the local realm", () => {
+    expect(oidcScopes()).toBe("openid portal:access");
+  });
+
+  it("allows the institutional provider scopes to be configured", () => {
+    process.env.OIDC_SCOPES = "openid profile email portal:access";
+    expect(oidcScopes()).toBe("openid profile email portal:access");
   });
 });
