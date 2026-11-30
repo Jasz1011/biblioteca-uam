@@ -75,7 +75,9 @@ export default async function ThesisDetail({ params }: { params: Promise<{ slug:
         {item.isDemo ? (
           <aside className={styles.detailDemoNotice}>
             <strong>Registro ilustrativo</strong>
-            <span>Vista previa pendiente de metadatos institucionales autorizados.</span>
+            <span>
+              Título y autoría ficticios. Todas las fichas de muestra usan el mismo PDF de prueba.
+            </span>
           </aside>
         ) : null}
 
@@ -136,14 +138,18 @@ export default async function ThesisDetail({ params }: { params: Promise<{ slug:
               <Link href="/tesis">
                 <ArrowLeft aria-hidden="true" /> Volver a la colección
               </Link>
-              {!item.isDemo ? (
+              {!item.isDemo || thesisPreviewEnabled() ? (
                 <a href={`/api/access/theses/${encodeURIComponent(item.slug)}`}>
-                  {item.hasStoredDocument ? "Consultar documento en R2" : "Consultar documento"}{" "}
+                  {item.isDemo
+                    ? "Consultar PDF de muestra en R2"
+                    : item.hasStoredDocument
+                      ? "Consultar documento en R2"
+                      : "Consultar documento"}{" "}
                   <LockKeyhole aria-hidden="true" />
                   <span className="sr-only">
                     {" "}
                     (requiere acceso institucional; destino externo{" "}
-                    {item.hasStoredDocument ? "Cloudflare R2" : "Acervo UAM"})
+                    {item.isDemo || item.hasStoredDocument ? "Cloudflare R2" : "Acervo UAM"})
                   </span>
                 </a>
               ) : null}

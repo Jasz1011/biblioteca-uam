@@ -10,12 +10,15 @@ import type { Thesis } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Tesis y producción académica",
-  description:
-    "Explorá metadatos públicos de tesis y accedé a la fuente institucional cuando esté disponible.",
-  alternates: { canonical: "/tesis" }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Tesis y producción académica",
+    description:
+      "Explorá metadatos públicos de tesis y accedé a la fuente institucional cuando esté disponible.",
+    alternates: { canonical: "/tesis" },
+    ...(thesisPreviewEnabled() ? { robots: { index: false, follow: false } } : {})
+  };
+}
 
 export default async function ThesesPage() {
   const catalogueResponse = await apiData<Thesis[]>("/theses")
@@ -111,10 +114,10 @@ export default async function ThesesPage() {
               VISTA PREVIA
             </span>
             <div>
-              <h2 id="demo-notice-title">Catálogo preparado para recibir el acervo</h2>
+              <h2 id="demo-notice-title">Colección de muestra para explorar el catálogo</h2>
               <p>
-                Mientras se recibe el lote autorizado de metadatos, esta vista utiliza registros
-                ilustrativos. No representan tesis ni autorías reales de la UAM.
+                Estos {demoTheses.length} registros tienen títulos y autorías ficticios. No son
+                tesis reales de la UAM. Comparten un PDF de prueba con acceso institucional.
               </p>
             </div>
           </aside>

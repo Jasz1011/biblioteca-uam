@@ -53,6 +53,9 @@ importers:
       '@biblioteca-uam/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@biblioteca-uam/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@biblioteca-uam/database':
         specifier: workspace:*
         version: link:../../packages/database

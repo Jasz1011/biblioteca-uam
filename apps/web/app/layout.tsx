@@ -4,6 +4,7 @@ import "@biblioteca-uam/ui/styles.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PortalOnly } from "@/components/portal-only";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const displayFont = Montserrat({
@@ -32,12 +33,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es">
       <body className={`${displayFont.variable} ${bodyFont.variable}`}>
-        <a className="skip-link" href="#contenido">
-          Saltar al contenido principal
-        </a>
-        <SiteHeader />
+        <PortalOnly>
+          <a className="skip-link" href="#contenido">
+            Saltar al contenido principal
+          </a>
+        </PortalOnly>
+        <PortalOnly>
+          <SiteHeader />
+        </PortalOnly>
         <main id="contenido">{children}</main>
-        <SiteFooter />
+        <PortalOnly>
+          <SiteFooter />
+        </PortalOnly>
       </body>
     </html>
   );

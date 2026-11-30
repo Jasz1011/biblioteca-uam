@@ -18,3 +18,12 @@ apps/web/test-results
 **/playwright-report
 **/test-results
 *.log
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+output/
+entrega-arte-home-biblioteca-uam*/
+*.docx

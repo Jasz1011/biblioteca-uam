@@ -16,6 +16,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1179.0",
     "@biblioteca-uam/auth": "workspace:*",
     "@biblioteca-uam/config": "workspace:*",
+    "@biblioteca-uam/contracts": "workspace:*",
     "@biblioteca-uam/database": "workspace:*",
     "@biblioteca-uam/observability": "workspace:*",
     "@nestjs/common": "11.2.1",

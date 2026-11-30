@@ -41,6 +41,17 @@ no se incluye en esta conexión; sus actores y permisos siguen pendientes de def
 
 ## Requisitos funcionales
 
+### Muestra local de inventario solicitada el 30/11/2026
+
+El responsable solicitó una ampliación para inventario y métricas de tesis. La primera entrega
+permite revisar una interfaz con datos ficticios, aislada de producción, sin operaciones editoriales
+ni acceso a registros internos. Campos, actores y permisos propuestos se documentan en
+THESIS_BACKOFFICE_HANDOFF.md para su aprobación antes de habilitar gestión real.
+Por aclaración explícita del responsable, incluso esta muestra queda restringida a personal
+con permiso de inventario validado en API; las cuentas de estudiantes no pueden acceder.
+La asignación local de prueba no acredita un contrato de permisos con el IdP UAM.
+No se considera cumplimiento adicional de RF-01 a RF-14 ni validación institucional.
+
 | ID    | Prioridad | Exigencia                                                                             |
 | ----- | --------- | ------------------------------------------------------------------------------------- |
 | RF-01 | P0        | Mostrar una entrada por cada servicio activo del inventario aprobado.                 |

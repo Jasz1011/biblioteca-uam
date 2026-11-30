@@ -10,6 +10,19 @@
   "registrationAllowed": false,
   "resetPasswordAllowed": false,
   "rememberMe": false,
+  "roles": {
+    "client": {
+      "biblioteca-api": [
+        {
+          "name": "theses:inventory:read",
+          "description": "Lectura de inventario: autorización local de personal de prueba"
+        }
+      ]
+    }
+  },
+  "clientScopeMappings": {
+    "biblioteca-api": [{ "client": "biblioteca-web", "roles": ["theses:inventory:read"] }]
+  },
   "requiredActions": [
     {
       "alias": "VERIFY_PROFILE",
@@ -42,6 +55,7 @@
       "name": "Biblioteca Web",
       "enabled": true,
       "publicClient": true,
+      "fullScopeAllowed": false,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "protocol": "openid-connect",
@@ -57,6 +71,21 @@
       "defaultClientScopes": [],
       "optionalClientScopes": ["portal:access"],
       "protocolMappers": [
+        {
+          "name": "thesis-inventory-permissions",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "biblioteca-api",
+            "claim.name": "permissions",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
         {
           "name": "subject",
           "protocol": "openid-connect",

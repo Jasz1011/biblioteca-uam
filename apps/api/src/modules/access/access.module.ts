@@ -16,6 +16,7 @@ import { PRISMA } from "../../database.module.js";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { permissions } from "@biblioteca-uam/auth";
 import { thesisReadUrl } from "../../storage/r2.js";
+import { findDemoThesis, thesisPreviewEnabled } from "@biblioteca-uam/contracts/thesis-preview";
 import {
   OidcGuard,
   PermissionGuard,
@@ -46,6 +47,22 @@ function destination(value: string | null): string {
 @UseGuards(OidcGuard, PermissionGuard)
 export class AccessController {
   constructor(@Inject(PRISMA) private readonly prisma: PrismaClient) {}
+
+  @Get("preview-theses/:slug")
+  @Header("Cache-Control", "private, no-store")
+  @RequirePermission(permissions.portalAccess)
+  @ApiOperation({ summary: "Documento común de muestra, solo en desarrollo explícito" })
+  async previewThesis(@Param() { slug }: AccessSlugDto) {
+    if (!thesisPreviewEnabled() || !findDemoThesis(slug)) throw new NotFoundException();
+    const key = process.env.THESIS_PREVIEW_DOCUMENT_KEY;
+    if (!key?.startsWith("theses/preview/"))
+      throw new ServiceUnavailableException("Documento de muestra no configurado");
+    try {
+      return { data: { destination: await thesisReadUrl(key, "documento-ficticio-de-muestra") } };
+    } catch {
+      throw new ServiceUnavailableException("Documento de muestra no disponible");
+    }
+  }
 
   @Get("theses/:slug")
   @Header("Cache-Control", "private, no-store")
@@ -82,6 +99,14 @@ export class AccessController {
   @ApiOperation({ summary: "Comprueba identidad y permiso explícito del token OIDC" })
   @RequirePermission(permissions.portalAccess)
   session(@Req() request: AuthenticatedRequest) {
+    return { data: { subject: request.user!.subject } };
+  }
+
+  @Get("thesis-inventory")
+  @Header("Cache-Control", "private, no-store")
+  @RequirePermission(permissions.thesisInventoryRead)
+  @ApiOperation({ summary: "Comprueba el permiso explícito de lectura del inventario de tesis" })
+  inventory(@Req() request: AuthenticatedRequest) {
     return { data: { subject: request.user!.subject } };
   }
 }

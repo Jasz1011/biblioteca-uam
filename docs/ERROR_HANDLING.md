@@ -13,6 +13,9 @@
 - Una consulta pública ausente, menor de 2 o mayor de 120 caracteres responde 400.
 - Un recurso publicado inexistente responde 404.
 - Un token ausente o inválido responde 401; un token válido sin permiso responde 403.
+- Inventario de tesis: la web comprueba permiso API `theses:inventory:read` antes de renderizar.
+  Un estudiante autenticado recibe «Acceso exclusivo para personal bibliotecario», con salida
+  hacia sus recursos o su perfil para cerrar sesión. Un fallo de API/Redis nunca permite entrar.
 - El acceso a una base por suscripción, al repositorio o al documento de una tesis sin sesión
   redirige al login OIDC. La redirección al proveedor ocurre únicamente después de que la API
   valida `portal:access`.

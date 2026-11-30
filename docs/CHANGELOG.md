@@ -1,5 +1,48 @@
 # Registro de cambios
 
+## 2026-11-30 — Restricción del inventario a personal bibliotecario
+
+- Corregido el acceso que antes aceptaba cualquier sesión local: `/gestion/tesis` ahora exige
+  confirmación API de `theses:inventory:read`, independiente de `portal:access`.
+- API: 401 sin token y 403 sin permiso; la web no renderiza el inventario ante denegación,
+  respuesta inválida, sujeto distinto o indisponibilidad. Mensaje específico para estudiantes.
+- Cuenta bibliotecaria separada de prueba y aprovisionador local idempotente; ningún permiso
+  otorgado al estudiante, sin credenciales versionadas ni cambios en PostgreSQL/R2.
+- Keycloak local emite el permiso solo por asignación explícita; no hay un scope administrativo
+  opcional que cualquier estudiante pueda solicitar. Contrato productivo pendiente de UAM.
+- Typecheck, build y 30 casos focalizados aprobados; Edge confirma estudiante bloqueado por URL,
+  personal autorizado, catálogo público disponible y API anónima 401.
+- Una salida de diagnóstico incluyó accidentalmente una clave R2 local. Se informó al usuario
+  para revocación y sustitución; no se incorporó a archivos versionables ni se da por rotada.
+
+## 2026-11-30 — Inventario de tesis: primera entrega visual
+
+- Espacio local `/gestion/tesis`, separado del portal y con identidad UAM; sin rediseñar páginas públicas.
+- Inventario ficticio de 64 fichas, filtros combinables, ordenación y paginación; ficha lateral modal
+  con Escape, recuperación de foco y conservación de la consulta.
+- Resumen calculado sobre las mismas fichas, con acceso a registros por estado, carrera o ausencia
+  de documento. El PDF compartido se cuenta una sola vez; no se simulan lecturas ni descargas.
+- Acceso mediante identidad validada por API, flag explícito y entorno local; 404 en producción.
+  No confiere permisos administrativos, no agrega escrituras ni cambia PostgreSQL o R2.
+- Campos, circuito y capacidades propuestos en `THESIS_BACKOFFICE_HANDOFF.md`; aprobación y
+  asignación institucional pendientes antes de habilitar operaciones reales.
+- Verificación: typecheck y build aprobados; 10 casos focalizados y recorrido en Edge a 1440 y
+  390 px (OIDC, filtros, páginas, modal/foco, resumen, vacío y navegación pública), sin errores JS.
+
+## 2026-11-30 — Colección local de muestra con un PDF común
+
+- 64 fichas ficticias, siete carreras y años 2021–2026; avisos de muestra en listado y detalle.
+- Fixtures compartidos entre web y API, sin insertar ni publicar registros institucionales.
+- PDF propio de dos páginas, sin datos personales ni contenido académico de terceros, cargado
+  una sola vez en R2 de pruebas. GET firmado 200 y archivo idéntico; S3 sin firma rechazado.
+- Endpoint de muestra protegido por OIDC/portal:access y habilitación explícita en desarrollo;
+  NODE_ENV=production lo desactiva incluso si el flag está activo. Sin acceso público al PDF.
+- Se excluyeron archivos .env y artefactos locales del contexto de construcción Docker.
+- Typecheck, build y 22 casos focalizados aprobados. En Edge se verificaron las 64 fichas,
+  filtros y detalle, login OIDC local, permiso API y descarga del PDF de R2 idéntica al original.
+- Se detuvo solamente el contenedor antiguo de API y se inició pnpm dev (web 3000/API 4000).
+  PostgreSQL, Redis y Keycloak siguen en Docker; no se modificaron datos ni volúmenes.
+
 ## 2026-11-30 — Conexión y acceso protegido a documentos R2
 
 - Comprobación real de acceso al bucket mediante variables locales, sin divulgar credenciales.

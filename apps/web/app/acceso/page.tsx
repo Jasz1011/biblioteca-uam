@@ -10,6 +10,12 @@ export const metadata: Metadata = {
 };
 
 const messages = {
+  "solo-personal-bibliotecario": {
+    title: "Acceso exclusivo para personal bibliotecario",
+    description:
+      "Tu cuenta no tiene autorización para el inventario de tesis. El acceso de estudiantes a los recursos de la Biblioteca se mantiene disponible.",
+    retry: false
+  },
   configuracion: {
     title: "El acceso institucional necesita atención",
     description:
@@ -112,8 +118,13 @@ export default async function AccessPage({
                   Volver a recursos <ArrowLeft aria-hidden="true" />
                 </Link>
               )}
-              <Link className={styles.secondaryAction} href="/contacto">
-                Contactar a Biblioteca
+              <Link
+                className={styles.secondaryAction}
+                href={estado === "solo-personal-bibliotecario" ? "/perfil" : "/contacto"}
+              >
+                {estado === "solo-personal-bibliotecario"
+                  ? "Ver mi cuenta y cerrar sesión"
+                  : "Contactar a Biblioteca"}
               </Link>
             </div>
 

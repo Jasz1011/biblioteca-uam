@@ -6,7 +6,7 @@ import {
   UnauthorizedException
 } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { INestApplication } from "@nestjs/common";
 import { PRISMA } from "../../database.module.js";
 import { OidcGuard, PermissionGuard } from "../../common/oidc.guard.js";
@@ -22,10 +22,16 @@ class IdentityFixture implements CanActivate {
   canActivate(context: ExecutionContext) {
     const request = context.switchToHttp().getRequest();
     const token = request.headers.authorization;
-    if (!["Bearer allowed", "Bearer denied"].includes(token)) throw new UnauthorizedException();
+    if (!["Bearer allowed", "Bearer denied", "Bearer staff"].includes(token))
+      throw new UnauthorizedException();
     request.user = {
       subject: "test",
-      permissions: token === "Bearer allowed" ? ["portal:access"] : []
+      permissions:
+        token === "Bearer staff"
+          ? ["theses:inventory:read"]
+          : token === "Bearer allowed"
+            ? ["portal:access"]
+            : []
     };
     return true;
   }
@@ -41,6 +47,7 @@ class IdentityFixture implements CanActivate {
 class FixtureModule {}
 
 describe("published R2 document HTTP boundary", () => {
+  afterEach(() => vi.unstubAllEnvs());
   let app: INestApplication, origin: string;
   beforeAll(async () => {
     vi.spyOn(OidcGuard.prototype, "canActivate").mockImplementation(async (context) =>
@@ -58,6 +65,46 @@ describe("published R2 document HTTP boundary", () => {
     vi.clearAllMocks();
     findFirst.mockResolvedValue({ documentKey: "theses/id/document.pdf", slug: "tesis-real" });
     vi.mocked(thesisReadUrl).mockResolvedValue("https://example.test/signed");
+  });
+  it.each([
+    [undefined, 401],
+    ["allowed", 403],
+    ["denied", 403],
+    ["staff", 200]
+  ] as const)("inventory permission: %s receives %s", async (token, status) => {
+    const response = await fetch(
+      origin + "/access/thesis-inventory",
+      token ? { headers: { Authorization: "Bearer " + token } } : {}
+    );
+    expect(response.status).toBe(status);
+    expect(findFirst).not.toHaveBeenCalled();
+    expect(thesisReadUrl).not.toHaveBeenCalled();
+    if (status === 200) expect(response.headers.get("cache-control")).toContain("no-store");
+  });
+  it("uses the single preview PDF only in explicitly enabled development", async () => {
+    vi.stubEnv("APP_ENV", "development");
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("THESIS_PREVIEW_ENABLED", "true");
+    vi.stubEnv("THESIS_PREVIEW_DOCUMENT_KEY", "theses/preview/lectura-muestra-v1.pdf");
+    const res = await fetch(origin + "/access/preview-theses/demo-coleccion-009", {
+      headers: { Authorization: "Bearer allowed" }
+    });
+    expect(res.status).toBe(200);
+    expect(thesisReadUrl).toHaveBeenCalledWith(
+      "theses/preview/lectura-muestra-v1.pdf",
+      "documento-ficticio-de-muestra"
+    );
+    expect(findFirst).not.toHaveBeenCalled();
+  });
+  it("does not expose a preview document in production even with a flag", async () => {
+    vi.stubEnv("APP_ENV", "development");
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("THESIS_PREVIEW_ENABLED", "true");
+    const res = await fetch(origin + "/access/preview-theses/demo-coleccion-009", {
+      headers: { Authorization: "Bearer allowed" }
+    });
+    expect(res.status).toBe(404);
+    expect(thesisReadUrl).not.toHaveBeenCalled();
   });
   it.each([
     [undefined, 401],

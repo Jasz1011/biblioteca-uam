@@ -1,5 +1,6 @@
 export const permissions = {
-  portalAccess: "portal:access"
+  portalAccess: "portal:access",
+  thesisInventoryRead: "theses:inventory:read"
 } as const;
 
 export type Permission = (typeof permissions)[keyof typeof permissions];

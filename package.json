@@ -20,6 +20,7 @@
     "db:migrate": "corepack pnpm@11.22.0 --filter @biblioteca-uam/database migrate:deploy",
     "db:seed": "corepack pnpm@11.22.0 --filter @biblioteca-uam/database seed",
     "storage:check": "dotenv -e .env -- corepack pnpm@11.22.0 --filter @biblioteca-uam/api exec tsx src/scripts/r2-check.ts",
+    "auth:library:setup": "dotenv -e .env -- node infra/keycloak/provision-library-user.mjs",
     "verify": "corepack pnpm@11.22.0 lint && corepack pnpm@11.22.0 typecheck && corepack pnpm@11.22.0 test && corepack pnpm@11.22.0 build"
   },
   "devDependencies": {

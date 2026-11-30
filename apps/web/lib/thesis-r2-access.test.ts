@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/api", () => ({ apiData: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ getSession: vi.fn() }));
 vi.mock("@/lib/access-gateway", () => ({
@@ -21,6 +21,7 @@ const run = () =>
     params: Promise.resolve({ slug: "tesis-real" })
   });
 describe("R2 thesis web gateway", () => {
+  afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.resetAllMocks();
@@ -36,6 +37,25 @@ describe("R2 thesis web gateway", () => {
     );
     await run();
     expect(apiData).not.toHaveBeenCalled();
+  });
+  it("keeps preview authentication and resolves its shared file through the API", async () => {
+    vi.stubEnv("APP_ENV", "development");
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("THESIS_PREVIEW_ENABLED", "true");
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json({ data: { destination: signed } }));
+    const res = await GET(
+      new NextRequest("http://localhost:3000/api/access/theses/demo-coleccion-009"),
+      { params: Promise.resolve({ slug: "demo-coleccion-009" }) }
+    );
+    expect(apiData).not.toHaveBeenCalled();
+    expect(res.headers.get("location")).toBe(signed);
+    expect(spy).toHaveBeenCalledWith(
+      "http://api.test/api/v1/access/preview-theses/demo-coleccion-009",
+      expect.anything()
+    );
+    expect(requirePortalAccess).toHaveBeenCalledWith("/api/access/theses/demo-coleccion-009");
   });
   it("passes the server token only to the API, then opens the signed PDF", async () => {
     const spy = vi

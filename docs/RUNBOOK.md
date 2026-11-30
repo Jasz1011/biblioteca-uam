@@ -31,7 +31,22 @@ El usuario OIDC local se aprovisiona desde `LOCAL_AUTH_CIF` y `LOCAL_AUTH_PASSWO
 Estos valores no se documentan ni se versionan. Si Keycloak se recrea, repetí el comando
 `keycloak-fixture` antes de probar el acceso.
 
+Para revisar el inventario como personal local, configurar LOCAL_LIBRARY_USERNAME y
+LOCAL_LIBRARY_PASSWORD en `.env` (cuenta distinta del estudiante y contraseña de al menos
+16 caracteres), y ejecutar `corepack pnpm auth:library:setup`. Solo opera con Keycloak local
+en desarrollo. Después iniciar una sesión nueva con esa cuenta; el estudiante no tiene
+`theses:inventory:read`. No otorga permisos productivos ni de escritura.
+
 ## Verificación requerida
+
+### Colección de muestra local
+
+El usuario pidió 64 fichas ficticias con el mismo PDF de R2. Se habilitaron en los archivos locales,
+no en .env.example. Requieren APP_ENV=development y THESIS_PREVIEW_ENABLED=true en web/API;
+NODE_ENV=production siempre bloquea la muestra. THESIS_PREVIEW_DOCUMENT_KEY apunta al único
+PDF en theses/preview/. No se insertan registros ficticios en PostgreSQL.
+Para desactivar, poner THESIS_PREVIEW_ENABLED=false en .env y apps/web/.env.local y reiniciar
+ambos procesos. No borrar buckets ni archivos como forma de desactivación.
 
 ```powershell
 corepack pnpm@11.22.0 typecheck

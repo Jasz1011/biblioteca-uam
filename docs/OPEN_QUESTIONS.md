@@ -14,3 +14,12 @@
 | Muestra, consentimiento e instrumento de validación con usuarios   | Tutoría / Biblioteca        | Objetivo 3       | Protocolo mínimo preparado            |
 
 No incorporar una respuesta como hecho sin confirmación del propietario correspondiente.
+
+## Inventario de tesis solicitado el 30/11/2026
+
+La primera muestra local se describe en `THESIS_BACKOFFICE_HANDOFF.md`. Antes de la entrega 2:
+
+- Biblioteca debe aprobar campos, taxonomías, derechos, revisión y responsables de publicación/retirada.
+- TI debe confirmar permisos explícitos para el personal y su emisión por el IdP; iniciar sesión
+  o poseer portal:access no constituye autorización administrativa.
+- Biblioteca/TI deben confirmar custodia, retención y respaldo de documentos reales en R2.

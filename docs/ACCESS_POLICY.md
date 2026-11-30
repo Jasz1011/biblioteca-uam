@@ -23,6 +23,12 @@
 Los recursos existentes conservan la clasificación pública con la que fueron implementados;
 la migración nueva exige revisar la política de los nuevos recursos, que nacen restringidos.
 La clasificación definitiva del inventario depende de Biblioteca.
+
+El espacio local `/gestion/tesis` es exclusivo del personal autorizado: antes de renderizarlo,
+la web verifica GET `/api/v1/access/thesis-inventory`. La API exige identidad OIDC y el permiso
+explícito `theses:inventory:read`. `portal:access` no lo sustituye. La cuenta de personal local
+es independiente de la estudiantil; no hay permisos deducidos de atributos ni scopes de
+inventario asignados por defecto a todos. El contrato productivo con UAM continúa pendiente.
 La protección del gateway no impide abrir una URL pública directamente en el proveedor externo:
 para restringir el documento allí hacen falta controles equivalentes en ese proveedor.
 
@@ -31,6 +37,10 @@ antes de consultar la tesis publicada/no seed y comprobar el objeto. La clave do
 es interna y no aparece en metadatos ni búsqueda. El enlace de descarga dura 60 segundos,
 con respuesta privada/no-store: puede compartirse durante ese intervalo y no impide
 guardar el PDF. Mantener el bucket sin r2.dev ni dominios públicos.
+
+La colección de muestra usa una ruta distinta (/access/preview-theses/:slug). Exige los mismos
+guards y la habilitación de desarrollo explícita; no elimina filtros de publicación del API
+institucional ni expone seeds. En NODE_ENV=production responde 404 aunque el flag esté activo.
 
 No se infieren roles ni permisos del CIF, nombre, dominio de correo o carrera. El perfil no inventa
 atributos faltantes ni permite editarlos fuera del proveedor de identidad.
