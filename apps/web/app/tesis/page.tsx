@@ -1,59 +1,143 @@
 import type { Metadata } from "next";
-import { Gateway, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
+import Link from "next/link";
+import { ArrowRight, BookOpen, FileText, GraduationCap, LockKeyhole } from "lucide-react";
+import { ThesisCatalog } from "./thesis-catalog";
+import styles from "./theses.module.css";
 import { apiData } from "@/lib/api";
-import { repositoryUrl, researchSectionLinks } from "@/lib/official-content";
+import { demoTheses, thesisPreviewEnabled, type CatalogThesis } from "@/lib/demo-theses";
+import { protectedRepositoryPath } from "@/lib/official-content";
 import type { Thesis } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tesis y producción académica",
-  description: "Accedé al Repositorio Institucional de la Universidad Americana.",
+  description:
+    "Explorá metadatos públicos de tesis y accedé a la fuente institucional cuando esté disponible.",
   alternates: { canonical: "/tesis" }
 };
 
 export default async function ThesesPage() {
-  const publishedTheses = await apiData<Thesis[]>("/theses").catch(() => []);
+  const catalogueResponse = await apiData<Thesis[]>("/theses")
+    .then((items) => ({ items, unavailable: false as const }))
+    .catch(() => ({ items: [] as Thesis[], unavailable: true as const }));
+  const publishedTheses = catalogueResponse.items;
+  const institutionalItems: CatalogThesis[] = publishedTheses.filter(
+    (item) => !item.isDevelopmentSeed
+  );
+  const usesDemoCollection =
+    thesisPreviewEnabled() && !catalogueResponse.unavailable && institutionalItems.length === 0;
+  const catalogueItems = usesDemoCollection ? demoTheses : institutionalItems;
 
   return (
-    <PageShell
-      eyebrow="Repositorio institucional"
-      title="Tesis y producción académica"
-      description="Consultá la producción académica preservada por la UAM desde su fuente institucional."
-      sectionLabel="Investigación y descubrimiento"
-      sectionLinks={researchSectionLinks}
-      variant="directory"
-    >
-      {publishedTheses.length ? (
-        <PageSection
-          eyebrow="Metadatos públicos"
-          title="Producción académica publicada"
-          description="Registros disponibles en el portal con enlace a su fuente institucional."
-        >
-          <LinkLedger
-            label="Tesis publicadas"
-            items={publishedTheses
-              .filter((item) => !item.isDevelopmentSeed)
-              .map((item) => ({
-                title: item.title,
-                description: item.abstract,
-                meta: `${item.faculty} · ${item.year}`,
-                href: `/tesis/${item.slug}`,
-                action: "Ver metadatos"
-              }))}
-          />
-        </PageSection>
-      ) : null}
-      <Gateway
-        eyebrow="Fuente oficial"
-        title="Repositorio Institucional UAM"
-        description="La búsqueda, los metadatos y los documentos se consultan directamente en Acervo UAM, el repositorio institucional de la Universidad Americana."
-        primary={{
-          label: "Abrir Acervo UAM",
-          href: repositoryUrl,
-          external: true
-        }}
-      />
-    </PageShell>
+    <div className={styles.page}>
+      <header className={styles.hero}>
+        <div className={`site-container ${styles.heroInner}`}>
+          <nav className={styles.breadcrumb} aria-label="Migas de pan">
+            <Link href="/">Inicio</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Tesis</span>
+          </nav>
+
+          <div className={styles.heroGrid}>
+            <div className={styles.heroCopy}>
+              <p className={styles.kicker}>Repositorio de tesis</p>
+              <h1>Ideas que dejan huella.</h1>
+              <p>
+                Explorá la producción académica desde sus metadatos y continuá hacia la fuente
+                institucional cuando exista un registro autorizado.
+              </p>
+              <a className={styles.heroAction} href="#coleccion">
+                Explorar la colección <ArrowRight aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className={styles.archiveScene} aria-hidden="true">
+              <span className={styles.archiveHalo} />
+              <span className={styles.bookSpine} data-spine="one">
+                <small>INVESTIGACIÓN</small>
+                <strong>UAM</strong>
+                <i />
+              </span>
+              <span className={styles.bookSpine} data-spine="two">
+                <small>TESIS</small>
+                <strong>2025</strong>
+                <i />
+              </span>
+              <span className={styles.bookSpine} data-spine="three">
+                <small>ACERVO</small>
+                <strong>PAC</strong>
+                <i />
+              </span>
+              <span className={styles.archiveShelf} />
+            </div>
+          </div>
+
+          <div className={styles.heroFacts} aria-label="Qué ofrece esta sección">
+            <span>
+              <FileText aria-hidden="true" />
+              Metadatos públicos
+            </span>
+            <span>
+              <GraduationCap aria-hidden="true" />
+              Producción académica
+            </span>
+            <span>
+              <BookOpen aria-hidden="true" />
+              Fuente identificada
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main className={`site-container ${styles.content}`} id="coleccion">
+        {catalogueResponse.unavailable ? (
+          <section className={`${styles.emptyState} ${styles.loadError}`} role="alert">
+            <BookOpen aria-hidden="true" />
+            <div>
+              <h2>El catálogo no está disponible en este momento</h2>
+              <p>
+                No pudimos consultar la fuente de metadatos. Intentá nuevamente cuando el servicio
+                esté disponible.
+              </p>
+            </div>
+            <Link href="/tesis">Intentar nuevamente</Link>
+          </section>
+        ) : null}
+
+        {usesDemoCollection ? (
+          <aside className={styles.demoNotice} aria-labelledby="demo-notice-title">
+            <span className={styles.demoNoticeMark} aria-hidden="true">
+              VISTA PREVIA
+            </span>
+            <div>
+              <h2 id="demo-notice-title">Catálogo preparado para recibir el acervo</h2>
+              <p>
+                Mientras se recibe el lote autorizado de metadatos, esta vista utiliza registros
+                ilustrativos. No representan tesis ni autorías reales de la UAM.
+              </p>
+            </div>
+          </aside>
+        ) : null}
+
+        {!catalogueResponse.unavailable ? <ThesisCatalog items={catalogueItems} /> : null}
+
+        <section className={styles.repositoryGateway}>
+          <div>
+            <h2>¿Buscás el repositorio institucional completo?</h2>
+          </div>
+          <div>
+            <p>
+              Acervo UAM continúa siendo la fuente institucional para consultar sus registros y los
+              documentos que la Universidad haya publicado.
+            </p>
+            <a href={protectedRepositoryPath}>
+              Acceder a Acervo UAM <LockKeyhole aria-hidden="true" />
+              <span className="sr-only"> (requiere acceso institucional; destino externo)</span>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

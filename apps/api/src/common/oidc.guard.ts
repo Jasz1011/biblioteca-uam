@@ -39,7 +39,8 @@ export class OidcGuard implements CanActivate {
     try {
       const { payload } = await jwtVerify(authorization.slice(7), this.jwks, {
         issuer: this.issuer,
-        audience: this.audience
+        audience: this.audience,
+        requiredClaims: ["sub", "exp", "iat"]
       });
       const scopePermissions = typeof payload.scope === "string" ? payload.scope.split(" ") : [];
       const claimPermissions = Array.isArray(payload.permissions)

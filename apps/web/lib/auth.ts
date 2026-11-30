@@ -11,6 +11,8 @@ export interface SessionPayload extends JWTPayload {
   accessToken: string;
   name: string;
   email?: string;
+  username?: string;
+  expiresAt: number;
   permissions: string[];
 }
 
@@ -27,6 +29,8 @@ function sessionRedis(): Redis {
   if (!url) throw new Error("REDIS_URL es obligatorio para almacenar sesiones");
   redisGlobal.bibliotecaSessionRedis ??= new Redis(url, {
     enableReadyCheck: true,
+    connectTimeout: 3000,
+    commandTimeout: 4000,
     maxRetriesPerRequest: 2
   });
   return redisGlobal.bibliotecaSessionRedis;
@@ -79,9 +83,15 @@ export async function getSession(): Promise<SessionPayload | null> {
     const serialized = await sessionRedis().get(`${sessionKeyPrefix}${reference.sid}`);
     if (!serialized) return null;
     const session = JSON.parse(serialized) as SessionPayload;
-    return session.sub === reference.sub && session.accessToken ? session : null;
+    return session.sub === reference.sub &&
+      typeof session.accessToken === "string" &&
+      typeof session.name === "string" &&
+      Number.isFinite(session.expiresAt) &&
+      session.expiresAt > Date.now() / 1000
+      ? session
+      : null;
   } catch {
-    return null;
+    throw new Error("session_store_unavailable");
   }
 }
 
@@ -89,9 +99,33 @@ export async function createSessionCookie(
   session: SessionPayload,
   ttlSeconds: number
 ): Promise<string> {
+  if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1 || session.expiresAt <= Date.now() / 1000)
+    throw new Error("invalid_session_lifetime");
   const sid = randomUrlSafe();
   await sessionRedis().set(`${sessionKeyPrefix}${sid}`, JSON.stringify(session), "EX", ttlSeconds);
   return encryptCookie({ sid, sub: session.sub }, ttlSeconds);
+}
+
+export async function registerTransaction(transaction: OidcTransaction): Promise<void> {
+  await sessionRedis().set(
+    `biblioteca-uam:oidc-transaction:${transaction.state}`,
+    JSON.stringify(transaction),
+    "EX",
+    600
+  );
+}
+
+/** Redis GETDEL makes a matching OIDC transaction consumable exactly once. */
+export async function consumeTransaction(state: string): Promise<OidcTransaction | null> {
+  const raw = await sessionRedis().getdel(`biblioteca-uam:oidc-transaction:${state}`);
+  if (!raw) return null;
+  const value = JSON.parse(raw) as OidcTransaction;
+  return value.state === state &&
+    typeof value.nonce === "string" &&
+    typeof value.verifier === "string" &&
+    typeof value.returnTo === "string"
+    ? value
+    : null;
 }
 
 export async function deleteSession(cookieValue?: string): Promise<void> {
@@ -139,5 +173,7 @@ export function oidcScopes(): string {
 }
 
 export function useSecureCookies(): boolean {
-  return ["staging", "production"].includes(process.env.APP_ENV ?? "development");
+  return process.env.APP_ENV
+    ? process.env.APP_ENV !== "development"
+    : process.env.NODE_ENV === "production";
 }

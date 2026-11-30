@@ -40,7 +40,8 @@ export const thesisSchema = z.object({
   faculty: z.string(),
   year: z.number().int(),
   keywords: z.array(z.string()),
-  sourceUrl: z.string().url()
+  sourceUrl: z.union([z.string().url(), z.literal("")]),
+  hasStoredDocument: z.boolean().optional()
 });
 
 export type ContentPageContract = z.infer<typeof contentPageSchema>;

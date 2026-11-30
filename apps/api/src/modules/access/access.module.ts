@@ -1,6 +1,21 @@
-import { Controller, Get, Module, Req, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Header,
+  Inject,
+  Module,
+  NotFoundException,
+  Param,
+  Req,
+  ServiceUnavailableException,
+  UseGuards
+} from "@nestjs/common";
+import { IsString, Matches, MaxLength } from "class-validator";
+import type { PrismaClient } from "@biblioteca-uam/database";
+import { PRISMA } from "../../database.module.js";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { permissions } from "@biblioteca-uam/auth";
+import { thesisReadUrl } from "../../storage/r2.js";
 import {
   OidcGuard,
   PermissionGuard,
@@ -8,11 +23,61 @@ import {
   type AuthenticatedRequest
 } from "../../common/oidc.guard.js";
 
+export class AccessSlugDto {
+  @IsString()
+  @MaxLength(160)
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  slug!: string;
+}
+
+function destination(value: string | null): string {
+  try {
+    const url = new URL(value ?? "");
+    if (url.protocol === "https:" && !url.username && !url.password) return url.href;
+  } catch {
+    /* A missing or invalid destination is not an available resource. */
+  }
+  throw new NotFoundException("Destino no disponible");
+}
+
 @ApiTags("access")
 @ApiBearerAuth()
 @Controller("access")
 @UseGuards(OidcGuard, PermissionGuard)
 export class AccessController {
+  constructor(@Inject(PRISMA) private readonly prisma: PrismaClient) {}
+
+  @Get("theses/:slug")
+  @Header("Cache-Control", "private, no-store")
+  @RequirePermission(permissions.portalAccess)
+  @ApiOperation({ summary: "Acceso temporal a un PDF privado de tesis publicada" })
+  async thesisDocument(@Param() { slug }: AccessSlugDto) {
+    const thesis = await this.prisma.thesisReference.findFirst({
+      where: { slug, status: "PUBLISHED", isDevelopmentSeed: false },
+      select: { documentKey: true, slug: true }
+    });
+    if (!thesis?.documentKey) throw new NotFoundException("Documento no disponible");
+    try {
+      return { data: { destination: await thesisReadUrl(thesis.documentKey, thesis.slug) } };
+    } catch (error: unknown) {
+      // Never return/log SDK errors: these may contain signatures or storage details.
+      if (error instanceof Error && ["NotFound", "NoSuchKey"].includes(error.name)) {
+        throw new NotFoundException("Documento no disponible");
+      }
+      throw new ServiceUnavailableException("El documento no está disponible temporalmente");
+    }
+  }
+
+  @Get("resources/:slug")
+  @RequirePermission(permissions.portalAccess)
+  async resource(@Param() { slug }: AccessSlugDto) {
+    const item = await this.prisma.digitalResource.findFirst({
+      where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
+    });
+    if (!item || item.accessPolicy !== "INSTITUTIONAL") throw new NotFoundException();
+    return { data: { destination: destination(item.accessUrl) } };
+  }
+
   @Get("session")
   @ApiOperation({ summary: "Comprueba identidad y permiso explícito del token OIDC" })
   @RequirePermission(permissions.portalAccess)
@@ -21,8 +86,22 @@ export class AccessController {
   }
 }
 
+// Identity is distinct from resource authorization: a user denied a collection may still
+// view their own profile. No role or permission is inferred from account attributes.
+@ApiTags("access")
+@ApiBearerAuth()
+@Controller("access")
+@UseGuards(OidcGuard)
+export class IdentityController {
+  @Get("identity")
+  @ApiOperation({ summary: "Valida el token para consultar la propia sesión" })
+  identity(@Req() request: AuthenticatedRequest) {
+    return { data: { subject: request.user!.subject } };
+  }
+}
+
 @Module({
-  controllers: [AccessController],
+  controllers: [AccessController, IdentityController],
   providers: [OidcGuard, PermissionGuard]
 })
 export class AccessModule {}

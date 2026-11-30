@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { apiData } from "@/lib/api";
-import { catalogUrl, journalsUrl, repositoryUrl } from "@/lib/official-content";
+import { catalogUrl, journalsUrl, protectedRepositoryPath } from "@/lib/official-content";
 import type { Resource } from "@/lib/types";
 import { ResourcesExperience, type ResourceEntry } from "./resources-experience";
 
@@ -31,10 +31,11 @@ const primaryResources: ResourceEntry[] = [
     title: "Repositorio institucional",
     description:
       "Consultá producción académica y documentos preservados por la Universidad Americana.",
-    detail: "Producción UAM · acceso abierto",
-    href: repositoryUrl,
-    action: "Explorar el repositorio",
+    detail: "Producción UAM · acceso institucional",
+    href: protectedRepositoryPath,
+    action: "Acceder al repositorio",
     external: true,
+    protected: true,
     kind: "thesis"
   },
   {

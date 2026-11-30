@@ -20,6 +20,7 @@ export interface Service {
 }
 
 export interface Resource {
+  accessPolicy: "PUBLIC" | "INSTITUTIONAL";
   isDevelopmentSeed?: boolean;
   id: string;
   title: string;
@@ -54,6 +55,7 @@ export interface LibraryEvent {
 }
 
 export interface Thesis {
+  hasStoredDocument?: boolean;
   isDevelopmentSeed?: boolean;
   id: string;
   externalId: string;

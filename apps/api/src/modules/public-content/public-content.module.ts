@@ -11,8 +11,9 @@ import {
   Min,
   MinLength
 } from "class-validator";
-import type { PrismaClient } from "@biblioteca-uam/database";
+import type { DigitalResource, PrismaClient } from "@biblioteca-uam/database";
 import { PRISMA } from "../../database.module.js";
+import { publicThesis } from "./public-thesis.js";
 
 class SearchQueryDto {
   @Transform(({ value }: { value: unknown }) => (typeof value === "string" ? value.trim() : value))
@@ -150,22 +151,31 @@ export class PublicContentController {
   }
 
   @Get("resources")
-  async resources() {
+  async resources(): Promise<{ data: DigitalResource[] }> {
+    const items = await this.prisma.digitalResource.findMany({
+      where: { status: "PUBLISHED", isDevelopmentSeed: false },
+      orderBy: [{ category: "asc" }, { title: "asc" }]
+    });
     return {
-      data: await this.prisma.digitalResource.findMany({
-        where: { status: "PUBLISHED", isDevelopmentSeed: false },
-        orderBy: [{ category: "asc" }, { title: "asc" }]
-      })
+      data: items.map((item) => ({
+        ...item,
+        accessUrl: item.accessPolicy === "PUBLIC" ? item.accessUrl : null
+      }))
     };
   }
 
   @Get("resources/:slug")
-  async resource(@Param() { slug }: SlugParamDto) {
+  async resource(@Param() { slug }: SlugParamDto): Promise<{ data: DigitalResource }> {
     const resource = await this.prisma.digitalResource.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
     if (!resource) throw new NotFoundException("Recurso no encontrado");
-    return { data: resource };
+    return {
+      data: {
+        ...resource,
+        accessUrl: resource.accessPolicy === "PUBLIC" ? resource.accessUrl : null
+      }
+    };
   }
 
   @Get("news")
@@ -230,22 +240,24 @@ export class PublicContentController {
   async theses(@Query() query: OptionalSearchQueryDto) {
     const q = query.q;
     return {
-      data: await this.prisma.thesisReference.findMany({
-        where: {
-          status: "PUBLISHED",
-          isDevelopmentSeed: false,
-          ...(q
-            ? {
-                OR: [
-                  { title: { contains: q, mode: "insensitive" } },
-                  { abstract: { contains: q, mode: "insensitive" } },
-                  { faculty: { contains: q, mode: "insensitive" } }
-                ]
-              }
-            : {})
-        },
-        orderBy: [{ year: "desc" }, { title: "asc" }]
-      })
+      data: (
+        await this.prisma.thesisReference.findMany({
+          where: {
+            status: "PUBLISHED",
+            isDevelopmentSeed: false,
+            ...(q
+              ? {
+                  OR: [
+                    { title: { contains: q, mode: "insensitive" } },
+                    { abstract: { contains: q, mode: "insensitive" } },
+                    { faculty: { contains: q, mode: "insensitive" } }
+                  ]
+                }
+              : {})
+          },
+          orderBy: [{ year: "desc" }, { title: "asc" }]
+        })
+      ).map(publicThesis)
     };
   }
 
@@ -255,7 +267,7 @@ export class PublicContentController {
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
     if (!thesis) throw new NotFoundException("Tesis no encontrada");
-    return { data: thesis };
+    return { data: publicThesis(thesis) };
   }
 
   @Get("search")

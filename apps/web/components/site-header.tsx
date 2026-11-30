@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogIn, LogOut, Menu, Search, UserRound, X } from "lucide-react";
+import { LogIn, Menu, Search, UserRound, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { AppHeader } from "@biblioteca-uam/ui";
@@ -30,25 +30,37 @@ export function SiteHeader() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/auth/session", {
-      cache: "no-store",
-      credentials: "same-origin",
-      signal: controller.signal
-    })
-      .then(async (response) => {
-        if (!response.ok) return null;
-        const body = (await response.json()) as {
-          authenticated?: boolean;
-          user?: { name?: string };
-        };
-        return body.authenticated && body.user?.name ? { name: body.user.name } : null;
+    const refreshSession = () => {
+      void fetch("/api/auth/session", {
+        cache: "no-store",
+        credentials: "same-origin",
+        signal: controller.signal
       })
-      .then((currentSession) => setSession(currentSession))
-      .catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) setSession(null);
-      });
+        .then(async (response) => {
+          if (!response.ok) return null;
+          const body = (await response.json()) as {
+            authenticated?: boolean;
+            user?: { name?: string };
+          };
+          return body.authenticated && body.user?.name ? { name: body.user.name } : null;
+        })
+        .then((currentSession) => setSession(currentSession))
+        .catch((error: unknown) => {
+          if (!(error instanceof DOMException && error.name === "AbortError")) setSession(null);
+        });
+    };
+    refreshSession();
+    const timer = window.setInterval(() => {
+      if (!document.hidden) refreshSession();
+    }, 60000);
+    const onFocus = () => refreshSession();
+    window.addEventListener("focus", onFocus);
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -96,15 +108,14 @@ export function SiteHeader() {
               <Search size={20} aria-hidden="true" />
             </Link>
             {session ? (
-              <a
+              <Link
                 className="login-link login-link--authenticated"
-                href="/api/auth/logout"
-                aria-label={`${session.name}. Cerrar sesión`}
+                href="/perfil"
+                aria-label={`${session.name}. Mi perfil`}
               >
                 <UserRound size={17} aria-hidden="true" />
                 <span>{session.name}</span>
-                <LogOut className="login-link__logout" size={15} aria-hidden="true" />
-              </a>
+              </Link>
             ) : (
               <a
                 className="login-link"
@@ -159,9 +170,9 @@ export function SiteHeader() {
                 Contacto
               </Link>
               {session ? (
-                <a className="mobile-menu__login" href="/api/auth/logout">
-                  Cerrar sesión · {session.name}
-                </a>
+                <Link className="mobile-menu__login" href="/perfil" onClick={() => setOpen(false)}>
+                  Mi perfil · {session.name}
+                </Link>
               ) : (
                 <a
                   className="mobile-menu__login"

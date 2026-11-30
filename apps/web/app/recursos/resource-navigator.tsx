@@ -30,7 +30,13 @@ export function ResourceNavigator({ resources }: { resources: readonly ResourceE
       ) : (
         <span aria-hidden="true">→</span>
       )}
-      {activeResource.external ? <span className="sr-only"> (se abre en otra pestaña)</span> : null}
+      {activeResource.external ? (
+        <span className="sr-only">
+          {activeResource.protected
+            ? " (requiere acceso institucional; destino externo)"
+            : " (se abre en otra pestaña)"}
+        </span>
+      ) : null}
     </>
   );
 
@@ -97,8 +103,9 @@ export function ResourceNavigator({ resources }: { resources: readonly ResourceE
               <a
                 className={styles.panelAction}
                 href={activeResource.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(!activeResource.protected
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
               >
                 {actionContent}
               </a>

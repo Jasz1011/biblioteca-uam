@@ -14,6 +14,11 @@ enum PublicationStatus {
   PUBLISHED
 }
 
+enum ResourceAccess {
+  PUBLIC
+  INSTITUTIONAL
+}
+
 model ContentPage {
   id                String            @id @default(uuid()) @db.Uuid
   title             String
@@ -83,6 +88,7 @@ model DigitalResource {
   category          String
   accessUrl         String?
   accessNote        String?
+  accessPolicy      ResourceAccess    @default(INSTITUTIONAL)
   status            PublicationStatus @default(DRAFT)
   publishedAt       DateTime?
   version           Int               @default(1)
@@ -138,7 +144,8 @@ model ThesisReference {
   faculty           String
   year              Int
   keywords          String[]
-  sourceUrl         String
+  sourceUrl         String            @default("")
+  documentKey       String?
   status            PublicationStatus @default(DRAFT)
   isDevelopmentSeed Boolean           @default(false)
   createdAt         DateTime          @default(now())

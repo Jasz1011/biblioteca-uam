@@ -39,6 +39,7 @@ export default async function ResourceDetail({ params }: { params: Promise<{ slu
   const resource = await getResource(slug).catch(() => null);
   if (!resource || resource.isDevelopmentSeed) notFound();
   const accessUrl = safeAccessUrl(resource.accessUrl);
+  const restricted = resource.accessPolicy === "INSTITUTIONAL";
 
   return (
     <PageShell
@@ -58,12 +59,23 @@ export default async function ResourceDetail({ params }: { params: Promise<{ slu
           </Link>
         </p>
       </Article>
-      {accessUrl ? (
+      {accessUrl || restricted ? (
         <Gateway
           eyebrow="Destino externo"
           title={`Continuar a ${resource.title}`}
-          description="Este enlace abre la fuente pública registrada fuera del portal de la Biblioteca UAM."
-          primary={{ label: "Abrir fuente pública", href: accessUrl, external: true }}
+          description={
+            restricted
+              ? "Acceso institucional requerido. La autorización se comprueba antes de abrir el destino externo registrado."
+              : "Este enlace abre la fuente pública registrada fuera del portal de la Biblioteca UAM."
+          }
+          primary={
+            restricted
+              ? {
+                  label: "Acceder al recurso",
+                  href: `/api/access/catalog/${encodeURIComponent(resource.slug)}`
+                }
+              : { label: "Abrir fuente pública", href: accessUrl!, external: true }
+          }
         />
       ) : null}
     </PageShell>

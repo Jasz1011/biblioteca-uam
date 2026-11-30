@@ -1,0 +1,131 @@
+import "reflect-metadata";
+import {
+  type CanActivate,
+  type ExecutionContext,
+  Module,
+  UnauthorizedException
+} from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { INestApplication } from "@nestjs/common";
+import { PRISMA } from "../../database.module.js";
+import { OidcGuard, PermissionGuard } from "../../common/oidc.guard.js";
+import { AccessController } from "./access.module.js";
+import { PublicContentController } from "../public-content/public-content.module.js";
+import { thesisReadUrl } from "../../storage/r2.js";
+
+vi.mock("../../storage/r2.js", () => ({ thesisReadUrl: vi.fn() }));
+const findFirst = vi.fn(),
+  findMany = vi.fn();
+// Identity fixture only; permission guard and controller decorators are real.
+class IdentityFixture implements CanActivate {
+  canActivate(context: ExecutionContext) {
+    const request = context.switchToHttp().getRequest();
+    const token = request.headers.authorization;
+    if (!["Bearer allowed", "Bearer denied"].includes(token)) throw new UnauthorizedException();
+    request.user = {
+      subject: "test",
+      permissions: token === "Bearer allowed" ? ["portal:access"] : []
+    };
+    return true;
+  }
+}
+@Module({
+  controllers: [AccessController, PublicContentController],
+  providers: [
+    { provide: PRISMA, useValue: { thesisReference: { findFirst, findMany } } },
+    OidcGuard,
+    PermissionGuard
+  ]
+})
+class FixtureModule {}
+
+describe("published R2 document HTTP boundary", () => {
+  let app: INestApplication, origin: string;
+  beforeAll(async () => {
+    vi.spyOn(OidcGuard.prototype, "canActivate").mockImplementation(async (context) =>
+      new IdentityFixture().canActivate(context)
+    );
+    app = await NestFactory.create(FixtureModule, { logger: false });
+    await app.listen(0, "127.0.0.1");
+    origin = await app.getUrl();
+  });
+  afterAll(async () => {
+    await app?.close();
+    vi.restoreAllMocks();
+  });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    findFirst.mockResolvedValue({ documentKey: "theses/id/document.pdf", slug: "tesis-real" });
+    vi.mocked(thesisReadUrl).mockResolvedValue("https://example.test/signed");
+  });
+  it.each([
+    [undefined, 401],
+    ["denied", 403]
+  ] as const)("rejects identity %s before reading or signing", async (token, status) => {
+    const res = await fetch(
+      origin + "/access/theses/tesis-real",
+      token ? { headers: { Authorization: "Bearer " + token } } : {}
+    );
+    expect(res.status).toBe(status);
+    expect(findFirst).not.toHaveBeenCalled();
+    expect(thesisReadUrl).not.toHaveBeenCalled();
+  });
+  it("signs only the stored key of a published non-seed thesis", async () => {
+    const res = await fetch(origin + "/access/theses/tesis-real", {
+      headers: { Authorization: "Bearer allowed" }
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { slug: "tesis-real", status: "PUBLISHED", isDevelopmentSeed: false }
+      })
+    );
+    expect(thesisReadUrl).toHaveBeenCalledWith("theses/id/document.pdf", "tesis-real");
+  });
+  it("does not sign when the published record is missing", async () => {
+    findFirst.mockResolvedValue(null);
+    const res = await fetch(origin + "/access/theses/tesis-real", {
+      headers: { Authorization: "Bearer allowed" }
+    });
+    expect(res.status).toBe(404);
+    expect(thesisReadUrl).not.toHaveBeenCalled();
+  });
+  it("does not leak a storage failure", async () => {
+    vi.mocked(thesisReadUrl).mockRejectedValue(new Error("sensitive internal storage details"));
+    const res = await fetch(origin + "/access/theses/tesis-real", {
+      headers: { Authorization: "Bearer allowed" }
+    });
+    expect(res.status).toBe(503);
+    expect(await res.text()).not.toContain("sensitive");
+  });
+  it("keeps public list/detail anonymous and omits private fields", async () => {
+    const row = {
+      id: "id",
+      externalId: "ref",
+      slug: "tesis-real",
+      title: "Publicada",
+      abstract: "Resumen",
+      authors: ["Autor"],
+      faculty: "Ingeniería",
+      year: 2026,
+      keywords: [],
+      sourceUrl: "https://private.test/internal",
+      documentKey: "theses/id/document.pdf",
+      futureInternalField: "do-not-expose"
+    };
+    findFirst.mockResolvedValue(row);
+    findMany.mockResolvedValue([row]);
+    for (const path of ["/theses", "/theses/tesis-real"]) {
+      const res = await fetch(origin + path);
+      expect(res.status).toBe(200);
+      const json = await res.json(),
+        item = Array.isArray(json.data) ? json.data[0] : json.data;
+      expect(item.hasStoredDocument).toBe(true);
+      expect(item.sourceUrl).toBe("");
+      expect(item.documentKey).toBeUndefined();
+      expect(item.futureInternalField).toBeUndefined();
+    }
+  });
+});

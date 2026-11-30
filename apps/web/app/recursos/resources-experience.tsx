@@ -15,6 +15,7 @@ export interface ResourceEntry {
   href: string;
   action: string;
   external: boolean;
+  protected?: boolean;
   kind: "book" | "thesis" | "journal" | "database";
 }
 

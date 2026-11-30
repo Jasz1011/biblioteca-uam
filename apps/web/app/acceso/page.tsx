@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Gateway, PageShell } from "@/components/page-shell";
-import { discoverySectionLinks } from "@/lib/official-content";
+import { ArrowLeft, LockKeyhole, RefreshCw, ShieldCheck, TriangleAlert } from "lucide-react";
+import { publicSiteOrigin, safeReturnTo } from "@/lib/auth";
+import styles from "./access.module.css";
 
 export const metadata: Metadata = {
   title: "Acceso institucional",
@@ -10,69 +11,118 @@ export const metadata: Metadata = {
 
 const messages = {
   configuracion: {
-    title: "No pudimos iniciar el acceso institucional",
+    title: "El acceso institucional necesita atención",
     description:
-      "La configuración de autenticación no está disponible. Revisá el servicio local o intentá nuevamente más tarde."
+      "La configuración de identidad no está disponible. Podés volver al portal o contactar a Biblioteca.",
+    retry: false
   },
   "sesion-expirada": {
-    title: "Tu sesión ya no es válida",
-    description:
-      "Volvé a ingresar mediante el acceso institucional antes de abrir una colección suscrita."
+    title: "Tu sesión finalizó",
+    description: "Ingresá nuevamente para continuar hacia el recurso que estabas consultando.",
+    retry: true
   },
   "transaccion-invalida": {
-    title: "No pudimos completar el inicio de sesión",
+    title: "La solicitud de acceso expiró",
     description:
-      "La solicitud de autenticación expiró o no coincide con la iniciada. Intentá nuevamente."
+      "Por seguridad, iniciá una nueva solicitud. Conservaremos el destino que seleccionaste.",
+    retry: true
   },
   "identidad-invalida": {
-    title: "La identidad no pudo ser validada",
+    title: "No pudimos validar la identidad",
     description:
-      "El proveedor no devolvió una identidad válida. Iniciá un nuevo acceso institucional."
+      "El proveedor no confirmó una identidad válida. Intentá iniciar el acceso nuevamente.",
+    retry: true
   },
   "sin-permiso": {
-    title: "Tu sesión no tiene acceso a esta colección",
+    title: "Tu cuenta no tiene permiso para este recurso",
     description:
-      "La identidad fue validada, pero el proveedor no concedió el permiso requerido para los recursos suscritos."
+      "La identidad fue validada, pero no posee el permiso requerido. Biblioteca puede orientarte sobre la disponibilidad.",
+    retry: false
   },
   "servicio-no-disponible": {
-    title: "No pudimos comprobar tu acceso",
+    title: "No pudimos comprobar el acceso",
     description:
-      "El servicio de autorización no está disponible en este momento. Intentá nuevamente cuando esté activo."
+      "El servicio de autorización no está respondiendo. Intentá nuevamente dentro de unos minutos.",
+    retry: true
   },
   "recurso-no-encontrado": {
-    title: "El recurso solicitado no está disponible",
-    description: "El acceso no pertenece al inventario verificado de la Biblioteca."
+    title: "El recurso ya no está disponible",
+    description: "El destino solicitado no pertenece al inventario publicado o fue retirado.",
+    retry: false
   }
 } as const;
 
 export default async function AccessPage({
   searchParams
 }: {
-  searchParams: Promise<{ estado?: string }>;
+  searchParams: Promise<{ estado?: string; returnTo?: string }>;
 }) {
-  const { estado } = await searchParams;
+  const { estado, returnTo: requestedReturnTo } = await searchParams;
   const message = messages[estado as keyof typeof messages] ?? messages["servicio-no-disponible"];
+  const returnTo = safeReturnTo(requestedReturnTo, publicSiteOrigin());
+  const loginHref = `/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`;
 
   return (
-    <PageShell
-      eyebrow="Acceso institucional"
-      title={message.title}
-      description={message.description}
-      sectionLinks={discoverySectionLinks}
-      variant="article"
-    >
-      <Gateway
-        eyebrow="Verificación de acceso"
-        title="Volvé a intentarlo de forma segura"
-        description="El portal nunca solicita ni almacena tu contraseña institucional. La autenticación se realiza mediante el proveedor de identidad configurado."
-        primary={{ label: "Acceso institucional", href: "/api/auth/login?returnTo=/recursos" }}
-        secondary={{ label: "Volver a recursos", href: "/recursos" }}
-      />
-      <p>
-        <Link className="ui-link" href="/contacto">
-          Contactar a Biblioteca
-        </Link>
-      </p>
-    </PageShell>
+    <div className={styles.page}>
+      <main className={`site-container ${styles.main}`}>
+        <nav className={styles.breadcrumb} aria-label="Migas de pan">
+          <Link href="/">Inicio</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Acceso institucional</span>
+        </nav>
+
+        <section className={styles.accessFrame}>
+          <div className={styles.contextPanel}>
+            <div className={styles.contextMark} aria-hidden="true">
+              <span>UAM</span>
+              <i />
+              <small>BIBLIOTECA</small>
+            </div>
+            <div>
+              <p>Biblioteca Pablo Antonio Cuadra</p>
+              <h1>Tu identidad abre la puerta. Nosotros protegemos el recorrido.</h1>
+            </div>
+            <ul aria-label="Características del acceso">
+              <li>
+                <ShieldCheck aria-hidden="true" /> La contraseña se procesa en el proveedor de
+                identidad.
+              </li>
+              <li>
+                <LockKeyhole aria-hidden="true" /> El permiso se comprueba antes de abrir cada
+                recurso protegido.
+              </li>
+            </ul>
+          </div>
+
+          <div className={styles.statusPanel} role="alert">
+            <span className={styles.statusIcon} aria-hidden="true">
+              <TriangleAlert />
+            </span>
+            <p className={styles.statusLabel}>Acceso institucional</p>
+            <h2>{message.title}</h2>
+            <p className={styles.statusDescription}>{message.description}</p>
+
+            <div className={styles.actions}>
+              {message.retry ? (
+                <a className={styles.primaryAction} href={loginHref}>
+                  Intentar nuevamente <RefreshCw aria-hidden="true" />
+                </a>
+              ) : (
+                <Link className={styles.primaryAction} href="/recursos">
+                  Volver a recursos <ArrowLeft aria-hidden="true" />
+                </Link>
+              )}
+              <Link className={styles.secondaryAction} href="/contacto">
+                Contactar a Biblioteca
+              </Link>
+            </div>
+
+            <p className={styles.securityNote}>
+              El portal no solicita ni almacena tu contraseña institucional.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

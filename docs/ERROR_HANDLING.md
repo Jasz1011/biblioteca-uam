@@ -2,13 +2,24 @@
 
 ## Contrato
 
+- Perfil y estado de sesión requieren confirmación de identidad en la API. Un error de Redis o
+  API es indisponibilidad (503), no una autorización ni una identidad válida.
+- La expiración de sesión no puede superar la de los tokens verificados. Una transacción OIDC
+  consumida no puede reutilizarse.
+- Cerrar sesión requiere POST del mismo origen; GET no modifica sesión. Un origen ajeno recibe 403.
+
 - La API usa errores HTTP explícitos y conserva `X-Correlation-Id`.
 - Las entradas inválidas se rechazan antes de acceder a persistencia.
 - Una consulta pública ausente, menor de 2 o mayor de 120 caracteres responde 400.
 - Un recurso publicado inexistente responde 404.
 - Un token ausente o inválido responde 401; un token válido sin permiso responde 403.
-- El acceso a una base por suscripción sin sesión redirige al login OIDC. La redirección al
-  proveedor ocurre únicamente después de que la API valida `portal:access`.
+- El acceso a una base por suscripción, al repositorio o al documento de una tesis sin sesión
+  redirige al login OIDC. La redirección al proveedor ocurre únicamente después de que la API
+  valida `portal:access`.
+- Los enlaces de documentos se aceptan solo si usan HTTPS y pertenecen al dominio configurado para
+  el repositorio; nunca se utiliza un parámetro del navegador como destino externo.
+- Los errores de acceso conservan una ruta interna validada para que el reintento vuelva al recurso
+  original sin habilitar redirecciones abiertas.
 - Si el IdP, Redis o la API de autorización no están disponibles, se muestra un estado de acceso
   no disponible; nunca se omite la comprobación ni se redirige directamente al proveedor.
 - La web presenta estados vacíos y no sustituye una respuesta fallida con datos demostrativos.
@@ -23,6 +34,16 @@
    `localhost:6379`; el servidor web por sí solo no completa el flujo.
 
 ## Prevención
+
+- R2 sin variables configuradas: storage:check termina con error y enumera solo los nombres
+  ausentes. Credenciales rechazadas, red o bucket inexistente producen diagnóstico genérico;
+  nunca imprimir objetos de error del SDK, firmas ni claves.
+- La preparación de R2 es opcional: no bloquea el portal público ni cambia sus rutas.
+- Para una tesis con documentKey, R2 ausente, mal configurado o no disponible deniega la
+  descarga (503); un objeto inexistente responde 404. No se devuelven detalles del SDK ni
+  se usa sourceUrl como alternativa. El gateway conserva el retorno y muestra el estado.
+- La URL temporal puede utilizarse durante sus 60 segundos de vigencia por quien la posea.
+  No equivale a un enlace de un uso ni impide conservar un PDF ya descargado.
 
 - DTO y `ValidationPipe` con whitelist estricta.
 - Prisma parametrizado y filtro público obligatorio.

@@ -20,7 +20,7 @@ no puede inventar.
 | RF-10 | Implementado       | `href` tipado por cada resultado                            | Selección abre la página o ancla correspondiente                            | Ninguna técnica                      |
 | RF-11 | Implementado local | `/api/auth/login`, PKCE y proveedor OIDC                    | Redirección con `state`, `nonce` y PKCE                                     | Registro del cliente en IdP UAM      |
 | RF-12 | Implementado local | Callback, validación JWT, Redis y cookie HttpOnly           | Respuesta válida crea sesión; respuesta inválida no la crea                 | Issuer, claims y claves UAM          |
-| RF-13 | Implementado local | `OidcGuard`, `PermissionGuard` y `/api/v1/access/session`   | 401 sin token, 403 sin permiso y acceso con `portal:access`                 | Matriz de permisos aprobada          |
+| RF-13 | Implementado local | Guards API, `/api/v1/access/session` y gateway web          | 401 sin token, 403 sin permiso y acceso con `portal:access`                 | Matriz de permisos aprobada          |
 | RF-14 | Implementado       | `ValidationPipe`, DTO estrictos y Prisma                    | Entradas inválidas responden 400 sin escritura                              | Ninguna técnica                      |
 
 ## Requisitos no funcionales

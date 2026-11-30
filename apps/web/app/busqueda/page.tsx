@@ -5,7 +5,7 @@ import {
   journalsUrl,
   openAccessUrl,
   openAccessAreas,
-  repositoryUrl
+  protectedRepositoryPath
 } from "@/lib/official-content";
 
 export const metadata: Metadata = {
@@ -56,9 +56,8 @@ export default function OpenAccessPage() {
         title="Explorá publicaciones institucionales"
         description="Consultá documentos académicos en el repositorio y revistas científicas publicadas por la Universidad Americana."
         primary={{
-          label: "Abrí el repositorio",
-          href: repositoryUrl,
-          external: true
+          label: "Accedé al repositorio",
+          href: protectedRepositoryPath
         }}
         secondary={{
           label: "Visitá las revistas UAM",

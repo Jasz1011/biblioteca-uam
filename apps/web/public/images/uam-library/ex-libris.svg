@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 340" fill="none">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0Q-25-21-11-56Q12-36 0 0Z" fill="#9dcdc2"/>
+      <path d="M0 0Q-6-23-11-56M-5-20l-8-8m6-2 4-12" stroke="#488b83" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <circle cx="189" cy="211" r="98" fill="#d5eae2"/>
+  <g transform="rotate(-13 182 246)" stroke-linejoin="round">
+    <path d="m27 193 142 23 147-31-6 109-142 35L22 294Z" fill="#36827e"/>
+    <path d="m31 189 138 23 143-32-6 108-137 34-143-32Z" fill="#d8e9dc" stroke="#588e87" stroke-width="2"/>
+    <path d="M35 180q77-9 133 33 65-45 144-41l-11 105q-80-4-133 39-55-39-140-39Z" fill="#f6faf3" stroke="#568e87" stroke-width="1.8"/>
+    <path d="M168 213v103q-12-52-7-107" fill="#bdd6ca"/>
+    <g stroke="#83aaa1" stroke-width="1.6" stroke-linecap="round">
+      <path d="M47 198q63-5 101 23m-102-6q60-4 99 22m-100-6q48-2 82 17m-83 0q57-3 100 23"/>
+      <path d="M192 219q53-28 99-28m-101 44q46-23 87-25m-89 42q54-28 98-27m-100 44q33-17 61-21"/>
+    </g>
+    <path d="m253 180 12-3-10 43-6-5-7 8Z" fill="#2c847d"/>
+  </g>
+  <path d="M183 244q-44-70-17-178m-15 93q-29-27-42-58m44 29q22-9 40-39" stroke="#43877e" stroke-width="2.4" stroke-linecap="round"/>
+  <use href="#leaf" transform="translate(166 73) rotate(28) scale(.78)"/>
+  <use href="#leaf" transform="translate(154 107) rotate(-21)"/>
+  <use href="#leaf" transform="translate(151 132) rotate(56)"/>
+  <use href="#leaf" transform="translate(159 184) rotate(-46) scale(1.16)"/>
+  <use href="#leaf" transform="translate(161 195) rotate(57) scale(1.12)"/>
+  <use href="#leaf" transform="translate(114 111) rotate(-37) scale(.72)"/>
+  <use href="#leaf" transform="translate(190 96) rotate(45) scale(.72)"/>
+</svg>

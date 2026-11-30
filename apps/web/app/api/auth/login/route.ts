@@ -7,6 +7,7 @@ import {
   publicIssuer,
   publicSiteOrigin,
   randomUrlSafe,
+  registerTransaction,
   safeReturnTo,
   TRANSACTION_COOKIE,
   useSecureCookies
@@ -14,12 +15,13 @@ import {
 
 export async function GET(request: NextRequest) {
   const siteOrigin = publicSiteOrigin();
+  const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"), siteOrigin);
   try {
     const state = randomUrlSafe();
     const nonce = randomUrlSafe();
     const verifier = randomUrlSafe(48);
-    const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"), siteOrigin);
-    const transaction = await encryptCookie({ state, nonce, verifier, returnTo }, "10m");
+    await registerTransaction({ state, nonce, verifier, returnTo });
+    const transaction = await encryptCookie({ state }, "10m");
     const store = await cookies();
     store.set(TRANSACTION_COOKIE, transaction, {
       httpOnly: true,
@@ -50,6 +52,8 @@ export async function GET(request: NextRequest) {
         cause: error instanceof Error ? error.message : "unknown_error"
       })
     );
-    return NextResponse.redirect(new URL("/acceso?estado=configuracion", siteOrigin));
+    const failure = new URL("/acceso?estado=configuracion", siteOrigin);
+    failure.searchParams.set("returnTo", returnTo);
+    return NextResponse.redirect(failure);
   }
 }

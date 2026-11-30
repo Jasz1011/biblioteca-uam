@@ -30,6 +30,15 @@ La plataforma no sustituye todos los sistemas tecnológicos de la Biblioteca ni 
 integralmente sus procesos administrativos o bibliotecarios. Las integraciones institucionales
 requieren contrato, autorización, datos de prueba y responsable técnico antes de incorporarse.
 
+### Preparación de documentos propios solicitada el 30/11/2026
+
+Por solicitud explícita del responsable se incorpora una extensión técnica para servir PDF
+desde Cloudflare R2 privado, conservando públicos los metadatos y exigiendo autorización API
+para el documento. La conexión de prueba no acredita aprobación institucional de custodia
+ni modifica por sí sola los requisitos académicos. El despliegue y la carga de tesis reales
+requieren permisos de publicación y política de respaldo confirmados. El backoffice solicitado
+no se incluye en esta conexión; sus actores y permisos siguen pendientes de definición.
+
 ## Requisitos funcionales
 
 | ID    | Prioridad | Exigencia                                                                             |

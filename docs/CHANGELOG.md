@@ -1,5 +1,85 @@
 # Registro de cambios
 
+## 2026-11-30 — Conexión y acceso protegido a documentos R2
+
+- Comprobación real de acceso al bucket mediante variables locales, sin divulgar credenciales.
+- Migración aditiva documentKey aplicada localmente; fuentes externas existentes conservadas.
+- PDF R2: control OIDC y portal:access en API, filtro PUBLISHED/no seed, comprobación HEAD,
+  enlace firmado de 60 segundos y retorno comprensible ante 401, 403, 404 o indisponibilidad.
+- Metadatos públicos por lista explícita de campos; sin claves de objetos ni firmas. Botón
+  existente identifica el destino R2 sin rediseño ni modificación de layout.
+- Sin cargas, publicaciones automáticas ni backoffice. Descarga real pendiente de PDF autorizado.
+- Verificación: conexión R2 de solo lectura, migración local, typecheck y build aprobados;
+  34 casos focalizados (20 API/almacenamiento y 14 gateway web), con identidad HTTP de prueba.
+
+## 2026-11-30 — Preparación de almacenamiento privado R2
+
+- El usuario seleccionó R2 para documentos. Se preparó cliente S3, configuración exclusiva del
+  servidor y comprobación manual de solo lectura con storage:check.
+- El conector permite preparar descargas de 60 segundos. No está expuesto por una ruta;
+  su integración exige comprobar publicación y autorización API previamente.
+- Todavía no existen cuenta, bucket ni credenciales. No se conectó una cuenta real, no se
+  migraron tesis, no se implementó backoffice y no se modificó el diseño ni las rutas actuales.
+- Typecheck, build y 12 casos focalizados sin red aprobados. storage:check confirma el rechazo
+  esperado por variables ausentes; falta comprobar una cuenta real.
+
+## 2026-11-27 — Paquete para arte institucional del home
+
+- Se completó la carpeta de entrega con capturas anónimas en seis tamaños, secciones de portada,
+  medidas reales, SVG por capas, plantillas, fotografías y logotipos de referencia.
+- Se prepararon guía técnica, ficha PDF revisada visualmente y ficha HTML con capas activables.
+- Se distinguieron las medidas del escenario de las de la interfaz, las restricciones actuales
+  de la rama superior y las propuestas móviles que requerirían integración posterior.
+- El responsable comunica la aprobación del proyecto por Biblioteca; el arte definitivo debe
+  producirlo y aprobarlo su equipo. No se modificó el home ni se publicó el paquete en GitHub.
+
+## 2026-11-26 — Ciclo de identidad y acceso
+
+- Perfil privado y validación API de identidad, independientes del permiso de acceso a colecciones;
+  la cabecera consulta estado real y enlaza al perfil.
+- Transacciones OIDC de un uso en Redis, sesión limitada por ambos tokens, rotación de sesión,
+  correo solo verificado y distinción entre identidad ausente y servicio no disponible.
+- Logout por POST de mismo origen con revocación local; rutas privadas sin caché.
+- Nueva migración de política explícita para recursos: conserva los públicos existentes, restringe
+  por defecto los nuevos y omite destinos restringidos en respuestas públicas.
+- La colección ilustrativa de tesis queda desactivada por defecto y solo puede habilitarse
+  explícitamente en desarrollo; no sustituye contenido institucional.
+- Política, comprobaciones y límites de los proveedores externos en ACCESS_POLICY.md.
+- Verificación final: typecheck, build, 42 pruebas focalizadas y recorridos locales de login,
+  perfil, permiso denegado y cierre de sesión aprobados.
+
+## Acceso institucional · ficha de lector
+
+- El fondo incorpora un libro abierto con una rama prensada y un detalle de encuadernación en las esquinas, dibujados en SVG.
+
+- El formulario nativo de Keycloak pasa a una sola ficha con marca de la Biblioteca, sin foto ni panel lateral. En Edge local, a 320 y 1440 px, se comprobó que el botón queda visible, no hay desborde horizontal y funciona el control de visibilidad de contraseña.
+
+## 2026-11-24 — Acceso protegido a tesis y rediseño de identidad
+
+- Se centralizó la comprobación de sesión y del permiso `portal:access` para bases suscritas,
+  Acervo UAM y documentos de tesis, conservando públicos los metadatos y fichas.
+- Los destinos de tesis se resuelven desde la API después de autorizar y solo se permiten enlaces
+  HTTPS del dominio configurado para el repositorio; una URL ajena se rechaza.
+- Los errores de autenticación conservan el recurso original para reintentar y muestran estados
+  claros para sesión expirada, falta de permiso, configuración, identidad y servicio no disponible.
+- La pantalla local de Keycloak eliminó la fotografía de estanterías y adoptó una composición
+  arquitectónica UAM sin imágenes decorativas, con formulario de CIF en una sola columna y estados
+  accesibles de foco, error, presión y desactivación.
+
+## 2026-11-22 — Experiencia editorial para el repositorio público de tesis
+
+- Se reconstruyó `/tesis` como un catálogo editorial responsive con búsqueda local, filtros por
+  área académica y año, recuento accesible de resultados y fichas bibliográficas individuales.
+- Cuando la API no devuelve registros institucionales publicados, se muestra una colección
+  ilustrativa identificada una vez en el contexto del catálogo. Las tarjetas muestran carrera y
+  conservan la apariencia operativa del sistema; sus fichas no enlazan documentos, no se indexan
+  y no se presentan como tesis ni autorías reales de la UAM.
+- Una indisponibilidad de la API ya no activa datos ilustrativos: muestra un error recuperable y
+  permite reintentar la consulta.
+- Los registros reales continúan proviniendo exclusivamente de la API pública; se excluyen los
+  marcados `isDevelopmentSeed` y el acceso a Acervo UAM identifica el destino externo.
+- `typecheck` y `build` finalizaron correctamente.
+
 ## 2026-11-22 — Revisión de la portada ilustrada antes de publicación
 
 - Se conservó la composición visual del rediseño y se corrigieron etiquetas que prometían

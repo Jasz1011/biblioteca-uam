@@ -1,0 +1,237 @@
+/* Ficha de lector · Biblioteca Pablo Antonio Cuadra. The provider owns the form. */
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --canvas: #edf6f4;
+  --ink: #133e43;
+  --teal: #006a73;
+  --rule: #bfd5d3;
+  --muted: #4b6568;
+  --error: #923b37;
+}
+* {
+  box-sizing: border-box;
+}
+body#keycloak-bg {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+#keycloak-bg .pf-v5-c-login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vh, 4rem) 1rem;
+  background:
+    url("../img/ex-libris.svg") left -2vw bottom 1vh / clamp(15rem, 36vw, 38rem) auto no-repeat,
+    url("../img/folios.svg") right -4vw top / clamp(12rem, 32vw, 34rem) auto no-repeat,
+    radial-gradient(ellipse at 54% 45%, #fafcf8, transparent 70%),
+    var(--canvas);
+}
+@media (max-width: 40rem) {
+  #keycloak-bg .pf-v5-c-login {
+    background-size: 11rem auto, 10rem auto, auto;
+    background-position: left -2rem bottom -1.5rem, right -2rem top -.5rem, center;
+  }
+}
+/* A single reading slip, with page edges and a woven bookmark. */
+#keycloak-bg .pf-v5-c-login__container {
+  position: relative;
+  display: block;
+  width: min(100%, 31rem);
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(1.35rem, 5vw, 3.25rem);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px 16px 6px 4px;
+  box-shadow:
+    0 4px #fafdfb,
+    0 5px var(--rule),
+    0 9px #fafdfb,
+    0 10px var(--rule),
+    0 24px 60px #124e4f19;
+}
+.pf-v5-c-login__container::before {
+  content: "";
+  position: absolute;
+  inset: -1px clamp(1.35rem, 5vw, 3.25rem) auto auto;
+  width: 1.55rem;
+  height: clamp(2.7rem, 7vh, 4.1rem);
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #ffffff16 2px 3px), var(--teal);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 79%, 0 100%);
+  pointer-events: none;
+}
+#kc-header {
+  margin: 0;
+  padding: 0 2rem 1.4rem 0;
+}
+#kc-header-wrapper {
+  display: block;
+  width: min(12rem, 100%);
+  height: 3.5rem;
+  overflow: hidden;
+  font-size: 0;
+  background: url("../img/biblioteca-uam-logo.png") left center / contain no-repeat;
+}
+#keycloak-bg .pf-v5-c-login__main {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#keycloak-bg .pf-v5-c-login__main-header {
+  display: block;
+  padding: clamp(1.1rem, 3vh, 2rem) 0 1.65rem;
+  border-top: 1px solid var(--rule);
+}
+#kc-page-title {
+  font:
+    500 clamp(2.1rem, 5vw, 3.15rem)/1.05 Georgia,
+    "Times New Roman",
+    serif;
+  color: var(--ink);
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+#keycloak-bg .pf-v5-c-login__main-body {
+  padding: 0;
+}
+#kc-form-login {
+  display: grid;
+  gap: 1.2rem;
+}
+#kc-form-login .pf-v5-c-form__group {
+  margin: 0;
+  min-width: 0;
+}
+.pf-v5-c-form__label-text {
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+#kc-form-login .pf-v5-c-form-control {
+  display: flex;
+  min-height: 3.25rem;
+  padding: 0;
+  background: #f9fcfb;
+  border: 1px solid #789898;
+  border-radius: 0.48rem;
+  box-shadow: none;
+}
+#kc-form-login .pf-v5-c-form-control::before,
+#kc-form-login .pf-v5-c-form-control::after {
+  display: none;
+}
+#kc-form-login input:is([type="text"], [type="password"], [type="email"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.1rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: transparent;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-radius: inherit;
+}
+#kc-form-login .pf-v5-c-input-group {
+  display: flex;
+  gap: 0;
+}
+#kc-form-login .pf-v5-c-input-group__item.pf-m-fill {
+  flex: 1;
+  min-width: 0;
+}
+#kc-form-login .pf-v5-c-input-group .pf-v5-c-form-control {
+  border-radius: 0.48rem 0 0 0.48rem;
+}
+#kc-form-login button[type="button"] {
+  min-width: 3.25rem;
+  min-height: 3.25rem;
+  border: 1px solid #789898;
+  border-inline-start: 0;
+  border-radius: 0 0.48rem 0.48rem 0;
+  background: #f0f7f6;
+  color: var(--teal);
+}
+#kc-form-login button::after {
+  border: 0;
+}
+#kc-form-login :is(input, button):focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+#kc-form-login .pf-v5-c-form-control:has([aria-invalid="true"]) {
+  border-color: var(--error);
+}
+#kc-login {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3.3rem;
+  padding: 0.75rem 1.1rem;
+  border: 0;
+  border-radius: 0.48rem;
+  background: var(--teal);
+  color: var(--paper);
+  font:
+    650 1rem/1.3 "Segoe UI",
+    sans-serif;
+  cursor: pointer;
+}
+#kc-login::after {
+  position: static;
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  border: solid currentColor !important;
+  border-width: 2px 2px 0 0 !important;
+  border-radius: 0;
+  transform: rotate(45deg);
+  margin-inline-end: 0.25rem;
+}
+@media (hover: hover) {
+  #kc-login:hover {
+    background: #00535a;
+  }
+}
+#kc-login:active {
+  transform: translateY(1px);
+}
+#kc-login:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+#keycloak-bg .pf-v5-c-login__main-footer {
+  background: transparent;
+  padding: 0;
+}
+#keycloak-bg .pf-v5-c-login__main-footer:not(:has(a, button, input)) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #kc-login {
+    transition: background-color 0.16s ease;
+  }
+  .pf-v5-c-login__container {
+    animation: slip-in 0.28s ease-out;
+  }
+  @keyframes slip-in {
+    from {
+      transform: translateY(5px);
+    }
+    to {
+      transform: none;
+    }
+  }
+}

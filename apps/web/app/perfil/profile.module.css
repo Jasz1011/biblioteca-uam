@@ -1,0 +1,124 @@
+.page {
+  background: #eef7f5;
+  color: #133e43;
+  min-height: 75dvh;
+  padding: 2rem 1.25rem 5rem;
+}
+.inner {
+  max-width: 68rem;
+  margin: auto;
+}
+.inner nav {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.85rem;
+}
+.inner nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #006a73;
+}
+.heading {
+  padding: 2.5rem 0;
+}
+.heading > p {
+  font-size: 0.85rem;
+  color: #48696c;
+}
+.heading h1 {
+  font:
+    600 clamp(2.5rem, 6vw, 4.5rem)/1.08 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin: 0.5rem 0 1rem;
+}
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  background: #fff;
+  border: 1px solid #c9dcda;
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+.sheet section,
+.session {
+  padding: clamp(1.4rem, 4vw, 3rem);
+  min-width: 0;
+}
+.sheet h2 {
+  font-size: 1.4rem;
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+.note,
+.session p {
+  color: #48696c;
+  line-height: 1.6;
+  max-width: 55ch;
+}
+.sheet dl {
+  margin: 2rem 0 0;
+}
+.sheet dl div {
+  padding: 1rem 0;
+  border-top: 1px solid #dce8e5;
+}
+.sheet dt {
+  color: #48696c;
+  font-size: 0.85rem;
+}
+.sheet dd {
+  margin: 0.4rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.session {
+  background: #e0efeb;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.session p,
+.session h2 {
+  margin: 0;
+}
+.session a {
+  color: #005a63;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.session button {
+  border: 1px solid #006a73;
+  border-radius: 0.35rem;
+  background: #006a73;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  padding: 0.85rem 1.25rem;
+  min-height: 48px;
+  cursor: pointer;
+}
+.session small {
+  line-height: 1.6;
+  color: #48696c;
+}
+.page :is(a, button):focus-visible {
+  outline: 3px solid #006a73;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .session button:hover {
+    background: #00545c;
+  }
+}
+.session button:active {
+  transform: translateY(1px);
+}
+@media (max-width: 640px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

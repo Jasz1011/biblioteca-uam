@@ -7,6 +7,7 @@ export const openAccessUrl = "https://biblioteca.uam.edu.ni/busqueda/";
 export const institutionalAccessUrl = "https://biblioteca.uam.edu.ni/intranet/";
 export const catalogUrl = "https://biblioteca.uam.edu.ni:8000/";
 export const repositoryUrl = "https://acervo.uam.edu.ni/";
+export const protectedRepositoryPath = "/api/access/repository";
 export const journalsUrl = "https://portalderevistas.uam.edu.ni/";
 export const trainingFormUrl =
   "https://forms.office.com/Pages/ResponsePage.aspx?id=Qeo4uIW0_0m7RHlo1GLpqd61Xx2yxOJFlt_83HVcOvRUOEpEVks4U0RDU0NPREpQQUlKUUNBRlFBRi4u&origin=QRCode";
