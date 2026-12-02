@@ -3,26 +3,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft, BookOpen, FileText, GraduationCap, LockKeyhole } from "lucide-react";
-import { ApiClientError } from "@biblioteca-uam/contracts";
+import { ApiClientError, materialLabels, type CollectionRecord } from "@biblioteca-uam/contracts";
 import styles from "../../tesis/theses.module.css";
 import { apiData } from "@/lib/api";
 import { findDemoThesis, thesisPreviewEnabled, type CatalogThesis } from "@/lib/demo-theses";
-import type { Thesis } from "@/lib/types";
+import { authorizedRepositoryUrl } from "@/lib/external-destination";
+import { repositoryUrl } from "@/lib/official-content";
 import { FacultyCover } from "../../tesis/faculty-cover";
 
 export const dynamic = "force-dynamic";
 
-type PublicThesis = Thesis & { isDevelopmentSeed?: boolean };
-
 const fetchThesis = cache((slug: string) =>
-  apiData<PublicThesis>(`/theses/${encodeURIComponent(slug)}`)
+  apiData<CollectionRecord>(`/collection/${encodeURIComponent(slug)}`)
 );
 
 async function getThesis(slug: string): Promise<CatalogThesis> {
   const demoItem = findDemoThesis(slug);
   if (demoItem && thesisPreviewEnabled()) return demoItem;
 
-  let item: PublicThesis;
+  let item: CollectionRecord;
 
   try {
     item = await fetchThesis(slug);
@@ -31,10 +30,6 @@ async function getThesis(slug: string): Promise<CatalogThesis> {
       notFound();
     }
     throw error;
-  }
-
-  if (item.isDevelopmentSeed) {
-    notFound();
   }
 
   return item;
@@ -58,13 +53,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function BiblioUamDetail({
-  params
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function BiblioUamDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const item = await getThesis(slug);
+  const material = materialLabels[item.materialType ?? "THESIS"];
+  const canOpenDocument =
+    item.isDemo || item.hasStoredDocument || authorizedRepositoryUrl(item.sourceUrl, repositoryUrl);
 
   return (
     <div className={`${styles.page} ${styles.detailPage}`}>
@@ -88,7 +82,12 @@ export default async function BiblioUamDetail({
 
         <article className={styles.detailGrid}>
           <div className={styles.detailVisual}>
-            <FacultyCover faculty={item.faculty} year={item.year} large />
+            <FacultyCover
+              faculty={item.faculty}
+              year={item.year}
+              materialType={item.materialType}
+              large
+            />
             <p>Ficha bibliográfica</p>
           </div>
 
@@ -97,6 +96,14 @@ export default async function BiblioUamDetail({
             <h1>{item.title}</h1>
 
             <dl className={styles.metadata}>
+              {item.materialType && item.materialType !== "THESIS" ? (
+                <div>
+                  <dt>
+                    <BookOpen aria-hidden="true" /> Tipo
+                  </dt>
+                  <dd>{material}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>
                   <GraduationCap aria-hidden="true" /> Autoría
@@ -134,13 +141,13 @@ export default async function BiblioUamDetail({
               <Link href="/bibliouam">
                 <ArrowLeft aria-hidden="true" /> Volver a la colección
               </Link>
-              {!item.isDemo || thesisPreviewEnabled() ? (
+              {canOpenDocument ? (
                 <a href={`/api/access/theses/${encodeURIComponent(item.slug)}`}>
                   {item.isDemo
                     ? "Consultar PDF de muestra en R2"
                     : item.hasStoredDocument
                       ? "Consultar documento en R2"
-                      : "Consultar documento"}{" "}
+                      : "Consultar documento en Acervo UAM"}{" "}
                   <LockKeyhole aria-hidden="true" />
                   <span className="sr-only">
                     {" "}
@@ -148,7 +155,9 @@ export default async function BiblioUamDetail({
                     {item.isDemo || item.hasStoredDocument ? "Cloudflare R2" : "Acervo UAM"})
                   </span>
                 </a>
-              ) : null}
+              ) : (
+                <span>Esta ficha no tiene un documento disponible en BiblioUAM.</span>
+              )}
             </div>
           </div>
         </article>

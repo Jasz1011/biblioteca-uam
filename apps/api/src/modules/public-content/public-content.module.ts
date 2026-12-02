@@ -24,6 +24,11 @@ import {
 import type { DigitalResource, PrismaClient } from "@biblioteca-uam/database";
 import { PRISMA } from "../../database.module.js";
 import { publicThesis } from "./public-thesis.js";
+import {
+  collectionPage,
+  parseCollectionQuery,
+  publishedCollection
+} from "../collection/collection.js";
 
 class SearchQueryDto {
   @Transform(({ value }: { value: unknown }) => (typeof value === "string" ? value.trim() : value))
@@ -279,8 +284,8 @@ export class PublicContentController {
       data: (
         await this.prisma.thesisReference.findMany({
           where: {
-            status: "PUBLISHED",
-            isDevelopmentSeed: false,
+            ...publishedCollection,
+            materialType: "THESIS",
             ...(q
               ? {
                   OR: [
@@ -300,10 +305,24 @@ export class PublicContentController {
   @Get("theses/:slug")
   async thesis(@Param(validateAs(SlugParamDto)) { slug }: SlugParamDto) {
     const thesis = await this.prisma.thesisReference.findFirst({
-      where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
+      where: { slug, ...publishedCollection, materialType: "THESIS" }
     });
     if (!thesis) throw new NotFoundException("Tesis no encontrada");
     return { data: publicThesis(thesis) };
+  }
+
+  @Get("collection")
+  async collection(@Query() query: unknown) {
+    return { data: await collectionPage(this.prisma, parseCollectionQuery(query)) };
+  }
+
+  @Get("collection/:slug")
+  async collectionRecord(@Param(validateAs(SlugParamDto)) { slug }: SlugParamDto) {
+    const record = await this.prisma.thesisReference.findFirst({
+      where: { slug, ...publishedCollection }
+    });
+    if (!record) throw new NotFoundException("Ficha no encontrada");
+    return { data: publicThesis(record) };
   }
 
   @Get("search")

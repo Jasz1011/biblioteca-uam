@@ -2,6 +2,14 @@ import { z } from "zod";
 
 export const publicationStatusSchema = z.enum(["DRAFT", "PUBLISHED"]);
 
+export const materialTypeSchema = z.enum(["THESIS", "BOOK", "JOURNAL"]);
+export type MaterialType = z.infer<typeof materialTypeSchema>;
+export const materialLabels = {
+  THESIS: "Tesis",
+  BOOK: "Libro",
+  JOURNAL: "Revista"
+} satisfies Record<MaterialType, string>;
+
 export const listMetaSchema = z.object({
   total: z.number().int().nonnegative(),
   page: z.number().int().positive(),
@@ -36,6 +44,7 @@ export const thesisSchema = z.object({
   slug: z.string(),
   title: z.string(),
   abstract: z.string(),
+  materialType: materialTypeSchema.optional(),
   authors: z.array(z.string()),
   faculty: z.string(),
   year: z.number().int(),
@@ -47,6 +56,57 @@ export const thesisSchema = z.object({
 export type ContentPageContract = z.infer<typeof contentPageSchema>;
 export type ServiceContract = z.infer<typeof serviceSchema>;
 export type ThesisContract = z.infer<typeof thesisSchema>;
+export type CollectionRecord = ThesisContract & { materialType: MaterialType };
+
+const queryInteger = (max: number) =>
+  z.preprocess(
+    (value) => (typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value),
+    z.number().int().min(1).max(max)
+  );
+
+export const collectionQuerySchema = z
+  .object({
+    q: z.string().trim().min(1).max(120).optional(),
+    type: materialTypeSchema.optional(),
+    faculty: z.string().trim().min(1).max(160).optional(),
+    year: queryInteger(9999).optional(),
+    page: queryInteger(100_000).default(1),
+    pageSize: queryInteger(50).default(8)
+  })
+  .strict();
+export type CollectionQuery = z.infer<typeof collectionQuerySchema>;
+export interface CollectionPage {
+  records: CollectionRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+  faculties: string[];
+  years: number[];
+}
+
+export interface InventoryPage extends Omit<CollectionPage, "records"> {
+  subject: string;
+  records: Pick<
+    CollectionRecord,
+    | "id"
+    | "slug"
+    | "externalId"
+    | "title"
+    | "authors"
+    | "faculty"
+    | "year"
+    | "materialType"
+    | "hasStoredDocument"
+  >[];
+  metrics: {
+    published: number;
+    drafts: number;
+    withStoredDocument: number;
+    byType: { type: MaterialType; published: number; drafts: number }[];
+    byFaculty: { name: string; count: number }[];
+    byYear: { year: number; count: number }[];
+  };
+}
 
 export interface ApiList<T> {
   data: T[];

@@ -362,7 +362,10 @@
 
 .filters {
   display: grid;
-  grid-template-columns: minmax(18rem, 1.7fr) minmax(13rem, 0.8fr) minmax(7rem, 0.42fr) auto;
+  grid-template-columns: minmax(13rem, 1.7fr) minmax(8rem, 0.7fr) minmax(10rem, 0.8fr) minmax(
+      5rem,
+      0.42fr
+    ) auto;
   gap: 0.7rem;
   align-items: end;
   margin-bottom: 2rem;
@@ -371,6 +374,12 @@
   background: var(--thesis-surface);
   padding: 1rem;
   box-shadow: 0 1rem 2.5rem var(--thesis-shadow);
+}
+
+.filterActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
 }
 
 .searchField,

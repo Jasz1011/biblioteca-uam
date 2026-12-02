@@ -4,6 +4,15 @@
 
 ## Estado
 
+### BiblioUAM: inventario bibliográfico conectado
+
+- El catálogo distingue tesis, libros y revistas. Las fichas publicadas son de consulta pública;
+  el acceso a sus PDF privados conserva el mismo control OIDC.
+- `/gestion/tesis?vista=estadisticas` consulta PostgreSQL y excluye datos ficticios. Sigue
+  restringido a un piloto local de solo lectura con permiso `theses:inventory:read`.
+- Aplicar la migración aditiva antes de arrancar la versión actual de la API. Los registros
+  existentes mantienen sus identificadores, estado y documentos. Ver [inventario](THESIS_BACKOFFICE_HANDOFF.md).
+
 ### Noticias y eventos UAM en portada (`/`) y `/noticias`
 
 - En `CampusHero`, el titular principal usa Montserrat recta institucional (`BIENVENIDO A LA` /

@@ -25,7 +25,7 @@ export async function GET(
   try {
     thesis = preview
       ? { ...preview, hasStoredDocument: true }
-      : await apiData<Thesis>(`/theses/${encodeURIComponent(slug)}`);
+      : await apiData<Thesis>(`/collection/${encodeURIComponent(slug)}`);
   } catch (error: unknown) {
     const state =
       error instanceof ApiClientError && error.status === 404

@@ -134,11 +134,18 @@ model FaqEntry {
   @@index([status, sortOrder])
 }
 
+enum BibliographicType {
+  THESIS
+  BOOK
+  JOURNAL
+}
+
 model ThesisReference {
   id                String            @id @default(uuid()) @db.Uuid
   externalId        String            @unique
   slug              String            @unique
   title             String
+  materialType      BibliographicType @default(THESIS)
   abstract          String
   authors           String[]
   faculty           String
@@ -152,4 +159,5 @@ model ThesisReference {
   updatedAt         DateTime          @updatedAt
 
   @@index([status, year])
+  @@index([status, isDevelopmentSeed, materialType, year], map: "ThesisReference_collection_filter_idx")
 }

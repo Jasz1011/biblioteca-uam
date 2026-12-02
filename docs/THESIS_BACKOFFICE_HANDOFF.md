@@ -1,6 +1,27 @@
-# Inventario de tesis: entrega 1
+# Inventario BiblioUAM: piloto local conectado
 
-## Qué está implementado
+## Estado actual
+
+- `/gestion/tesis` muestra fichas publicadas de tesis, libros y revistas; la API realiza la
+  búsqueda, el filtro y la paginación. El antiguo ejemplo de interfaz no alimenta el tablero.
+- `/gestion/tesis?vista=estadisticas` consulta conteos de PostgreSQL por tipo, estado, área y año.
+  Área, año y cobertura de PDF se calculan sobre fichas publicadas. Los borradores solo
+  aparecen como totales agregados; se excluyen los registros `isDevelopmentSeed=true`.
+- La cobertura cuenta fichas con referencia de PDF, no archivos únicos ni capacidad en R2.
+- Ejecutar `corepack pnpm db:migrate` contra PostgreSQL local antes de reiniciar el sistema.
+  El cambio es aditivo: asigna `THESIS` a las fichas previas, sin cambiar estado ni documentos.
+- Continúan el flag `BACKOFFICE_PREVIEW_ENABLED=true`, el host local, el entorno de desarrollo
+  y el permiso explícito `theses:inventory:read`. No hay carga, escritura ni publicación.
+  Biblioteca y TI deben aprobar procedencia, derechos, clasificación y campos por tipo
+  (p. ej. carrera, ISBN/edición, ISSN/volumen) antes de habilitar la ingestión real.
+- Para revisar el piloto con `corepack pnpm dev`, el puerto 4000 debe estar libre. Si lo ocupa
+  la API de Compose, detené solo ese servicio con `docker compose stop api`; conservá PostgreSQL,
+  Redis y Keycloak. Configurá el flag en el entorno de la misma terminal que arranca web y API.
+- Verificación local: migración aplicada; catálogo HTTP 200, filtros inválidos HTTP 400 e
+  inventario anónimo HTTP 401. Los casos focalizados también validan el rechazo al permiso
+  estudiantil, la apertura con permiso de personal y el cierre del piloto sin el flag.
+
+## Entrega 1: antecedentes de la muestra visual
 
 Solicitud del responsable: preparar un backoffice de inventario y métricas de tesis.
 Esta primera entrega es una muestra de diseño identificada, no un sistema editorial terminado.

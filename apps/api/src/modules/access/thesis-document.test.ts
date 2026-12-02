@@ -17,6 +17,9 @@ import { thesisReadUrl } from "../../storage/r2.js";
 vi.mock("../../storage/r2.js", () => ({ thesisReadUrl: vi.fn() }));
 const findFirst = vi.fn(),
   findMany = vi.fn();
+const count = vi.fn(),
+  groupBy = vi.fn();
+const transaction = vi.fn();
 // Identity fixture only; permission guard and controller decorators are real.
 class IdentityFixture implements CanActivate {
   canActivate(context: ExecutionContext) {
@@ -39,7 +42,10 @@ class IdentityFixture implements CanActivate {
 @Module({
   controllers: [AccessController, PublicContentController],
   providers: [
-    { provide: PRISMA, useValue: { thesisReference: { findFirst, findMany } } },
+    {
+      provide: PRISMA,
+      useValue: { thesisReference: { findFirst, findMany }, $transaction: transaction }
+    },
     OidcGuard,
     PermissionGuard
   ]
@@ -81,6 +87,40 @@ describe("published R2 document HTTP boundary", () => {
     expect(thesisReadUrl).not.toHaveBeenCalled();
     if (status === 200) expect(response.headers.get("cache-control")).toContain("no-store");
   });
+  it.each([
+    [undefined, true, 401],
+    ["allowed", true, 403],
+    ["staff", false, 404],
+    ["staff", true, 200]
+  ] as const)(
+    "collection inventory: %s with preview %s returns %s",
+    async (token, preview, status) => {
+      vi.stubEnv("APP_ENV", "development");
+      vi.stubEnv("NODE_ENV", "development");
+      vi.stubEnv("BACKOFFICE_PREVIEW_ENABLED", String(preview));
+      count.mockResolvedValue(0);
+      groupBy.mockResolvedValue([]);
+      findMany.mockResolvedValue([]);
+      transaction.mockImplementation((read) =>
+        read({ thesisReference: { count, groupBy, findMany } })
+      );
+      const response = await fetch(origin + "/access/collection-inventory", {
+        headers: token ? { Authorization: "Bearer " + token } : {}
+      });
+      expect(response.status).toBe(status);
+      if (status !== 200) {
+        expect(transaction).not.toHaveBeenCalled();
+        return;
+      }
+      expect(response.headers.get("cache-control")).toContain("no-store");
+      expect((await response.json()).data).toMatchObject({
+        subject: "test",
+        total: 0,
+        records: [],
+        metrics: { published: 0, drafts: 0, withStoredDocument: 0 }
+      });
+    }
+  );
   it("uses the single preview PDF only in explicitly enabled development", async () => {
     vi.stubEnv("APP_ENV", "development");
     vi.stubEnv("NODE_ENV", "development");

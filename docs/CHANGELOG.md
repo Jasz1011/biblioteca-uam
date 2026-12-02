@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-12-02 — Colección BiblioUAM e inventario conectado
+
+- BiblioUAM distingue tesis, libros y revistas. La migración conserva las fichas anteriores
+  como tesis; el catálogo filtra y pagina en PostgreSQL sin incluir borradores ni semillas.
+- El inventario local de solo lectura consulta la API con permiso bibliotecario explícito.
+  Sus estadísticas muestran fichas por tipo y estado, publicados por área y año y cobertura
+  de PDF vinculado. Los borradores solo se cuentan; no se muestran sus fichas.
+
 ## 2026-12-02 — Tipografía institucional UAM en el titular de portada
 
 - Se retiraron el estilo cursivo, el degradado de texto y el arco decorativo en `CampusHero`,

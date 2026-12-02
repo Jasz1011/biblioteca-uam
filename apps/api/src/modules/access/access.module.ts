@@ -6,6 +6,7 @@ import {
   Module,
   NotFoundException,
   Param,
+  Query,
   Req,
   ServiceUnavailableException,
   UseGuards
@@ -17,6 +18,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { permissions } from "@biblioteca-uam/auth";
 import { thesisReadUrl } from "../../storage/r2.js";
 import { findDemoThesis, thesisPreviewEnabled } from "@biblioteca-uam/contracts/thesis-preview";
+import { inventoryPage, parseCollectionQuery } from "../collection/collection.js";
 import {
   OidcGuard,
   PermissionGuard,
@@ -108,6 +110,22 @@ export class AccessController {
   @ApiOperation({ summary: "Comprueba el permiso explícito de lectura del inventario de tesis" })
   inventory(@Req() request: AuthenticatedRequest) {
     return { data: { subject: request.user!.subject } };
+  }
+
+  @Get("collection-inventory")
+  @Header("Cache-Control", "private, no-store")
+  @RequirePermission(permissions.thesisInventoryRead)
+  async collectionInventory(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
+    if (
+      process.env.APP_ENV !== "development" ||
+      process.env.NODE_ENV === "production" ||
+      process.env.BACKOFFICE_PREVIEW_ENABLED !== "true"
+    ) {
+      throw new NotFoundException();
+    }
+    return {
+      data: await inventoryPage(this.prisma, parseCollectionQuery(query), request.user!.subject)
+    };
   }
 }
 

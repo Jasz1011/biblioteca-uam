@@ -8,5 +8,6 @@ export type {
   FaqEntry,
   LibraryService,
   NewsArticle,
+  Prisma,
   ThesisReference
 } from "./generated/prisma/client.js";

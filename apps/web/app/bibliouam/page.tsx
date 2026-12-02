@@ -4,9 +4,10 @@ import { ArrowRight, ArrowUpRight, BookOpen, FileText, GraduationCap } from "luc
 import { ThesisCatalog } from "../tesis/thesis-catalog";
 import styles from "../tesis/theses.module.css";
 import { apiData } from "@/lib/api";
-import { demoTheses, thesisPreviewEnabled, type CatalogThesis } from "@/lib/demo-theses";
+import { demoTheses, thesisPreviewEnabled } from "@/lib/demo-theses";
+import type { CollectionPage } from "@biblioteca-uam/contracts";
+import { collectionFilters, collectionSearch, type RouteSearch } from "@/lib/collection-query";
 import { repositoryUrl } from "@/lib/official-content";
-import type { Thesis } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -20,17 +21,22 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function BiblioUamPage() {
-  const catalogueResponse = await apiData<Thesis[]>("/theses")
-    .then((items) => ({ items, unavailable: false as const }))
-    .catch(() => ({ items: [] as Thesis[], unavailable: true as const }));
-  const publishedTheses = catalogueResponse.items;
-  const institutionalItems: CatalogThesis[] = publishedTheses.filter(
-    (item) => !item.isDevelopmentSeed
-  );
+export default async function BiblioUamPage({
+  searchParams
+}: {
+  searchParams: Promise<RouteSearch>;
+}) {
+  const filters = collectionFilters(await searchParams, 8);
+  const catalogue = await apiData<CollectionPage>(
+    `/collection${collectionSearch(filters, true)}`
+  ).catch(() => null);
   const usesDemoCollection =
-    thesisPreviewEnabled() && !catalogueResponse.unavailable && institutionalItems.length === 0;
-  const catalogueItems = usesDemoCollection ? demoTheses : institutionalItems;
+    thesisPreviewEnabled() &&
+    catalogue?.total === 0 &&
+    !filters.q &&
+    !filters.type &&
+    !filters.faculty &&
+    !filters.year;
 
   return (
     <div className={styles.page}>
@@ -94,7 +100,7 @@ export default async function BiblioUamPage() {
       </header>
 
       <main className={`site-container ${styles.content}`} id="coleccion">
-        {catalogueResponse.unavailable ? (
+        {!catalogue ? (
           <section className={`${styles.emptyState} ${styles.loadError}`} role="alert">
             <BookOpen aria-hidden="true" />
             <div>
@@ -123,7 +129,24 @@ export default async function BiblioUamPage() {
           </aside>
         ) : null}
 
-        {!catalogueResponse.unavailable ? <ThesisCatalog items={catalogueItems} /> : null}
+        {catalogue ? (
+          <ThesisCatalog
+            key={collectionSearch({ ...filters, page: 1 })}
+            items={usesDemoCollection ? demoTheses : catalogue.records}
+            server={
+              usesDemoCollection
+                ? undefined
+                : {
+                    filters,
+                    total: catalogue.total,
+                    page: catalogue.page,
+                    pageSize: catalogue.pageSize,
+                    faculties: catalogue.faculties,
+                    years: catalogue.years
+                  }
+            }
+          />
+        ) : null}
 
         <section className={styles.repositoryGateway}>
           <div>
