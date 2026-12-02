@@ -8,6 +8,21 @@
   Sus estadísticas muestran fichas por tipo y estado, publicados por área y año y cobertura
   de PDF vinculado. Los borradores solo se cuentan; no se muestran sus fichas.
 
+## 2026-12-02 — Preparación diferida de «BiblioGuía UAM» (deshabilitada por defecto para próxima entrega)
+
+- Se reservó la implementación del asistente `BiblioGuía UAM` como funcionalidad diferida para una
+  entrega posterior:
+  - En `apps/api` (`AssistantModule`) y en `apps/web` (`/api/assistant/*`), los endpoints quedan
+    deshabilitados por defecto mediante `ASSISTANT_ENABLED=false` (responden `404` mientras el flag
+    no esté activo).
+  - Se retiraron de la interfaz pública todos los botones y activadores visibles (botón de cabecera,
+    opción móvil, lengüeta lateral, panel y atajo `Ctrl+K`), conservando exactamente el diseño
+    público aprobado.
+  - Se sincronizó `AssistantService` con el nuevo campo `materialType` (`THESIS`, `BOOK`, `JOURNAL`)
+    y `keywords` del catálogo unificado BiblioUAM para cuando se habilite en el futuro.
+  - Se añadieron pruebas unitarias en `apps/api/src/modules/assistant/assistant-knowledge.test.ts` y
+    variables documentadas en `.env.example` y `compose.yaml`.
+
 ## 2026-12-02 — Tipografía institucional UAM en el titular de portada
 
 - Se retiraron el estilo cursivo, el degradado de texto y el arco decorativo en `CampusHero`,

@@ -13,6 +13,16 @@
 - Aplicar la migración aditiva antes de arrancar la versión actual de la API. Los registros
   existentes mantienen sus identificadores, estado y documentos. Ver [inventario](THESIS_BACKOFFICE_HANDOFF.md).
 
+### BiblioGuía UAM — Preparación diferida (deshabilitada por defecto)
+
+- Por decisión del responsable, la funcionalidad de IA queda deshabilitada para una entrega
+  próxima: no se muestra ningún botón, lengüeta ni panel en la interfaz pública, y los endpoints
+  `/api/v1/assistant/*` y `/api/assistant/*` responden `404` mientras `ASSISTANT_ENABLED` no sea
+  `"true"` (por defecto `false` en `.env.example` y `compose.yaml`).
+- El código permanece listo y sincronizado con el catálogo unificado (`THESIS`, `BOOK`, `JOURNAL` y
+  `keywords`) en `apps/api/src/modules/assistant/` y `apps/web/components/biblio-guia/` para su
+  activación posterior.
+
 ### Noticias y eventos UAM en portada (`/`) y `/noticias`
 
 - En `CampusHero`, el titular principal usa Montserrat recta institucional (`BIENVENIDO A LA` /
