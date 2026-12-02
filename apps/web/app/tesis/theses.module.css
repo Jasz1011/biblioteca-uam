@@ -478,21 +478,14 @@
   grid-template-columns: 7.7rem minmax(0, 1fr) 8.5rem;
   gap: clamp(1.4rem, 3.5vw, 3.5rem);
   align-items: center;
-  padding-block: 1.5rem;
+  margin-inline: -1rem;
+  border-radius: 0.55rem;
+  padding: 1.5rem 1rem;
   color: inherit;
   text-decoration: none;
   transition:
     background-color 220ms ease,
     transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.thesisItem[data-featured="true"] .thesisLink {
-  grid-template-columns: 10.5rem minmax(0, 1fr) 9rem;
-  margin-inline: -1.25rem;
-  border-radius: 0.55rem;
-  background: var(--thesis-ink);
-  color: var(--thesis-on-dark);
-  padding: 1.4rem 1.25rem;
 }
 
 .cover {
@@ -506,7 +499,7 @@
   overflow: hidden;
   border-radius: 0.25rem 0.45rem 0.45rem 0.25rem;
   background: var(--cover-color);
-  color: var(--thesis-on-dark);
+  color: var(--cover-text, var(--thesis-on-dark));
   padding: 0.8rem;
   box-shadow:
     inset 0.38rem 0 rgb(5 48 54 / 0.18),
@@ -579,11 +572,6 @@
   text-transform: uppercase;
 }
 
-.thesisItem[data-featured="true"] .thesisMeta,
-.thesisItem[data-featured="true"] .abstract {
-  color: var(--thesis-teal-soft);
-}
-
 .careerName {
   color: var(--thesis-muted);
   font-size: 0.78rem;
@@ -595,10 +583,6 @@
   content: "·";
   margin-right: 0.55rem;
   color: var(--thesis-teal);
-}
-
-.thesisItem[data-featured="true"] .careerName {
-  color: var(--thesis-on-dark);
 }
 
 .thesisBody > strong {
@@ -634,10 +618,6 @@
   font-size: 0.68rem;
 }
 
-.thesisItem[data-featured="true"] .keywords > span {
-  border-color: rgb(239 250 250 / 0.22);
-}
-
 .thesisAction {
   display: flex;
   min-width: 0;
@@ -648,10 +628,6 @@
   color: var(--thesis-teal-deep);
   font-size: 0.78rem;
   font-weight: 800;
-}
-
-.thesisItem[data-featured="true"] .thesisAction {
-  color: var(--thesis-mint);
 }
 
 .thesisAction > span:first-child {
@@ -822,7 +798,7 @@
   margin-inline: auto;
   border-radius: 0.4rem 0.8rem 0.8rem 0.4rem;
   background: var(--cover-color);
-  color: var(--thesis-on-dark);
+  color: var(--cover-text, var(--thesis-on-dark));
   padding: 2rem;
   box-shadow:
     inset 1.1rem 0 rgb(5 48 54 / 0.18),
@@ -1037,6 +1013,7 @@
     transform: translateX(0.2rem);
   }
   .thesisLink:hover {
+    background: var(--thesis-hover, #fff6ee);
     transform: translateX(0.35rem);
   }
   .thesisLink:hover .cover {
@@ -1068,9 +1045,6 @@
   }
   .thesisLink {
     grid-template-columns: 6.8rem minmax(0, 1fr);
-  }
-  .thesisItem[data-featured="true"] .thesisLink {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
   }
   .thesisAction {
     grid-column: 2;
@@ -1160,14 +1134,9 @@
   .resetButton {
     grid-column: auto;
   }
-  .thesisLink,
-  .thesisItem[data-featured="true"] .thesisLink {
+  .thesisLink {
     grid-template-columns: 5.2rem minmax(0, 1fr);
     gap: 1rem;
-  }
-  .thesisItem[data-featured="true"] .thesisLink {
-    margin-inline: -0.65rem;
-    padding: 1rem 0.65rem;
   }
   .thesisAction {
     grid-column: 2;
@@ -1223,5 +1192,167 @@
   .cover,
   .thesisAction svg {
     transition: none !important;
+  }
+}
+/* Única extensión: color y símbolo de facultad sobre el libro aprobado. */
+.coverSeal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.facultyMark {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  object-fit: contain;
+  background: #fff;
+  border: 2px solid #fff;
+  border-radius: 2px;
+}
+.detailFacultyMark {
+  position: absolute;
+  top: 50%;
+  left: 2rem;
+  width: clamp(92px, 34%, 128px);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-width: 10px;
+  border-radius: 6px;
+  outline: 1px solid rgb(255 255 255 / 0.4);
+  outline-offset: 5px;
+  box-shadow: 0 8px 20px rgb(5 48 54 / 0.12);
+}
+.thesisLink:focus-visible {
+  background: var(--thesis-hover, #fff6ee);
+}
+.catalogueHeader h2 {
+  scroll-margin-top: 8rem;
+}
+.catalogueHeader h2:focus {
+  outline: none;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 26px;
+}
+.pageSummary {
+  margin: 0;
+  color: var(--thesis-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pageSummary strong {
+  color: var(--thesis-ink);
+  font-weight: 750;
+}
+.pageSummary > span {
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.pageNavigation {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--thesis-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 18px #005a6408;
+}
+.pageNumbers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.pageNavigation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--thesis-teal-deep);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.pageNavigation button:not(:disabled):hover {
+  background: var(--thesis-teal-soft);
+}
+.pageNavigation button[aria-current="page"] {
+  background: var(--thesis-teal-deep);
+  color: #fff;
+  box-shadow: 0 3px 8px #005a6420;
+}
+.pageNavigation button[aria-current="page"]:hover {
+  background: var(--thesis-teal-deep);
+}
+.pageNavigation button:disabled {
+  color: #8b9ea0;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.pageNavigation svg {
+  width: 17px;
+  height: 17px;
+}
+.pageGap {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 44px;
+  color: var(--thesis-muted);
+}
+@media (max-width: 620px) {
+  .thesisLink {
+    margin-inline: -0.65rem;
+    padding-inline: 0.65rem;
+  }
+  .pageNavigation {
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 4px;
+  }
+  .pageNumbers {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .pageNavigation .pageDirection:first-child {
+    justify-self: start;
+  }
+  .pageNavigation .pageDirection:last-child {
+    justify-self: end;
+  }
+  .pageNumbers button {
+    padding: 0;
+  }
+  .pageGap {
+    width: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pageNavigation button {
+    transition: none;
   }
 }

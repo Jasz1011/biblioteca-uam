@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ErrorState } from "@biblioteca-uam/ui";
 import { EmptyShelf, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
 import { apiData } from "@/lib/api";
 import { researchSectionLinks, searchableDirectory } from "@/lib/official-content";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Buscar",
-  description: "Buscá contenido público y secciones verificadas de la Biblioteca UAM.",
+  description: "Buscá contenido público de este portal.",
   alternates: { canonical: "/buscar" }
 };
 
@@ -34,32 +35,33 @@ export default async function SearchPage({
   const params = await searchParams;
   const rawQuery = Array.isArray(params.q) ? (params.q[0] ?? "") : (params.q ?? "");
   const query = rawQuery.trim();
+  const valid = !Array.isArray(params.q) && query.length >= 2 && query.length <= 120;
   const normalizedQuery = normalize(query);
 
-  const directoryResults =
-    query.length >= 2
-      ? searchableDirectory
-          .filter((item) =>
-            normalize(`${item.label} ${item.href.replaceAll("-", " ")}`).includes(normalizedQuery)
-          )
-          .map((item) => ({
-            title: item.label,
-            description: "Acceso verificado dentro del portal de la Biblioteca UAM.",
-            meta: "Sección",
-            href: item.href,
-            action: "Abrí la página",
-            ...(item.external ? { external: true } : {})
-          }))
-      : [];
+  const directoryResults = valid
+    ? searchableDirectory
+        .filter((item) =>
+          normalize(`${item.label} ${item.href.replaceAll("-", " ")}`).includes(normalizedQuery)
+        )
+        .map((item) => ({
+          title: item.label,
+          description: "Acceso desde el portal de Biblioteca UAM.",
+          meta: "Sección",
+          href: item.href,
+          action: item.href.startsWith("/api/access/") ? "Acceso institucional" : "Abrí el enlace",
+          ...(item.external ? { external: true } : {})
+        }))
+    : [];
 
   let contentResults: PublicSearchResult[] = [];
-  if (query.length >= 2) {
+  let unavailable = false;
+  if (valid) {
     try {
       contentResults = await apiData<PublicSearchResult[]>(
         `/search?q=${encodeURIComponent(query)}`
       );
     } catch {
-      contentResults = [];
+      unavailable = true;
     }
   }
 
@@ -78,16 +80,12 @@ export default async function SearchPage({
   return (
     <PageShell
       eyebrow="Búsqueda pública"
-      title="¿Qué necesitás encontrar?"
-      description="Buscá contenido publicado y accesos verificados de la Biblioteca Pablo Antonio Cuadra."
+      title="Buscar en el portal"
+      description="Consultá el contenido público del portal. Para buscar libros por título, autor o ISBN, usá el Catálogo bibliográfico."
       sectionLinks={researchSectionLinks}
       variant="directory"
     >
-      <PageSection
-        eyebrow="Búsqueda"
-        title="Escribí una sección, servicio o contenido"
-        description="La consulta combina el contenido público de la plataforma con su directorio verificado."
-      >
+      <PageSection title="Búsqueda">
         <form className="search-form" action="/buscar" method="get" role="search">
           <label className="sr-only" htmlFor="directory-search">
             Buscar en el contenido público de la Biblioteca
@@ -97,8 +95,9 @@ export default async function SearchPage({
             id="directory-search"
             name="q"
             type="search"
-            defaultValue={query}
+            defaultValue={query.slice(0, 120)}
             minLength={2}
+            maxLength={120}
             required
             autoComplete="off"
             placeholder="Ejemplo: catálogo, evento, asesoría o tesis"
@@ -113,10 +112,15 @@ export default async function SearchPage({
             <EmptyShelf title="Empezá por una palabra">
               Escribí al menos dos caracteres para buscar en el portal.
             </EmptyShelf>
-          ) : query.length < 2 ? (
-            <EmptyShelf title="Necesitamos un poco más">
-              Escribí al menos dos caracteres para realizar la búsqueda.
+          ) : !valid ? (
+            <EmptyShelf title="Revisá la consulta">
+              Ingresá una consulta de entre 2 y 120 caracteres.
             </EmptyShelf>
+          ) : unavailable ? (
+            <ErrorState title="La búsqueda no está disponible">
+              Tu consulta se conservó. Podés volver a intentarlo o abrir uno de los accesos de esta
+              página.
+            </ErrorState>
           ) : results.length ? (
             <LinkLedger label={`Resultados para ${query}`} items={results} />
           ) : (

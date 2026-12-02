@@ -1,57 +1,39 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { ErrorState } from "@biblioteca-uam/ui";
+import { LinkLedger, PageSection, PageShell } from "@/components/page-shell";
 import { apiData } from "@/lib/api";
-import { libraryServices } from "@/lib/official-content";
 import type { Service } from "@/lib/types";
-import { ServicesExperience } from "./services-experience";
-import type { ServiceEntry, ServiceGroup } from "./service-explorer";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Servicios",
-  description:
-    "Servicios y acompañamiento de la Biblioteca Pablo Antonio Cuadra para la comunidad UAM.",
-  alternates: { canonical: "/servicios" }
-};
-
-function groupFor(meta: string): ServiceGroup {
-  const normalized = meta.toLocaleLowerCase("es-NI");
-  if (normalized.includes("espacio") || normalized.includes("sala")) return "spaces";
-  if (
-    normalized.includes("coleccion") ||
-    normalized.includes("recurso") ||
-    normalized.includes("publicacion")
-  ) {
-    return "information";
-  }
-  return "guidance";
-}
-
 export default async function ServicesPage() {
-  const publishedServices = await apiData<Service[]>("/services").catch(() => []);
-  const officialDestinations = new Set(libraryServices.map((service) => service.href));
-  const services: ServiceEntry[] = [
-    ...libraryServices.map((service) => ({
-      ...service,
-      group: groupFor(service.meta)
-    })),
-    ...publishedServices
-      .filter(
-        (service) =>
-          !service.isDevelopmentSeed &&
-          !officialDestinations.has(
-            `/servicios/${service.slug}` as (typeof libraryServices)[number]["href"]
-          )
-      )
-      .map((service) => ({
-        title: service.name,
-        description: service.summary,
-        meta: service.audience,
-        href: `/servicios/${service.slug}`,
-        action: "Conocé el servicio",
-        group: groupFor(service.audience)
-      }))
-  ];
+  const response = await apiData<Service[]>("/services").catch(() => null);
+  const services = response?.filter((item) => !item.isDevelopmentSeed) ?? [];
+  if (response !== null && services.length === 0) redirect("/#atencion");
 
-  return <ServicesExperience services={services} />;
+  return (
+    <PageShell
+      title="Servicios de Biblioteca"
+      description="Información publicada por la Biblioteca."
+      variant="directory"
+    >
+      {response === null ? (
+        <ErrorState title="No pudimos cargar los servicios">
+          Volvé a cargar la página o consultá los accesos de la portada.
+        </ErrorState>
+      ) : (
+        <PageSection title="Servicios publicados">
+          <LinkLedger
+            label="Servicios publicados"
+            items={services.map((item) => ({
+              title: item.name,
+              description: item.summary,
+              href: `/servicios/${item.slug}`,
+              action: "Ver información"
+            }))}
+          />
+        </PageSection>
+      )}
+    </PageShell>
+  );
 }

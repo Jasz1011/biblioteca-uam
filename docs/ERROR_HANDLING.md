@@ -83,3 +83,31 @@
   no se instala ni se exige pnpm global.
 - Prevención: ejecutar los comandos documentados desde la raíz y mantener la versión fijada en
   `packageManager`.
+
+## E20 — Noticias y validación pública en desarrollo
+
+- Síntoma: Noticias respondía 500; Búsqueda devolvía 500 si faltaba `q` y aceptaba longitudes inválidas.
+- Corrección: se declara el tipo esperado de los DTO en los pipes de parámetros públicos sin
+  depender de la emisión implícita del transpiler. Noticias recupera sus valores por defecto y
+  las consultas inválidas reciben 400. La web distingue error y ausencia de publicaciones.
+
+## E21 — Generación de Prisma durante la verificación
+
+- `typecheck` y `build` generan el cliente en el mismo directorio. Si se ejecutan simultáneamente
+  pueden dar `EEXIST` o archivos generados incompletos. Ejecutarlos en orden y dejar que el comando
+  regenere el cliente; no borrar datos ni editar migraciones para resolverlo.
+
+## E22 — Vista previa de Modelo y Reglamento
+
+- Si el documento no carga, verificar el PDF original y la respuesta de
+  `/modelo-y-reglamento/pdf/{modelo|reglamento}`. Un 503 indica que no se pudo obtener un PDF
+  válido de la fuente en el plazo y tamaño permitidos. El lector ofrece reintento y enlace oficial.
+- Si la portada del Modelo abre pero sus hojas interiores no se dibujan, verificar que el
+  decodificador CCITT de PDF.js responda desde `/modelo-y-reglamento/decoder/`. Debe quedar en la
+  salida standalone de la misma versión que el worker. No relajar la política de seguridad.
+
+## E23 — Enlace anterior a la vista previa de Nosotros
+
+- Desde la aprobación del diseño, `/biblioteca/vista-previa` redirige a `/biblioteca` en todos los
+  entornos. La redirección ocurre antes de renderizar, para que el enlace de revisión siga
+  funcionando sin conservar una segunda página ni devolver un 200 con un estado de no encontrado.

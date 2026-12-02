@@ -1,8 +1,193 @@
 # Entrega y continuidad
 
-Última actualización: 30 de noviembre de 2026.
+Última actualización: 2 de diciembre de 2026.
 
 ## Estado
+
+### Noticias y eventos UAM en portada (`/`) y `/noticias`
+
+- En `CampusHero`, el titular principal usa Montserrat recta institucional (`BIENVENIDO A LA` /
+  `Biblioteca UAM` / `PABLO ANTONIO CUADRA`) sin cursivas, degradados artificiales ni arco
+  decorativo, conservando la composición y el arte ilustrado del campus.
+- La sección 5 de la portada (`HomeNewsEvents`) sustituye los cuadros vacíos y la lista de texto
+  por un calendario mensual real navegable (`America/Managua`, sin marcar eventos ficticios) junto
+  a una vitrina interactiva de las 5 notas oficiales con sus fotografías reales descargadas en
+  `apps/web/public/images/uam-library/noticias/`.
+- `/noticias` comparte las mismas fotografías reales en formato gaceta con nota protagonista,
+  filtro instantáneo y soporte intacto para publicaciones dinámicas de API (RF-06).
+
+### Boletines y estadísticas (`/boletines-y-estadisticas`)
+
+- Hemeroteca visual con las 9 portadas oficiales de boletines (2022–2024), filtro animado por año,
+  etiquetas fieles a las portadas reales (`II trimestre 2024` enlazado a su PDF de 76.4 MB y
+  `III trimestre 2024` identificado como portada en archivo) y tamaño real visible por PDF.
+- Pabellón oscuro de exhibición para las 11 infografías oficiales (I semestre 2026 y II semestre
+  2025) con conmutador de semestre, modo «Exhibición» (coverflow de tres láminas con lámina
+  central completa y barra flotante inferior), modo «Mosaico» de afiches y lightbox en pantalla
+  completa con zoom (`100 %`–`190 %`), teclado y descarga. Sin nuevas dependencias.
+
+### BiblioUAM (`/bibliouam`): unificación de BiblioDrive y Tesis
+
+- El catálogo aprobado antes ubicado en `/tesis` pasa a llamarse **BiblioUAM** (`/bibliouam` y
+  `/bibliouam/[slug]`) y sustituye al antiguo enlace de `BiblioDrive`, conservando intactos su
+  diseño visual, portadas por facultad, filtros, paginación y gateway protegido `/api/access/theses/[slug]`.
+- `/bibliodrive`, `/tesis` y `/tesis/[slug]` redirigen con `permanentRedirect` hacia `/bibliouam`.
+- En `SiteHeader`, el menú superior conserva exactamente los cinco ítems oficiales
+  (`Nosotros ▾` con Modelo y reglamento / Nosotros; `Búsqueda ▾` con Bases de datos en acceso
+  abierto / Revistas UAM ↗ / BiblioUAM; `Boletines y estadísticas`; `Repositorio institucional ↗`
+  hacia `acervo.uam.edu.ni`; y `Catálogo bibliográfico ↗` hacia Koha). `/noticias` y `/eventos`
+  siguen activos desde la portada (RF-06/RF-07). En portada, la tarjeta principal enlaza a
+  `/bibliouam` y el trío enlaza a Revistas UAM, Acervo UAM (`acervo.uam.edu.ni`) y Acceso abierto.
+  Las bases por suscripción y los documentos PDF de tesis en R2 mantienen sesión OIDC y permiso
+  `portal:access`.
+
+### Bases de datos en acceso abierto (`/busqueda`)
+
+- `/busqueda` presenta el texto oficial íntegro de Biblioteca UAM, las 9 áreas del conocimiento
+  (incluida «Servicios») y sus 41 bases externas reales con sus 41 logos oficiales optimizados en
+  `apps/web/public/images/uam-library/open-access/`, dominio visible y apertura en nueva pestaña,
+  corrigiendo los enlaces mal formados de SpringerOpen y Biblioteca Virtual Miguel de Cervantes.
+- Incluye pabellón de cabecera con vitrina cinética de logos reales, buscador con atajo `/`,
+  mosaico interactivo de las 9 áreas con miniaturas de logos reales, tarjetas con halo reactivo al
+  puntero, navegación entre áreas y vista completa. Sin nuevas dependencias ni cambios a API/auth.
+
+### Cabecera con submenús desplegables y textos completos en Nosotros
+
+- `/biblioteca` muestra las declaraciones completas y literales de Misión y Visión proporcionadas
+  desde [Nosotros](https://biblioteca.uam.edu.ni/nosotros/), manteniendo el diseño «Entre estantes»
+  y el directorio del equipo.
+- `SiteHeader` organiza la navegación en escritorio y móvil con submenús desplegables accesibles
+  (`Nosotros`: Modelo y reglamento y Nosotros; `Búsqueda`: Bases de datos en acceso abierto,
+  Revistas UAM externo y BiblioDrive; `Repositorio`: Catálogo de tesis y Acervo UAM por gateway
+  protegido) junto a `Boletines`, `Catálogo` (enlace externo identificado a Koha), `Noticias` y
+  `Eventos`. Soporta puntero, clic, `ArrowDown`/`ArrowUp`/`Home`/`End`/`Escape`, cierre al salir
+  y `prefers-reduced-motion`.
+
+### Entre estantes: diseño aprobado de Nosotros
+
+Abrir `http://localhost:3000/biblioteca`. La URL de revisión `/biblioteca/vista-previa`
+redirige a la ruta pública en desarrollo y producción. Se conserva la URL canónica y no
+se incorporaron dependencias. El diseño anterior se archivó localmente en `.runtime`.
+
+Las aperturas y el trazado de Misión siguen el desplazamiento sin bloquearlo. Con movimiento
+reducido o sin soporte para la animación, se muestran la fotografía y el trazado completos.
+El equipo conserva el acceso por teclado y toque. Misión y Visión muestran únicamente
+fragmentos literales señalados y enlaces directos a las declaraciones íntegras de la
+Biblioteca UAM. No sustituir la redacción institucional con paráfrasis. La imagen local del
+equipo coincide con la ficha servida por Biblioteca UAM; los datos corresponden a esa ficha.
+
+### Nosotros: diseño editorial y equipo bibliotecario
+
+`/biblioteca` sigue siendo el destino público de «Nosotros». Mantiene los apartados Misión,
+Visión y Equipo de Biblioteca de la [página original](https://biblioteca.uam.edu.ni/nosotros/).
+En esa entrega Misión y Visión usaban síntesis identificadas; se retiraron en la versión actual.
+Las tres fichas del equipo añaden retratos, correos institucionales y formación publicada,
+además de los cargos y extensiones. Los estudios se presentan según la ficha, no como datos
+vigentes confirmados. El origen de las imágenes figura en el inventario local de activos.
+
+Pasaron `typecheck` y `build`. Se comprobaron índice, fichas desplegables, correos y enfoque
+por teclado a 320, 375, 414, 768 y 1440 px. Sin cambios en otras rutas, autenticación ni push.
+
+El refinamiento posterior conserva los contenidos y cambia la composición: portada panorámica
+con título superpuesto, Misión y Visión abiertas y directorio en filas sin tarjetas. En móvil,
+la imagen se coloca encima del título y las fichas mantienen los enlaces y la formación
+desplegable. Se repitieron las verificaciones de compilación y navegador.
+
+### Vista previa de Modelo y Reglamento
+
+La página pública `/modelo-y-reglamento` ofrece los dos PDF oficiales como libros: portada
+y doble página en escritorio, una página en móvil, navegación por teclado y ampliación.
+La descarga está disponible sin abrir el lector. El enlace a Biblioteca UAM permite
+abrir el original si la vista previa no carga. No se copiaron ni editaron los PDF.
+
+La ruta de PDF admite dos identificadores fijos, valida tipo, firma y tamaño, y devuelve
+503 ante indisponibilidad de la fuente. Los decodificadores de PDF.js se empacan con la
+salida standalone; no requieren cambios a CSP. Pasaron `typecheck`, `build` y la prueba
+focalizada de lectura, zoom, teclado, descargas y recuperación. Solo cambios locales.
+
+### Contenido tomado de las fuentes originales
+
+En los componentes existentes se incorporaron los tres tutoriales del canal UAM vinculados
+en Material bibliográfico, las cinco noticias del archivo, las once infografías mensuales
+y las dos fichas de boletines de 2024 que faltaban. Los siete PDF inequívocos siguen directos.
+BiblioDrive conserva los nombres del original y enlaza carpetas confirmadas de libros y
+guías o las secciones específicas de la fuente. No se copiaron archivos ni se cambiaron
+permisos de Google, Acervo, tesis o suscripciones.
+
+Nosotros muestra los nombres, cargos y extensiones de la ficha pública del equipo. Misión y
+Visión usan fragmentos citados con enlaces directos al texto íntegro, no resúmenes presentados
+como originales. Sus textos largos no aparecen completos en los documentos de tesis locales.
+Zotero y Mendeley recuperan sus destinos publicados. Catálogo de IA y proveedores sin destino
+individual confirmado siguen sin acción inventada. Sin cambios de estructura visual ni push.
+
+Validación: `typecheck` y `build` aprobados; cinco páginas verificadas a 390 px, las once
+infografías respondieron como imágenes y las bases siguen solicitando sesión. La página
+Nosotros no mostró errores de hidratación con movimiento reducido después del ajuste.
+
+### Entrega editorial por fases — lista para revisión local
+
+1. **Destinos y texto:** Catálogo abre la ruta pública de Koha, Reglamento y Modelo abren los PDF
+   que carga el sitio oficial, y las FAQ distinguen la excepción de renovaciones de literatura.
+   Material bibliográfico presenta las siete guías públicas. El buscador identifica su alcance real;
+   Noticias separa archivo institucional de publicaciones locales.
+2. **Navegación y portada:** se retiraron los directorios estáticos de Servicios y Recursos y las
+   pantallas de paso para Catálogo y Revistas. Si se publican registros autorizados, sus listados y
+   detalles siguen disponibles; sin registros las rutas anteriores llevan a Atención y Suscripciones.
+   Se conservan arte, componentes visuales, carrusel, catálogo de tesis y controles de acceso.
+3. **Fuentes:** áreas de acceso abierto con destinos por disciplina; siete boletines con PDF y
+   períodos identificados; BiblioDrive con la carpeta pública comprobada y el enlace oficial para
+   el resto; acceso al archivo real de noticias y a la agenda real. No se duplicaron formularios
+   ni se inventaron fechas, integrantes del equipo o destinos.
+
+`typecheck` y `build` aprobados en secuencia. Diez comprobaciones de navegador aprobadas
+en escritorio y móvil, más verificación focalizada de documentos, rutas antiguas, respuesta
+400 a consultas inválidas y protección de bases y Acervo sin sesión. El enlace de salto
+permanece oculto hasta el foco también con movimiento reducido.
+
+Para revisión de Biblioteca quedan los textos completos de Nosotros y su equipo vigente, el período
+de los boletines restantes, formularios de atención sin destino confirmado, permisos de Drive e
+inventario vigente y accesos de cada suscripción. No se publicaron tesis ficticias ni se cambió su
+visibilidad local. Backoffice, datos y permisos se mantienen sin cambios. Sin commit ni push.
+
+Auditoría editorial solicitada tras la revisión de Dirección: consultar
+[AUDITORIA_CONTENIDO_INSTITUCIONAL.md](AUDITORIA_CONTENIDO_INSTITUCIONAL.md).
+Contiene 45 hallazgos. La ampliación cubre 28 patrones de página local fuera del backoffice,
+64 fichas de tesis de muestra, 32 rutas HTML del sitio original y un inventario de 114 URL
+HTTP contrastadas. Se verificó el acceso local con y sin permiso. Se confirmó el 403 del destino
+local de catálogo, el enlace obsoleto al reglamento, la excepción de renovaciones de literatura
+y la existencia del archivo original de noticias. Revisar límites y resultados en el informe.
+Propone retirar páginas añadidas sin aprobación, corregir Material bibliográfico y las promesas
+del buscador, recuperar documentos/destinos específicos y ratificar textos institucionales.
+No se modificaron aplicación, datos, autenticación ni infraestructura durante esta auditoría;
+no se hicieron commit/push ni pruebas de compilación en esa etapa. La entrega posterior de arriba
+identifica las correcciones implementadas y lo que sigue pendiente.
+El backoffice queda pospuesto por solicitud del responsable. Preservar los ajustes locales de
+tesis descritos abajo. La etiqueta histórica «verificado» no equivale a aprobación editorial;
+el inventario, FAQ y contenidos deben ratificarse con Biblioteca según los hallazgos.
+
+El usuario rechazó la propuesta intermedia de tarjetas: conservar exactamente el diseño
+anterior de libro, listado y ficha. Solo cambiar color por facultad y agregar su símbolo junto
+a «TESIS». No reinterpretar esta solicitud como autorización para otro rediseño.
+Último ajuste explícito: en el libro grande del detalle, el logo es un sello de 92–128 px
+alineado al margen izquierdo (32 px), con marco blanco y centrado vertical. Se separa del
+texto vertical «TESIS». Las miniaturas mantienen su logo de 18 px junto a la etiqueta.
+Typecheck/build y revisión de dos facultades a 1440/390/320 px aprobados para este ajuste.
+Solicitud posterior: ya no existe un fondo fijo ni tamaño especial en la primera tesis.
+Todas las filas se resaltan al pasar el mouse o recibir foco de teclado, con un tono claro
+de su facultad. Se mantienen la forma de libro, logo junto a TESIS y disposición del listado.
+Se muestran ocho resultados por página, con navegación numerada y límites deshabilitados.
+Los filtros reinician la página; navegar devuelve foco y scroll al encabezado. La paginación
+es local sobre la respuesta actual, no paginación de base de datos: debe trasladarse a API
+antes de habilitar miles de tesis reales. No se tocaron autenticación ni autorizaciones.
+Seis símbolos SVG derivados de los PNG proporcionados en facultades_logos, originales intactos;
+activos en apps/web/public/images/facultades, mapeo en lib/faculty-identity.ts. No se reescriben
+metadatos ni se atribuye una facultad desde la carrera. El responsable confirmó que
+Humanidades/Comunicación comparte el símbolo «marketing». Los SVG son derivados
+de interfaz y pueden sustituirse por maestros oficiales sin cambiar las fichas ni sus datos.
+La cubierta sigue siendo la ilustración anterior de la ficha, no la portada real del PDF.
+Home y controles de acceso intactos; la propuesta rechazada no se subió a GitHub.
+Verificado en Edge: libros conservados, hover/foco en distintas filas sin cambios de tamaño,
+64 fichas recorridas una vez, filtros, límite, vacío y controles a 390/320 px, sin errores JS.
 
 Primera entrega del inventario solicitada por el usuario: interfaz local autenticada en
 http://localhost:3000/gestion/tesis. Incluye tabla, filtros, ficha lateral, resumen enlazado y

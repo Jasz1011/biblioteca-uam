@@ -1,0 +1,694 @@
+/* finesse · register=brand · A=UAM-white+teal · B=wide-masthead/rhythm-of-verbs
+ * C=triptych+open-sequence+contact-desk · D=scroll-aperture+draw-line+tabs · E=architectural-light
+ * SOUL=8 SPECTACLE=6 DENSITY=5 */
+.page {
+  --preview-paper: #fbfdfb;
+  --preview-ink: #133336;
+  --preview-muted: #385658;
+  --preview-accent: #00616a;
+  --preview-signal: #087f85;
+  --preview-wash: #e8f4f1;
+  --preview-line: rgb(16 82 86 / 0.23);
+  --preview-ease: cubic-bezier(0.2, 0.67, 0.26, 1);
+  --preview-portraits: url("/images/uam-library/equipo-biblioteca.jpg");
+  background: var(--preview-paper);
+  color: var(--preview-ink);
+}
+
+.page :is(a, button, [role="tabpanel"]):focus-visible {
+  outline: 2px solid var(--preview-accent);
+  outline-offset: 3px;
+}
+
+.chapterIndex,
+.related,
+.teamHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.breadcrumb {
+  display: flex;
+  min-height: 3.45rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.58rem;
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--preview-line);
+  color: var(--preview-muted);
+  font-size: 0.78rem;
+}
+
+.breadcrumb a,
+.chapterIndex a,
+.source,
+.related a,
+.profileContact a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.53rem;
+  color: var(--preview-accent);
+  font-weight: 720;
+  text-decoration: none;
+  text-underline-offset: 0.25em;
+}
+
+.chapterIndex svg,
+.source svg,
+.related svg,
+.tabArrow,
+.profileContact svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  stroke-width: 1.65;
+}
+
+.breadcrumb a,
+.chapterIndex a:hover,
+.related a:hover,
+.source,
+.profileContact a {
+  text-decoration: underline;
+}
+
+.masthead {
+  padding-block: clamp(1.65rem, 4vw, 3.9rem) clamp(1.35rem, 3.2vw, 2.65rem);
+}
+
+.masthead > p {
+  max-width: max-content;
+  margin: 0 0 0.84rem;
+  padding-top: 0.62rem;
+  border-top: 2px solid var(--preview-signal);
+  color: var(--preview-accent);
+  font-size: 0.81rem;
+  font-weight: 740;
+}
+
+.masthead h1,
+.missionCopy h2,
+.visionCopy h2,
+.teamHeading h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--preview-accent);
+  font-family: var(--font-display), sans-serif;
+  font-weight: 765;
+  letter-spacing: -0.062em;
+  line-height: 0.96;
+  overflow-wrap: anywhere;
+}
+
+.masthead h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.34em 0.35em;
+  font-size: clamp(2.85rem, 8.3vw, 7.6rem);
+}
+
+.masthead h1 span {
+  color: var(--preview-ink);
+  font-size: 0.44em;
+  font-weight: 630;
+  letter-spacing: -0.052em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.entrance,
+.visionPhoto {
+  margin: 0;
+}
+
+.entrancePhoto {
+  position: relative;
+  height: clamp(16rem, 39vw, 32rem);
+  overflow: hidden;
+  border-radius: 0.2rem 1.45rem 0.2rem 0.2rem;
+  background: var(--preview-wash);
+}
+
+.entrancePhoto img,
+.visionPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.entrancePhoto img {
+  object-position: 50% 44%;
+}
+
+.aperture {
+  position: absolute;
+  inset-block: 0;
+  left: 30.6%;
+  width: clamp(0.62rem, 2.45vw, 2.15rem);
+  background: var(--preview-paper);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) scaleX(0);
+}
+
+.aperture[data-aperture="two"] {
+  left: 69.4%;
+}
+
+.entrance figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.56rem;
+  margin-block: 0.57rem 1.28rem;
+  color: var(--preview-muted);
+  font-size: 0.78rem;
+}
+
+.entrance figcaption::before {
+  width: 1.2rem;
+  height: 1px;
+  flex: none;
+  background: var(--preview-signal);
+  content: "";
+}
+
+.chapterIndex {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 0.82fr) minmax(0, 1.36fr);
+  gap: clamp(0.52rem, 2.8vw, 2.32rem);
+  border-block: 1px solid var(--preview-line);
+}
+
+.chapterIndex a {
+  min-width: 0;
+  min-height: 58px;
+  justify-content: space-between;
+  gap: 0.28rem;
+  padding-inline: 0.16rem;
+  font-size: clamp(0.75rem, 1.45vw, 0.97rem);
+  white-space: nowrap;
+}
+
+.chapterIndex a:focus-visible {
+  outline-offset: -3px;
+}
+
+.page :is(.mission, .vision, .team) {
+  scroll-margin-top: 6.6rem;
+}
+
+.mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.84fr);
+  align-items: center;
+  gap: clamp(1.65rem, 7vw, 7.15rem);
+  padding-block: clamp(3.1rem, 8vw, 7.8rem);
+}
+
+.missionCopy h2,
+.visionCopy h2,
+.teamHeading h2 {
+  font-size: clamp(2.7rem, 5.3vw, 5.4rem);
+}
+
+.missionCopy p,
+.visionCopy p {
+  max-width: 54ch;
+  margin: 1.34rem 0 0;
+  color: var(--preview-muted);
+  font-size: clamp(1.05rem, 1.56vw, 1.22rem);
+  line-height: 1.64;
+  text-wrap: pretty;
+}
+
+.source {
+  font-size: 0.84rem;
+}
+
+.source:hover,
+.profileContact a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.missionTrack {
+  position: relative;
+  min-width: 0;
+  padding-inline-start: clamp(2.9rem, 7vw, 6.4rem);
+}
+
+.trackLine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(2.2rem, 5.5vw, 4.65rem);
+  height: 100%;
+  overflow: visible;
+}
+
+.trackLine path {
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.trackBase {
+  stroke: var(--preview-line);
+  stroke-width: 1.3;
+}
+
+.trackInk {
+  stroke: var(--preview-signal);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.trackLine ellipse {
+  fill: var(--preview-paper);
+  stroke: var(--preview-accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.trackWords {
+  display: grid;
+  min-height: clamp(12.5rem, 25vw, 19rem);
+  grid-template-rows: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trackWords li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border-bottom: 1px solid var(--preview-line);
+  color: var(--preview-accent);
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.75rem, 4.1vw, 4.35rem);
+  font-weight: 670;
+  letter-spacing: -0.065em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.trackWords li:first-child {
+  border-top: 1px solid var(--preview-line);
+}
+
+.vision {
+  padding-block-end: clamp(2.35rem, 6vw, 5.2rem);
+  background: linear-gradient(to bottom, transparent 0 7rem, var(--preview-wash) 7rem);
+}
+
+.visionPhoto {
+  position: relative;
+  height: clamp(12rem, 33vw, 29.5rem);
+  overflow: hidden;
+  border-radius: 1.4rem 0.2rem 0.2rem 0.2rem;
+  background: var(--preview-wash);
+}
+
+.visionPhoto img {
+  object-position: 50% 34%;
+}
+
+.visionCopy {
+  display: grid;
+  grid-template-columns: minmax(0, 0.64fr) minmax(0, 1.36fr);
+  align-items: start;
+  gap: clamp(1.2rem, 4.7vw, 4.15rem);
+  padding-block: clamp(1.85rem, 4.4vw, 3.65rem) 0.5rem;
+}
+
+.visionCopy p {
+  margin-top: 0;
+}
+
+.team {
+  padding-block: clamp(2.85rem, 7vw, 6.2rem) clamp(2.8rem, 5.7vw, 5.3rem);
+}
+
+.teamHeading {
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem 1.5rem;
+  margin-bottom: clamp(1.5rem, 3.3vw, 3rem);
+}
+
+.teamHeading h2 {
+  font-size: clamp(2.55rem, 5.1vw, 4.85rem);
+  text-wrap: balance;
+}
+
+.teamDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(1.25rem, 4.2vw, 3.8rem);
+  align-items: start;
+}
+
+.roster {
+  border-top: 1px solid var(--preview-line);
+}
+
+.profileTab {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.55rem, 1.55vw, 1.3rem);
+  padding: 0.77rem clamp(0.46rem, 1.22vw, 1rem);
+  border: 0;
+  border-bottom: 1px solid var(--preview-line);
+  background: transparent;
+  color: var(--preview-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms var(--preview-ease);
+}
+
+.profileTab:hover,
+.profileTab[aria-selected="true"] {
+  background: var(--preview-wash);
+}
+
+.profileTab[aria-selected="true"] {
+  box-shadow: inset 3px 0 0 var(--preview-accent);
+}
+
+.profileTab:focus-visible {
+  outline-offset: -4px !important;
+}
+
+.portrait {
+  display: block;
+  width: clamp(2.75rem, 4.65vw, 3.9rem);
+  aspect-ratio: 1;
+  flex: none;
+  border: 1px solid var(--preview-line);
+  border-radius: 50%;
+  background-color: var(--preview-wash);
+  background-image: var(--preview-portraits);
+  background-position: 51.77% 25.23%;
+  background-size: 830.1% auto;
+}
+
+.portrait[data-person="mayerling"] {
+  background-position: 30.26% 64.75%;
+}
+
+.portrait[data-person="lesli"] {
+  background-position: 74.45% 64.75%;
+}
+
+.tabName {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+  line-height: 1.2;
+}
+
+.tabName strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(0.99rem, 1.42vw, 1.27rem);
+  font-weight: 710;
+  letter-spacing: -0.029em;
+  overflow-wrap: anywhere;
+}
+
+.tabName span {
+  color: var(--preview-muted);
+  font-size: 0.83rem;
+}
+
+.tabArrow {
+  color: var(--preview-accent);
+  opacity: 0.65;
+  transition: transform 180ms var(--preview-ease);
+}
+
+.profileTab[aria-selected="true"] .tabArrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.profile {
+  min-width: 0;
+  min-height: 21rem;
+  padding: clamp(1.1rem, 3.3vw, 2.75rem);
+  border: 1px solid var(--preview-line);
+  border-top: 3px solid var(--preview-accent);
+  border-radius: 0 0 0.45rem 0.45rem;
+  background: var(--preview-wash);
+}
+
+.profile[hidden] {
+  display: none;
+}
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.7rem, 2vw, 1.55rem);
+}
+
+.profileHeader .portrait {
+  width: clamp(3.5rem, 7.3vw, 5.85rem);
+}
+
+.profile h3,
+.formation h4 {
+  margin: 0;
+  color: var(--preview-accent);
+}
+
+.profile h3 {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.38rem, 2.8vw, 2.5rem);
+  font-weight: 730;
+  letter-spacing: -0.048em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.profileHeader p {
+  margin: 0.4rem 0 0;
+  color: var(--preview-muted);
+  font-size: 0.93rem;
+}
+
+.profileContact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(0.75rem, 2vw, 1.5rem);
+  margin-block: 1rem;
+  color: var(--preview-muted);
+  font-size: 0.88rem;
+  font-style: normal;
+}
+
+.profileContact a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.profileContact span {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.formation {
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--preview-line);
+}
+
+.formation h4 {
+  font-size: 0.91rem;
+  font-weight: 760;
+}
+
+.formation p {
+  margin: 0.5rem 0 0;
+  color: var(--preview-muted);
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.related {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 clamp(1rem, 3.5vw, 2.5rem);
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--preview-line);
+  font-size: 0.86rem;
+}
+
+@supports (animation-timeline: scroll()) and (animation-range: 0px 220px) {
+  @media (prefers-reduced-motion: no-preference) {
+    .aperture {
+      animation: open-aisle 1s linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 240px;
+    }
+
+    .aperture[data-aperture="two"] {
+      animation-range: 22px 282px;
+    }
+
+    .missionTrack {
+      view-timeline-name: --read-mission;
+      view-timeline-axis: block;
+    }
+
+    .trackInk {
+      animation: draw-route 1s linear both;
+      animation-timeline: --read-mission;
+      animation-range: entry 12% cover 52%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile:not([hidden]) {
+    animation: desk-entry 270ms var(--preview-ease) both;
+  }
+}
+
+@keyframes open-aisle {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0);
+  }
+}
+
+@keyframes draw-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes desk-entry {
+  from {
+    opacity: 0.59;
+    transform: translateX(0.45rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 800px) {
+  .masthead h1 {
+    display: block;
+    font-size: clamp(2.85rem, 10vw, 5.2rem);
+  }
+
+  .masthead h1 span {
+    display: block;
+    margin-top: 0.38em;
+  }
+
+  .mission {
+    gap: clamp(1rem, 4vw, 2.7rem);
+  }
+
+  .teamDesk {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  }
+
+  .profileHeader {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .entrancePhoto {
+    height: clamp(12.5rem, 62vw, 23rem);
+    border-top-right-radius: 0.92rem;
+  }
+
+  .chapterIndex {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 1.6fr);
+  }
+
+  .chapterIndex a {
+    min-height: 46px;
+  }
+
+  .mission,
+  .visionCopy,
+  .teamDesk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .missionTrack {
+    max-width: 29rem;
+    margin-top: 0.75rem;
+  }
+
+  .trackWords {
+    min-height: 10.6rem;
+  }
+
+  .trackWords li {
+    font-size: clamp(1.7rem, 6vw, 2.55rem);
+  }
+
+  .visionPhoto {
+    height: clamp(12rem, 55vw, 22rem);
+    border-top-left-radius: 0.9rem;
+  }
+
+  .visionCopy {
+    gap: 0.86rem;
+  }
+
+  .profileTab {
+    min-height: 66px;
+  }
+
+  .profileTab[aria-selected="true"] .tabArrow {
+    transform: rotate(90deg);
+  }
+
+  .profile {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 390px) {
+  .chapterIndex svg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profileTab,
+  .tabArrow {
+    transition: none;
+  }
+}

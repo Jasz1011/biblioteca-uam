@@ -13,9 +13,9 @@
 
 | Superficie                                                  | Regla                                                                   |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Portal, búsqueda, fichas y metadatos públicos               | Sin login; solo publicados y no seeds                                   |
+| Portal, búsqueda, fichas, metadatos públicos y Acervo UAM   | Sin login; solo publicados y no seeds                                   |
 | Perfil                                                      | Sesión comprobada con la API; solo datos propios confirmados por el IdP |
-| Bases suscritas, salida al repositorio y documento de tesis | Sesión y permiso API portal:access                                      |
+| Bases suscritas y documento PDF de tesis en R2              | Sesión y permiso API portal:access                                      |
 | Recurso digital PUBLIC                                      | Destino público directo                                                 |
 | Recurso digital INSTITUTIONAL                               | Destino omitido en API pública; resolución API autorizada               |
 | Cierre de sesión                                            | POST de mismo origen, revocación en Redis y salida hacia el IdP         |

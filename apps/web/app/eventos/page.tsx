@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ErrorState } from "@biblioteca-uam/ui";
 import { EmptyShelf, Gateway, LinkLedger, PageSection, PageShell } from "@/components/page-shell";
 import { apiData } from "@/lib/api";
-import { communitySectionLinks, officialLibraryUrl, trainingFormUrl } from "@/lib/official-content";
+import { communitySectionLinks, officialCalendarUrl } from "@/lib/official-content";
 import type { LibraryEvent } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -21,26 +21,23 @@ const eventDateFormatter = new Intl.DateTimeFormat("es-NI", {
 
 function EmptyEvents() {
   return (
-    <>
-      <EmptyShelf title="No hay eventos oficiales publicados">
-        La agenda aparecerá aquí cuando la Biblioteca publique una actividad confirmada.
-      </EmptyShelf>
-      <Gateway
-        eyebrow="Formación de usuarios"
-        title="Capacitaciones y talleres"
-        description="La Biblioteca recibe solicitudes de capacitación sobre bases de datos por suscripción, Normas APA y gestores bibliográficos."
-        primary={{
-          label: "Solicitar una capacitación",
-          href: trainingFormUrl,
-          external: true
-        }}
-        secondary={{
-          label: "Visitar Biblioteca UAM",
-          href: officialLibraryUrl,
-          external: true
-        }}
-      />
-    </>
+    <EmptyShelf title="No hay eventos cargados en este portal">
+      Consultá el calendario en Biblioteca UAM.
+    </EmptyShelf>
+  );
+}
+
+function CalendarSource() {
+  return (
+    <Gateway
+      title="Calendario de Biblioteca UAM"
+      description="Agenda publicada en el sitio de la Biblioteca."
+      primary={{
+        label: "Abrir calendario en Biblioteca UAM",
+        href: officialCalendarUrl,
+        external: true
+      }}
+    />
   );
 }
 
@@ -51,20 +48,15 @@ export default async function EventsPage() {
 
     return (
       <PageShell
-        eyebrow="Agenda"
         title="Eventos de la Biblioteca"
-        description="Actividades, talleres e inducciones publicados por el equipo de Biblioteca."
+        description="Agenda de la Biblioteca Pablo Antonio Cuadra."
         sectionLinks={communitySectionLinks}
         variant="directory"
       >
         {publishedEvents.length ? (
-          <PageSection
-            eyebrow="Programación confirmada"
-            title="Próximas actividades"
-            description="Fecha, lugar y detalles publicados por Biblioteca."
-          >
+          <PageSection title="Eventos publicados">
             <LinkLedger
-              label="Próximos eventos de Biblioteca"
+              label="Eventos de Biblioteca"
               items={publishedEvents.map((item) => ({
                 meta: eventDateFormatter.format(new Date(item.startsAt)),
                 title: item.title,
@@ -77,18 +69,22 @@ export default async function EventsPage() {
         ) : (
           <EmptyEvents />
         )}
+        <CalendarSource />
       </PageShell>
     );
   } catch {
     return (
       <PageShell
-        eyebrow="Agenda"
         title="Eventos de la Biblioteca"
-        description="Actividades, talleres e inducciones publicados por el equipo de Biblioteca."
+        description="Agenda de la Biblioteca Pablo Antonio Cuadra."
         sectionLinks={communitySectionLinks}
         variant="directory"
       >
-        <ErrorState>No fue posible obtener la agenda.</ErrorState>
+        <ErrorState>
+          No pudimos cargar los eventos del portal. Consultá el calendario de Biblioteca UAM o volvé
+          a cargar esta página.
+        </ErrorState>
+        <CalendarSource />
       </PageShell>
     );
   }

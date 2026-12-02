@@ -1,4 +1,14 @@
-import { Controller, Get, Inject, Module, NotFoundException, Param, Query } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Inject,
+  Module,
+  NotFoundException,
+  Param,
+  Query,
+  ValidationPipe,
+  type Type
+} from "@nestjs/common";
 import { ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import {
@@ -53,40 +63,64 @@ class PaginationQueryDto {
   pageSize = 12;
 }
 
-const approvedPublicDirectory = [
+// The development transpiler need not emit parameter type metadata.
+function validateAs(expectedType: Type<unknown>) {
+  return new ValidationPipe({
+    expectedType,
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true
+  });
+}
+
+const portalDirectory = [
   {
     id: "page-biblioteca",
     type: "página",
     title: "Biblioteca Pablo Antonio Cuadra",
-    description: "Información, misión, visión y acompañamiento de la Biblioteca UAM.",
+    description: "Información sobre la Biblioteca UAM, misión, visión y equipo.",
     href: "/biblioteca"
   },
   {
-    id: "services-directory",
+    id: "library-help",
     type: "servicios",
-    title: "Servicios de la Biblioteca",
-    description: "Préstamo, espacios, asesorías, capacitaciones y acompañamiento académico.",
-    href: "/servicios"
+    title: "Atención de Biblioteca",
+    description: "Horario, reserva de sala, asesorías y sugerencias bibliográficas.",
+    href: "/#atencion"
   },
   {
-    id: "resources-directory",
+    id: "subscriptions",
     type: "recursos",
-    title: "Recursos digitales",
-    description: "Catálogo, repositorio, revistas y bases de datos académicas.",
-    href: "/recursos"
+    title: "Bases de datos por suscripción",
+    description: "Accesos por suscripción de la Biblioteca UAM.",
+    href: "/#bases-de-datos"
+  },
+  {
+    id: "open-access",
+    type: "recursos",
+    title: "Bases de datos en acceso abierto",
+    description: "Directorio por área de conocimiento.",
+    href: "/busqueda"
+  },
+  {
+    id: "guides",
+    type: "página",
+    title: "Material bibliográfico",
+    description: "Guías de usuario y tutoriales de Biblioteca UAM.",
+    href: "/material-bibliografico"
   },
   {
     id: "theses-directory",
-    type: "tesis",
-    title: "Tesis y producción académica",
-    description: "Acceso identificado al Repositorio Institucional UAM.",
-    href: "/tesis"
+    type: "bibliouam",
+    title: "BiblioUAM",
+    description: "Catálogo digital y fichas de tesis del portal (antes BiblioDrive).",
+    href: "/bibliouam"
   },
   {
     id: "news-directory",
     type: "noticias",
     title: "Noticias de la Biblioteca",
-    description: "Historias y publicaciones públicas verificadas de la comunidad UAM.",
+    description: "Noticias y archivo de la Biblioteca UAM.",
     href: "/noticias"
   },
   {
@@ -123,7 +157,7 @@ export class PublicContentController {
 
   @Get("content/pages/:slug")
   @ApiOperation({ summary: "Página editorial publicada" })
-  async page(@Param() { slug }: SlugParamDto) {
+  async page(@Param(validateAs(SlugParamDto)) { slug }: SlugParamDto) {
     const page = await this.prisma.contentPage.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -142,7 +176,7 @@ export class PublicContentController {
   }
 
   @Get("services/:slug")
-  async service(@Param() { slug }: SlugParamDto) {
+  async service(@Param(validateAs(SlugParamDto)) { slug }: SlugParamDto) {
     const service = await this.prisma.libraryService.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -165,7 +199,9 @@ export class PublicContentController {
   }
 
   @Get("resources/:slug")
-  async resource(@Param() { slug }: SlugParamDto): Promise<{ data: DigitalResource }> {
+  async resource(
+    @Param(validateAs(SlugParamDto)) { slug }: SlugParamDto
+  ): Promise<{ data: DigitalResource }> {
     const resource = await this.prisma.digitalResource.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -181,7 +217,7 @@ export class PublicContentController {
   @Get("news")
   @ApiQuery({ name: "page", required: false })
   @ApiQuery({ name: "pageSize", required: false })
-  async news(@Query() query: PaginationQueryDto) {
+  async news(@Query(validateAs(PaginationQueryDto)) query: PaginationQueryDto) {
     const { page, pageSize, skip } = pagination(query);
     const where = { status: "PUBLISHED" as const, isDevelopmentSeed: false };
     const [data, total] = await Promise.all([
@@ -198,7 +234,7 @@ export class PublicContentController {
   }
 
   @Get("news/:slug")
-  async newsArticle(@Param() { slug }: SlugParamDto) {
+  async newsArticle(@Param(validateAs(SlugParamDto)) { slug }: SlugParamDto) {
     const article = await this.prisma.newsArticle.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false },
       include: { category: true }
@@ -218,7 +254,7 @@ export class PublicContentController {
   }
 
   @Get("events/:slug")
-  async event(@Param() { slug }: SlugParamDto) {
+  async event(@Param(validateAs(SlugParamDto)) { slug }: SlugParamDto) {
     const event = await this.prisma.event.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -237,7 +273,7 @@ export class PublicContentController {
   }
 
   @Get("theses")
-  async theses(@Query() query: OptionalSearchQueryDto) {
+  async theses(@Query(validateAs(OptionalSearchQueryDto)) query: OptionalSearchQueryDto) {
     const q = query.q;
     return {
       data: (
@@ -262,7 +298,7 @@ export class PublicContentController {
   }
 
   @Get("theses/:slug")
-  async thesis(@Param() { slug }: SlugParamDto) {
+  async thesis(@Param(validateAs(SlugParamDto)) { slug }: SlugParamDto) {
     const thesis = await this.prisma.thesisReference.findFirst({
       where: { slug, status: "PUBLISHED", isDevelopmentSeed: false }
     });
@@ -272,7 +308,7 @@ export class PublicContentController {
 
   @Get("search")
   @ApiOperation({ summary: "Búsqueda en todo el contenido público publicado" })
-  async search(@Query() query: SearchQueryDto) {
+  async search(@Query(validateAs(SearchQueryDto)) query: SearchQueryDto) {
     const q = query.q;
     const normalizedQuery = normalizedSearchText(q);
     const [pages, news, events, services, resources, theses, faq] = await Promise.all([
@@ -396,10 +432,10 @@ export class PublicContentController {
       })),
       ...theses.map((item: { id: string; title: string; abstract: string; slug: string }) => ({
         id: item.id,
-        type: "tesis",
+        type: "bibliouam",
         title: item.title,
         description: item.abstract,
-        href: `/tesis/${item.slug}`
+        href: `/bibliouam/${item.slug}`
       })),
       ...faq.map((item) => ({
         id: item.id,
@@ -409,7 +445,7 @@ export class PublicContentController {
         href: `/preguntas-frecuentes#faq-${item.id}`
       }))
     ];
-    const directoryResults = approvedPublicDirectory.filter((item) =>
+    const directoryResults = portalDirectory.filter((item) =>
       normalizedSearchText(`${item.title} ${item.description} ${item.type}`).includes(
         normalizedQuery
       )

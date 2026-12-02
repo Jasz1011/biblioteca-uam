@@ -1,73 +1,46 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import { Article, Gateway, PageNote, PageShell, type PageImage } from "@/components/page-shell";
+import { Article, Gateway, PageShell } from "@/components/page-shell";
 import { apiData } from "@/lib/api";
-import { serviceDetails, serviceSectionLinks } from "@/lib/official-content";
+import { librarySectionLinks } from "@/lib/official-content";
 import type { Service } from "@/lib/types";
-
-type ServiceSlug = keyof typeof serviceDetails;
 
 export const dynamic = "force-dynamic";
 
-type ServiceView = {
-  name: string;
-  summary: string;
-  body: string;
-  eyebrow: string;
-  image?: PageImage;
-  highlights?: readonly string[];
-  steps?: readonly string[];
-  actionLabel: string;
-  actionUrl: string;
-  actionExternal: boolean;
-};
+const getPublishedService = cache(async (slug: string) => {
+  const service = await apiData<Service>(`/services/${encodeURIComponent(slug)}`).catch(() => null);
+  return service?.isDevelopmentSeed ? null : service;
+});
 
-const fetchService = cache((slug: string) =>
-  apiData<Service>(`/services/${encodeURIComponent(slug)}`)
-);
+const previousDestinations = new Map([
+  ["formacion-de-usuarios", "/capacitaciones-y-talleres"],
+  ["asesoria-bibliografica", "/#atencion"],
+  ["reserva-de-espacios", "/#atencion"]
+]);
 
-function externalDestination(value: string): boolean {
+function serviceLink(service: Service) {
+  const destination = service.actionUrl;
+  if (
+    destination?.startsWith("/") &&
+    !destination.startsWith("//") &&
+    !destination.includes("\\")
+  ) {
+    return { label: service.actionLabel ?? "Abrir servicio", href: destination };
+  }
   try {
-    return new URL(value).protocol === "https:";
+    const url = new URL(destination ?? "");
+    if (url.protocol === "https:" && !url.username && !url.password) {
+      return {
+        label: service.actionLabel ?? `Abrir ${url.hostname}`,
+        href: url.href,
+        external: true
+      };
+    }
   } catch {
-    return false;
+    // Contacto is the fallback when no valid published destination is available.
   }
-}
-
-async function findService(slug: string): Promise<ServiceView | null> {
-  if (Object.prototype.hasOwnProperty.call(serviceDetails, slug)) {
-    const service = serviceDetails[slug as ServiceSlug];
-    return {
-      name: service.name,
-      summary: service.summary,
-      body: service.body,
-      eyebrow: service.eyebrow,
-      ...(service.image ? { image: service.image } : {}),
-      ...("highlights" in service ? { highlights: service.highlights } : {}),
-      ...("steps" in service ? { steps: service.steps } : {}),
-      actionLabel: service.actionLabel,
-      actionUrl: service.actionUrl,
-      actionExternal: service.actionExternal
-    };
-  }
-
-  const service = await fetchService(slug).catch(() => null);
-  if (!service || service.isDevelopmentSeed) return null;
-  const actionUrl = service.actionUrl ?? "/contacto";
-  return {
-    name: service.name,
-    summary: service.summary,
-    body: service.body,
-    eyebrow: service.audience,
-    actionLabel: service.actionLabel ?? "Contactá a la Biblioteca",
-    actionUrl,
-    actionExternal: externalDestination(actionUrl)
-  };
-}
-
-export function generateStaticParams() {
-  return Object.keys(serviceDetails).map((slug) => ({ slug }));
+  return { label: "Contactar a Biblioteca", href: "/contacto" };
 }
 
 export async function generateMetadata({
@@ -75,76 +48,33 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const service = await findService(slug);
-
-  if (!service) notFound();
-
-  return {
-    title: service.name,
-    description: service.summary,
-    alternates: { canonical: `/servicios/${slug}` }
-  };
+  const service = await getPublishedService((await params).slug);
+  return { title: service?.name ?? "Servicio de Biblioteca" };
 }
 
-export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ServiceDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const service = await findService(slug);
-
-  if (!service) notFound();
-
+  const service = await getPublishedService(slug);
+  if (!service) {
+    const previous = previousDestinations.get(slug);
+    if (previous) redirect(previous);
+    notFound();
+  }
   return (
     <PageShell
-      eyebrow={service.eyebrow}
       title={service.name}
       description={service.summary}
-      {...(service.image ? { image: service.image } : {})}
-      sectionLinks={serviceSectionLinks}
+      sectionLinks={librarySectionLinks}
       variant="article"
     >
       <Article>
-        <h2>Cómo te acompaña la Biblioteca</h2>
         <p>{service.body}</p>
-        {service.highlights?.length ? (
-          <>
-            <h2>Qué podés trabajar</h2>
-            <ul>
-              {service.highlights.map((highlight) => (
-                <li key={highlight}>{highlight}</li>
-              ))}
-            </ul>
-          </>
-        ) : null}
-        {service.steps?.length ? (
-          <>
-            <h2>Pasos publicados para la reserva</h2>
-            <ol>
-              {service.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </>
-        ) : null}
       </Article>
-
       <Gateway
-        eyebrow="Siguiente paso"
-        title={service.actionLabel}
-        description="Usá el canal oficial indicado y el equipo de Biblioteca te orientará sobre los próximos pasos."
-        primary={{
-          label: service.actionLabel,
-          href: service.actionUrl,
-          ...(service.actionExternal ? { external: true } : {})
-        }}
-        secondary={{ label: "Volver a servicios", href: "/servicios" }}
+        title={service.name}
+        description="Canal indicado por la Biblioteca."
+        primary={serviceLink(service)}
       />
-
-      <PageNote title="Atención de Biblioteca">
-        <p>
-          Los requisitos, horarios y disponibilidad se confirman por el canal oficial de cada
-          servicio.
-        </p>
-      </PageNote>
     </PageShell>
   );
 }

@@ -76,7 +76,7 @@ export default async function ProfilePage() {
               La identidad y el permiso de acceso son distintos. El permiso se verifica nuevamente
               al abrir cada recurso protegido.
             </p>
-            <Link href="/recursos">Explorar recursos →</Link>
+            <Link href="/#bases-de-datos">Bases de datos por suscripción →</Link>
             <form action="/api/auth/logout" method="post">
               <button type="submit">Cerrar sesión</button>
             </form>

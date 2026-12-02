@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
+import { ErrorState } from "@biblioteca-uam/ui";
 import { Gateway, PageSection, PageShell, QuestionList } from "@/components/page-shell";
 import { apiData } from "@/lib/api";
-import { librarySectionLinks, verifiedFaqs } from "@/lib/official-content";
+import { libraryRulesUrl, librarySectionLinks, verifiedFaqs } from "@/lib/official-content";
 import type { Faq } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Preguntas frecuentes",
-  description: "Respuestas verificadas sobre servicios y recursos de la Biblioteca UAM.",
+  description: "Preguntas sobre los servicios y recursos de la Biblioteca UAM.",
   alternates: { canonical: "/preguntas-frecuentes" }
 };
 
 export default async function FaqPage() {
-  const publishedFaqs = await apiData<Faq[]>("/faq").catch(() => []);
+  const publishedFaqs = await apiData<Faq[]>("/faq").catch(() => null);
   const questions = [
-    ...publishedFaqs
+    ...(publishedFaqs ?? [])
       .filter((item) => !item.isDevelopmentSeed)
       .map((item) => ({ ...item, anchorId: `faq-${item.id}` })),
     ...verifiedFaqs
@@ -25,21 +26,22 @@ export default async function FaqPage() {
   return (
     <PageShell
       eyebrow="Ayuda"
-      title="Respuestas para usar mejor la Biblioteca"
+      title="Preguntas frecuentes"
       description="Consultá información sobre servicios, préstamos, recursos digitales y donaciones."
       sectionLinks={librarySectionLinks}
       variant="directory"
     >
+      {publishedFaqs === null ? (
+        <ErrorState title="No pudimos cargar las preguntas publicadas en el portal">
+          Las consultas de referencia siguen disponibles abajo. Volvé a cargar la página para
+          reintentar.
+        </ErrorState>
+      ) : null}
       {categories.map((category) => {
         const categoryQuestions = questions.filter((item) => item.category === category);
 
         return (
-          <PageSection
-            key={category}
-            eyebrow="Preguntas frecuentes"
-            title={category}
-            description={`${categoryQuestions.length} ${categoryQuestions.length === 1 ? "respuesta disponible" : "respuestas disponibles"}.`}
-          >
+          <PageSection key={category} title={category}>
             <QuestionList label={`Preguntas sobre ${category}`} items={categoryQuestions} />
           </PageSection>
         );
@@ -50,7 +52,11 @@ export default async function FaqPage() {
         title="¿Tu pregunta necesita contexto?"
         description="Contactá al equipo de Biblioteca para recibir orientación sobre tu caso."
         primary={{ label: "Contactá a la Biblioteca", href: "/contacto" }}
-        secondary={{ label: "Explorá los servicios", href: "/servicios" }}
+        secondary={{
+          label: "Reglamento de Biblioteca (PDF, UAM)",
+          href: libraryRulesUrl,
+          external: true
+        }}
       />
     </PageShell>
   );

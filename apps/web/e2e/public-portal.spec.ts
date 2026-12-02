@@ -6,7 +6,7 @@ test("the public home is usable without authentication", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Biblioteca Pablo Antonio Cuadra"
   );
-  await expect(page.getByRole("link", { name: "Buscar en el portal" })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Buscar en el portal" })).toBeVisible();
   await expect(page).not.toHaveURL(/login|keycloak/);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
@@ -22,21 +22,22 @@ test("keyboard users can reach the main content", async ({ page }) => {
 test("the homepage keeps the approved calendar treatment", async ({ page }) => {
   await page.goto("/");
 
-  const calendar = page.locator(".calendar-link-v3");
-  await expect(calendar).toHaveAttribute("href", "/eventos");
-  await expect(calendar.locator(".calendar-link-v3__grid > span")).toHaveCount(20);
-  await expect(calendar.locator(".calendar-link-v3__grid > .is-active")).toHaveCount(2);
-  await expect(calendar.getByText("Calendario de eventos")).toBeVisible();
+  const calendarLink = page.getByRole("link", { name: "Calendario de eventos" });
+  await expect(calendarLink).toHaveAttribute("href", "/eventos");
+  await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mes anterior" })).toBeVisible();
 });
 
 test("the discovery controls work with pointer and keyboard", async ({ page }) => {
   await page.goto("/");
 
   const search = page.getByRole("searchbox");
-  await page.getByRole("button", { name: /recursos digitales/i }).click();
-  await expect(search).toHaveAttribute("placeholder", "Base de datos, revista o colección");
-  await page.keyboard.press("/");
-  await expect(search).toBeFocused();
+  await expect(search).toHaveAttribute("placeholder", "Buscar en el portal");
+  await expect(page.locator(".search-hub form")).toHaveAttribute("action", "/buscar");
+  await expect(async () => {
+    await page.keyboard.press("/");
+    await expect(search).toBeFocused({ timeout: 750 });
+  }).toPass({ timeout: 8_000 });
 
   const scheduleTab = page.getByRole("tab", { name: /horario/i });
   await scheduleTab.focus();
@@ -78,7 +79,7 @@ test("the database carousel exposes verified links and works with pointer and ke
 
   await expect(
     carousel.getByRole("link", { name: "Acceso institucional", exact: true })
-  ).toHaveAttribute("href", "/api/auth/login?returnTo=/recursos");
+  ).toHaveAttribute("href", "/api/auth/login?returnTo=%2F%23bases-de-datos");
 
   const status = carousel.locator(".database-carousel__status strong");
   await expect(carousel).toHaveAttribute("data-autoplay", "true");
@@ -120,14 +121,12 @@ test("the redesigned institutional sections expose verified public content", asy
   const routes = [
     ["/biblioteca", "Biblioteca Pablo Antonio Cuadra"],
     ["/modelo-y-reglamento", "Modelo y reglamento"],
-    ["/servicios", "Servicios para estudiar, investigar y crear"],
-    ["/recursos", "Recursos para cada forma de investigar"],
-    ["/busqueda", "Conocimiento que podés consultar libremente"],
-    ["/material-bibliografico", "Bases de datos para profundizar tu investigación"],
-    ["/bibliodrive", "BiblioDrive"],
+    ["/capacitaciones-y-talleres", "Capacitaciones y talleres"],
+    ["/busqueda", "Bases de datos en acceso abierto"],
+    ["/material-bibliografico", "Material bibliográfico"],
+    ["/bibliouam", "BiblioUAM"],
     ["/boletines-y-estadisticas", "Boletines y estadísticas"],
-    ["/catalogo", "Catálogo bibliográfico"],
-    ["/preguntas-frecuentes", "Respuestas para usar mejor la Biblioteca"]
+    ["/preguntas-frecuentes", "Preguntas frecuentes"]
   ] as const;
 
   for (const [path, heading] of routes) {
@@ -154,7 +153,7 @@ test("representative redesigned sections pass automated accessibility checks", a
 
   for (const path of [
     "/biblioteca",
-    "/servicios",
+    "/capacitaciones-y-talleres",
     "/material-bibliografico",
     "/preguntas-frecuentes"
   ]) {

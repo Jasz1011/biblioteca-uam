@@ -1,5 +1,197 @@
 # Registro de cambios
 
+## 2026-12-02 — Tipografía institucional UAM en el titular de portada
+
+- Se retiraron el estilo cursivo, el degradado de texto y el arco decorativo en `CampusHero`,
+  sustituyéndolos por un bloque tipográfico recto en Montserrat alineado a la identidad visual
+  UAM (`BIENVENIDO A LA` con filetes finos, `Biblioteca UAM` en contraste de tinta profunda y
+  turquesa institucional, y subtítulo `PABLO ANTONIO CUADRA`).
+
+## 2026-12-02 — Rediseño interactivo de Noticias y eventos UAM en portada y `/noticias`
+
+- En la portada (`/`), se reemplazó la caja estática de cuadros vacíos y la lista sin fotos por
+  `HomeNewsEvents`: un calendario mensual real e interactivo (navegación de meses, selección de
+  días, indicador real de hoy en horario de Managua y enlace a `/eventos`) acompañado de una
+  vitrina editorial interactiva con las 5 fotografías reales de las noticias oficiales de
+  Biblioteca UAM y sus enlaces a `uam.edu.ni`.
+- También se renovó `/noticias` con portada editorial, filtro instantáneo, fotografías reales y
+  soporte intacto para publicaciones de API (RF-06).
+
+## 2026-12-02 — Cabecera alineada a los cinco ítems del sitio original
+
+- Se retiraron `Noticias` y `Eventos` de la barra de navegación superior de `SiteHeader` para
+  conservar exactamente los cinco bloques del menú oficial (`Nosotros ▾`, `Búsqueda ▾`,
+  `Boletines y estadísticas`, `Repositorio institucional ↗` y `Catálogo bibliográfico ↗`).
+  Las rutas `/noticias` y `/eventos` permanecen activas y accesibles desde la portada (RF-06/RF-07).
+
+## 2026-12-01 — Acceso público directo a Acervo UAM
+
+- Por confirmación explícita del responsable, los enlaces a **Acervo UAM** (`Repositorio` en
+  cabecera, tarjeta de portada, pie de página y sección inferior de `/bibliouam`) abren
+  directamente `https://acervo.uam.edu.ni/` como destino externo público identificado sin exigir
+  sesión. Las bases por suscripción y los PDFs de tesis en R2 mantienen autenticación OIDC y
+  comprobación API de `portal:access`.
+
+## 2026-12-01 — Rediseño visual e interactivo de Boletines y estadísticas (`/boletines-y-estadisticas`)
+
+- Se incorporaron las 9 portadas oficiales de los boletines bibliográficos (2022–2024), se
+  corrigieron los rótulos de las ediciones de 2024 según sus portadas reales (`II trimestre 2024`
+  con su PDF oficial y `III trimestre 2024` con su portada en archivo) y se indicó el tamaño real
+  de cada PDF antes de abrir el enlace externo.
+- Se integraron localmente las 11 infografías reales de estadísticas (enero–junio 2026 y
+  julio–noviembre 2025) en un pabellón oscuro de exposición con selector por semestre, modo
+  «Exhibición» en coverflow de tres láminas sin scroll atrapado, modo «Mosaico» de afiches,
+  lightbox a pantalla completa con zoom (`100 %`, `145 %`, `190 %`), teclado y descarga directa.
+
+## 2026-12-01 — Unificación de BiblioDrive y Tesis en BiblioUAM (`/bibliouam`)
+
+- Se consolidaron el antiguo apartado de `BiblioDrive` y el catálogo de `Tesis` bajo el nombre
+  unificado **BiblioUAM** en `/bibliouam` y `/bibliouam/[slug]`, conservando exactamente el diseño
+  aprobado de libros por facultad, paginación y control de acceso a documentos sin rediseñar la vista.
+- `/bibliodrive`, `/tesis` y `/tesis/[slug]` redirigen permanentemente a `/bibliouam` (y su ficha
+  correspondiente). Se actualizaron cabecera (dejando exactamente los 2 desplegables `Nosotros` y
+  `Búsqueda` con `BiblioUAM`, y `Repositorio` directo a Acervo UAM), portada, pie, sitemap y
+  búsqueda pública.
+
+## 2026-12-01 — Rediseño interactivo de Bases de datos en acceso abierto (`/busqueda`)
+
+- Se rediseñó `/busqueda` conservando literalmente el texto introductorio oficial y las nueve
+  áreas del conocimiento de `https://biblioteca.uam.edu.ni/busqueda/`, incorporando los 41
+  recursos externos reales con sus 41 logos oficiales locales en `public/images/uam-library/open-access/`
+  y su dominio externo visible (corrigiendo el espacio `%20` en SpringerOpen y Biblioteca Virtual
+  Miguel de Cervantes).
+- Se incorporó un pabellón en turquesa UAM con vitrina cinética de doble carril de logos reales,
+  buscador integrado (atajo `/`), mosaico de las 9 disciplinas con vista previa de logos reales,
+  tarjetas con iluminación reactiva al puntero, cambio rápido entre áreas y vista completa,
+  respetando `prefers-reduced-motion` y WCAG 2.2 AA.
+
+## 2026-12-01 — Submenús desplegables en cabecera y textos completos de Nosotros
+
+- Se incorporaron los textos institucionales íntegros de Misión y Visión en `/biblioteca`,
+  sustituyendo los fragmentos recortados y conservando la composición aprobada de «Entre estantes».
+- Se actualizaron la barra de navegación superior y el menú móvil en `SiteHeader` con submenús
+  desplegables accesibles por puntero, toque y teclado (`Nosotros`, `Búsqueda` y `Repositorio`),
+  además de los accesos directos a `Boletines`, `Catálogo` (destino externo identificado),
+  `Noticias` y `Eventos`.
+
+## 2026-12-01 — Corrección de contenido en Nosotros
+
+- Se retiraron las paráfrasis de Misión y Visión. Ahora aparecen fragmentos literales
+  identificados, con enlaces al texto íntegro de cada declaración en Biblioteca UAM.
+- Se cotejaron los datos del equipo con la ficha publicada y se corrigieron las denominaciones
+  de formación. Sin cambios en la composición ni en las interacciones.
+
+## 2026-12-01 — Entre estantes en la ruta pública de Nosotros
+
+- Se activó el diseño aprobado en `/biblioteca`, con sus animaciones, fotos y fichas del equipo.
+  La URL anterior de la vista previa redirige a la página pública en todos los entornos.
+- Misión y Visión conservan las síntesis identificadas y los enlaces a los textos oficiales.
+  Los párrafos literales quedan pendientes de contar con el material institucional para reutilizar.
+
+## 2026-12-01 — Entre estantes: vista previa de Nosotros
+
+- Vista local separada con apertura fotográfica al desplazarse, lectura visual de Misión,
+  fotografía de Visión y fichas del equipo seleccionables con toque, clic o teclado.
+- La vista comparte los contenidos de `/biblioteca`, no sustituye su diseño y no se indexa.
+  En producción su URL lleva a la página oficial del portal.
+
+## 2026-11-30 — Refinamiento visual de Nosotros
+
+- Portada panorámica con el título superpuesto, Misión y Visión sin tarjetas y directorio
+  en filas con retratos y contacto. Se mantienen los textos, destinos y fichas desplegables.
+- Los cambios se limitan a `/biblioteca` y no añaden dependencias.
+
+## 2026-11-30 — Nosotros: diseño editorial y equipo bibliotecario
+
+- `/biblioteca` combina fotografía institucional, índice de secciones y un directorio con
+  retratos, cargos, correos, extensiones y formación tomada de la ficha pública.
+- Misión y Visión desarrollan las ideas de la página original en síntesis identificadas,
+  con acceso al texto íntegro de cada declaración en Biblioteca UAM.
+- Verificada en escritorio y móvil, con teclado y movimiento reducido. Portal restante intacto.
+
+## 2026-11-30 — Vista previa de Modelo y Reglamento
+
+- `/modelo-y-reglamento` presenta los dos documentos oficiales en una estantería. La vista
+  previa usa los PDF originales, permite hojear, elegir página y ampliar, y conserva la
+  descarga y el enlace a Biblioteca UAM. No requiere sesión. Sin cambios al resto del portal.
+- PDF.js se carga al abrir el lector. Se verificaron las páginas escaneadas del Modelo,
+  la lectura en móvil y escritorio, la descarga y la recuperación ante indisponibilidad.
+
+## 2026-11-30 — Contenido de las fuentes públicas de Biblioteca
+
+- Portada y Noticias comparten las cinco entradas del archivo, con sus destinos originales.
+  Material bibliográfico recupera los tres tutoriales de UAM y los nombres de sus siete guías.
+- Boletines enlaza las once infografías y las nueve fichas. BiblioDrive muestra las secciones
+  de libros y tesis, sin copiar archivos ni conceder permisos sobre Google Drive.
+- Nosotros incorpora datos de la ficha pública del equipo y fragmentos con enlaces a Misión
+  y Visión. Se mantiene la primera presentación de elementos con movimiento reducido sin
+  discrepancias de hidratación. No se rediseñó la web ni se tocaron los accesos de Tesis y bases.
+
+## 2026-11-30 — Fidelidad editorial en tres entregables locales
+
+- Destinos correctos para catálogo, modelo y reglamento; excepción de renovación de literatura
+  según el reglamento; siete guías originales en Material bibliográfico.
+- Portada y navegación sin directorios estáticos redundantes, lemas promocionales ni marcas
+  de fechas sin datos. Bases por suscripción y Tesis conservan diseño y protección. Acervo UAM
+  se identifica por separado. Se retiraron seis archivos de las experiencias obsoletas.
+- Áreas y documentos contrastados en Acceso abierto, Boletines y BiblioDrive; fuentes originales
+  para Noticias, Eventos y Nosotros. Los destinos no confirmados quedan pendientes de Biblioteca.
+- Validación explícita de DTO públicos en desarrollo y compilación; estados distintos para
+  sección vacía e indisponible. Sin cambios de esquema, datos, R2, OIDC o backoffice.
+
+## 2026-11-30 — Auditoría de fidelidad institucional
+
+- Informe con 45 hallazgos, prioridades, fuentes y matriz de rutas:
+  `AUDITORIA_CONTENIDO_INSTITUCIONAL.md`. Distingue páginas añadidas, contenido real alterado,
+  destinos incompletos y funciones nuevas requeridas por la tesis.
+- Revisión ampliada a los 28 patrones de página fuera del backoffice, 64 fichas de muestra,
+  32 rutas del sitio original y 114 URL principales. Confirmados destino incorrecto de catálogo,
+  enlace antiguo al reglamento, discrepancia de FAQ y fallos de búsqueda/noticias.
+- Comprobados el inicio OIDC local, la denegación sin permiso, el retorno al recurso y la
+  descarga firmada del PDF común de muestra. No acredita integración institucional.
+- Correcciones y retiradas propuestas, no ejecutadas. Sin cambios de diseño, código, datos,
+  autenticación o infraestructura. Backoffice pospuesto; ajustes previos de tesis preservados.
+- Comprobaciones de lectura en navegador y endpoints públicos; sin typecheck/build ni suites
+  por tratarse de auditoría documental. Sin commit ni push.
+
+## 2026-11-30 — Sello de facultad en el detalle de tesis
+
+- Solo en el libro de la ficha: símbolo ampliado de 48 px a 92–128 px, alineado al margen
+  izquierdo y centrado verticalmente, con marco blanco y relieve discreto. Sin invadir «TESIS».
+- Miniaturas, listado, paginación, metadatos y permisos sin cambios.
+- Typecheck/build aprobados. Edge verifica Medicina/Derecho a 1440, 390 y 320 px: margen
+  izquierdo de 32 px, imagen íntegra y sin solapamiento ni desbordamiento; sin errores JS.
+
+## 2026-11-30 — Resaltado interactivo y paginación de tesis
+
+- Se elimina el destacado fijo de la primera tesis. Cada fila conserva el libro y se resalta
+  con el tono suave de su facultad al pasar el mouse o recibir foco de teclado, sin redimensionar.
+- Paginación de ocho resultados: rango visible, página activa, números, separadores y anterior/
+  siguiente. Búsqueda, carrera, año y limpieza reinician la página; el cambio de página lleva
+  foco y desplazamiento al encabezado, respetando movimiento reducido.
+- Verificación focalizada en Edge: las 64 fichas se recorren exactamente una vez, límites,
+  filtros, vacío, reset, hover, teclado y controles a 320/390 px; sin errores JavaScript.
+- Paginación visual sobre la respuesta actual, sin cambios de API ni permisos. La consulta
+  paginada en servidor sigue siendo necesaria antes de operar con miles de registros reales.
+
+## 2026-11-30 — Identidad de las tesis por facultad
+
+- A petición del usuario, el fondo azul oscuro del primer registro se sustituye por marfil
+  suave (#fff6ee), con texto oscuro legible. Ningún cambio de distribución o animaciones.
+- Se conserva el diseño anterior de libros, listado, primer registro destacado, textos y
+  animaciones. Únicamente cambia el color del libro por facultad y se añade su símbolo junto
+  a «TESIS», también en el libro de la ficha. La propuesta intermedia de tarjetas fue rechazada
+  y retirada, sin publicarse.
+- Seis SVG ligeros derivados de las formas de los PNG entregados en `facultades_logos`, sin
+  cuadriculado ni modificación de los originales. Son derivados de interfaz, no maestros
+  vectoriales oficiales certificados por Comunicación.
+- Mapeo explícito por metadatos de facultad, sin reclasificar tesis. Un área desconocida conserva
+  identidad neutra. El responsable confirmó que Humanidades/Comunicación comparte el símbolo
+  de Marketing; se aplica sin cambiar el nombre de la facultad en los registros.
+- Portada del portal, autenticación, permisos API, datos y documentos sin modificaciones.
+- Typecheck, build y 11 casos focalizados aprobados; revisión Edge de catálogo y ficha a 1440 y
+  390 px, filtros carrera/año, enlace protegido conservado y sin errores JavaScript.
+
 ## 2026-11-30 — Restricción del inventario a personal bibliotecario
 
 - Corregido el acceso que antes aceptaba cualquier sesión local: `/gestion/tesis` ahora exige

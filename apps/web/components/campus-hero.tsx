@@ -90,25 +90,16 @@ export function CampusHero() {
         />
       </div>
 
-      {/* Emblema de bienvenida y buscador traslúcido integrados con el arte del campus */}
+      {/* Emblema institucional de bienvenida y buscador traslúcido integrados con el arte del campus */}
       <div className="site-container uam-hero-centerpiece">
         <h1 id="home-title" className="uam-hero-welcome-title">
           <span className="uam-hero-welcome-title__eyebrow">Bienvenido a la</span>
-          <span className="uam-hero-welcome-title__main">Biblioteca UAM</span>
-          <svg
-            className="uam-hero-welcome-title__arc"
-            viewBox="0 0 260 18"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <path
-              d="M6 13.5C68 3.2 192 3.2 254 13.5"
-              stroke="currentColor"
-              strokeWidth="4.2"
-              strokeLinecap="round"
-            />
-          </svg>
+          <span className="uam-hero-welcome-title__main">
+            Biblioteca <strong className="uam-hero-welcome-title__uam">UAM</strong>
+          </span>
+          <span className="uam-hero-welcome-title__sub" aria-hidden="true">
+            Pablo Antonio Cuadra
+          </span>
           <span className="sr-only"> — Biblioteca Pablo Antonio Cuadra</span>
         </h1>
 

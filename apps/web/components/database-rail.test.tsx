@@ -58,7 +58,7 @@ describe("DatabaseRail", () => {
     expect(region.getAttribute("data-autoplay")).toBe("true");
 
     const loginLink = screen.getByRole("link", { name: "Acceso institucional" });
-    expect(loginLink.getAttribute("href")).toBe("/api/auth/login?returnTo=/recursos");
+    expect(loginLink.getAttribute("href")).toBe("/api/auth/login?returnTo=%2F%23bases-de-datos");
 
     const coverImages = container.querySelectorAll("img.uam-editorial-carousel__cover-img");
     expect(coverImages.length).toBe(6);

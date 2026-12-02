@@ -86,7 +86,7 @@ export default async function AccessPage({
             </div>
             <div>
               <p>Biblioteca Pablo Antonio Cuadra</p>
-              <h1>Tu identidad abre la puerta. Nosotros protegemos el recorrido.</h1>
+              <h1>Acceso institucional</h1>
             </div>
             <ul aria-label="Características del acceso">
               <li>
@@ -114,8 +114,8 @@ export default async function AccessPage({
                   Intentar nuevamente <RefreshCw aria-hidden="true" />
                 </a>
               ) : (
-                <Link className={styles.primaryAction} href="/recursos">
-                  Volver a recursos <ArrowLeft aria-hidden="true" />
+                <Link className={styles.primaryAction} href="/">
+                  Volver a la Biblioteca <ArrowLeft aria-hidden="true" />
                 </Link>
               )}
               <Link

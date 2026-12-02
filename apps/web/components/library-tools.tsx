@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookPlus, CalendarClock, DoorOpen, Headphones, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type KeyboardEvent, useRef, useState } from "react";
+import { advisoryNoticeUrl, roomNoticeUrl, suggestionsFormUrl } from "@/lib/official-content";
 
 type LibraryTool = {
   id: string;
@@ -42,14 +43,15 @@ const tools: LibraryTool[] = [
     label: "Reserva de salas",
     title: "Reserva de sala Rubén Darío",
     description:
-      "Registrá tus datos e indicá tipo de usuario, carrera y CIF para solicitar el espacio.",
-    href: "/servicios/reserva-de-espacios",
-    action: "Reservá la sala",
+      "La reserva se coordina con la Biblioteca al menos un día antes. La aprobación se comunica por correo.",
+    href: roomNoticeUrl,
+    action: "Ver instrucciones de Biblioteca UAM",
     image: "/images/uam-library/reserva-sala-ruben-dario.jpg",
     imageAlt: "Sala Rubén Darío de la Biblioteca UAM",
     imageWidth: 772,
     imageHeight: 642,
     imageCrop: "room",
+    external: true,
     icon: DoorOpen
   },
   {
@@ -57,23 +59,23 @@ const tools: LibraryTool[] = [
     label: "Asesorías en línea",
     title: "Asesorías en línea",
     description:
-      "Atención personalizada, asesoría en tiempo real y apoyo para optimizar tu búsqueda.",
-    href: "/servicios/asesoria-bibliografica",
-    action: "Solicitá asesoría",
+      "Orientación del personal de Biblioteca para consultar sus recursos y servicios de información.",
+    href: advisoryNoticeUrl,
+    action: "Ver información de Biblioteca UAM",
     image: "/images/uam-library/estudiantes-biblioteca.jpg",
     imageAlt: "Estudiantes de la UAM trabajando juntos en la biblioteca",
     imageWidth: 1248,
     imageHeight: 624,
+    external: true,
     icon: Headphones
   },
   {
     id: "sugerencias",
     label: "Sugerencias bibliográficas",
     title: "Sugerencias bibliográficas",
-    description:
-      "Sugerí adquisiciones bibliográficas para que sean evaluadas junto con las autoridades de Facultad.",
-    href: "https://docs.google.com/forms/d/e/1FAIpQLSeTr5tzEUekH1RQGPfbFc5YYVNo7lyVsp_bkY5QffSsR9RURQ/viewform?usp=preview",
-    action: "Sugerí una obra",
+    description: "Formulario para sugerir material bibliográfico.",
+    href: suggestionsFormUrl,
+    action: "Abrir Google Forms",
     image: "/images/uam-library/estanterias.jpg",
     imageAlt: "Colección bibliográfica disponible en las estanterías de la Biblioteca UAM",
     imageWidth: 8207,

@@ -54,8 +54,8 @@ export default async function ResourceDetail({ params }: { params: Promise<{ slu
         <p>{resource.description}</p>
         {resource.accessNote ? <p>{resource.accessNote}</p> : null}
         <p>
-          <Link className="ui-link" href="/recursos">
-            Volver a recursos
+          <Link className="ui-link" href="/busqueda">
+            Bases de datos en acceso abierto
           </Link>
         </p>
       </Article>

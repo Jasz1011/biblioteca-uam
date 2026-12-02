@@ -8,7 +8,8 @@ export function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: n
   const safeDelay = Math.min(Math.max(delay, 0), 0.15);
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0, transform: "translate3d(0, 12px, 0)" }}
+      className="content-reveal"
+      initial={{ opacity: 0, transform: "translate3d(0, 12px, 0)" }}
       whileInView={{ opacity: 1, transform: "translate3d(0, 0, 0)" }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{

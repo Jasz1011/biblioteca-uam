@@ -163,7 +163,7 @@ export function DatabaseRail() {
 
           <a
             className="uam-editorial-carousel__institutional"
-            href="/api/auth/login?returnTo=/recursos"
+            href="/api/auth/login?returnTo=%2F%23bases-de-datos"
           >
             Acceso institucional
           </a>
