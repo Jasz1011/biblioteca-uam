@@ -113,7 +113,7 @@ export function HomeNewsEvents({ todayIso }: { todayIso: string }) {
   }, [selectedIso]);
 
   const isViewingTodayMonth = viewYear === today.year && viewMonth === today.month;
-  const activeNews = officialNews[activeNewsIndex] ?? officialNews[0]!;
+  const activeNews = officialNews[activeNewsIndex] ?? officialNews[0];
 
   const stepMonth = (delta: number) => {
     const target = new Date(Date.UTC(viewYear, viewMonth + delta, 1));
@@ -158,18 +158,10 @@ export function HomeNewsEvents({ todayIso }: { todayIso: string }) {
               {monthLabel}
             </h3>
             <div className={styles.monthControls} role="group" aria-label="Cambiar de mes">
-              <button
-                type="button"
-                onClick={() => stepMonth(-1)}
-                aria-label="Mes anterior"
-              >
+              <button type="button" onClick={() => stepMonth(-1)} aria-label="Mes anterior">
                 <ChevronLeft aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={() => stepMonth(1)}
-                aria-label="Mes siguiente"
-              >
+              <button type="button" onClick={() => stepMonth(1)} aria-label="Mes siguiente">
                 <ChevronRight aria-hidden="true" />
               </button>
             </div>
@@ -274,18 +266,10 @@ export function HomeNewsEvents({ todayIso }: { todayIso: string }) {
           </AnimatePresence>
 
           <div className={styles.featuredNav} role="group" aria-label="Cambiar noticia destacada">
-            <button
-              type="button"
-              onClick={() => stepNews(-1)}
-              aria-label="Noticia anterior"
-            >
+            <button type="button" onClick={() => stepNews(-1)} aria-label="Noticia anterior">
               <ArrowLeft aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={() => stepNews(1)}
-              aria-label="Noticia siguiente"
-            >
+            <button type="button" onClick={() => stepNews(1)} aria-label="Noticia siguiente">
               <ArrowRight aria-hidden="true" />
             </button>
           </div>

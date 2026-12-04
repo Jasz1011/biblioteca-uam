@@ -29,7 +29,7 @@ export const sampleFileId = "pdf-comun-de-muestra";
 export const workbenchRecords: readonly WorkbenchRecord[] = demoTheses.map((item, i) => ({
   ...item,
   code: "T-" + String(i + 1).padStart(4, "0"),
-  state: workflow[([0, 0, 0, 1, 1, 2, 2, 3] as const)[i % 8]!]!,
+  state: workflow[([0, 0, 0, 1, 1, 2, 2, 3] as const)[i % 8] ?? 0],
   documentRef: i % 5 === 0 ? null : sampleFileId,
   added: "2026-11-" + String(1 + (i % 28)).padStart(2, "0"),
   keywords: i % 11 === 0 ? [] : item.keywords

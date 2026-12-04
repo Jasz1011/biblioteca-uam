@@ -313,8 +313,8 @@ export function NewsExperience({
             <p className={styles.clubKicker}>Comunidad lectora · Biblioteca UAM</p>
             <h2 id="club-band-title">Club de Lectura UAM</h2>
             <p>
-              Cultiva el hábito de lectura y conocé técnicas que te ayudarán en tu día a día junto
-              a estudiantes de la Universidad Americana.
+              Cultiva el hábito de lectura y conocé técnicas que te ayudarán en tu día a día junto a
+              estudiantes de la Universidad Americana.
             </p>
             <div className={styles.clubActions}>
               <a

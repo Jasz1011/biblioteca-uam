@@ -4,7 +4,9 @@ export const dynamic = "force-dynamic";
 
 function apiBaseUrl(): string {
   return (
-    process.env.API_INTERNAL_URL ?? process.env.API_PUBLIC_URL ?? "http://localhost:4000/api/v1"
+    process.env.API_INTERNAL_URL ??
+    process.env.API_PUBLIC_URL ??
+    "http://localhost:4000/api/v1"
   ).replace(/\/+$/, "");
 }
 

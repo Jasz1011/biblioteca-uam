@@ -577,8 +577,7 @@
   gap: 1rem 1.5rem;
   overflow: hidden;
   border-bottom: 1px solid color-mix(in srgb, var(--area-accent) 18%, transparent);
-  background:
-    linear-gradient(115deg, var(--area-soft) 0%, #ffffff 74%);
+  background: linear-gradient(115deg, var(--area-soft) 0%, #ffffff 74%);
   padding: clamp(1.25rem, 2.8vw, 2rem) clamp(1.25rem, 3vw, 2.2rem);
 }
 
@@ -749,9 +748,7 @@
   display: grid;
   height: 9.25rem;
   place-items: center;
-  background:
-    radial-gradient(circle at 50% 110%, var(--area-soft), transparent 68%),
-    #ffffff;
+  background: radial-gradient(circle at 50% 110%, var(--area-soft), transparent 68%), #ffffff;
   border-bottom: 1px solid var(--pavilion-line);
   padding: 1.4rem 1.65rem;
 }

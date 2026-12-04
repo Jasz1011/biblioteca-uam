@@ -138,7 +138,8 @@ function getContextPack(pathname: string): PageContextPack {
         {
           title: "BiblioUAM vs. Acervo UAM",
           subtitle: "Dónde encontrar cada colección",
-          prompt: "¿Cuál es la diferencia entre BiblioUAM y el Repositorio Institucional Acervo UAM?",
+          prompt:
+            "¿Cuál es la diferencia entre BiblioUAM y el Repositorio Institucional Acervo UAM?",
           icon: Compass
         }
       ]
@@ -149,7 +150,8 @@ function getContextPack(pathname: string): PageContextPack {
     return {
       badge: "47 bases de datos",
       heading: "Encuentra la base ideal",
-      intro: "Cuéntame tu carrera o tema y selecciono las mejores fuentes abiertas y por suscripción.",
+      intro:
+        "Cuéntame tu carrera o tema y selecciono las mejores fuentes abiertas y por suscripción.",
       starters: [
         {
           title: "Medicina y Salud",
@@ -172,7 +174,8 @@ function getContextPack(pathname: string): PageContextPack {
         {
           title: "Estrategia para artículos arbitrados",
           subtitle: "Pasos y operadores booleanos",
-          prompt: "Arma una estrategia de investigación para encontrar artículos revisados por pares.",
+          prompt:
+            "Arma una estrategia de investigación para encontrar artículos revisados por pares.",
           icon: Search
         }
       ]
@@ -216,12 +219,14 @@ function getContextPack(pathname: string): PageContextPack {
   return {
     badge: "Mesa de referencia UAM",
     heading: "¿En qué te ayudo hoy?",
-    intro: "Tesis en BiblioUAM, 47 bases de datos, horarios en vivo, citas APA 7 y estrategia de búsqueda.",
+    intro:
+      "Tesis en BiblioUAM, 47 bases de datos, horarios en vivo, citas APA 7 y estrategia de búsqueda.",
     starters: [
       {
         title: "Bases de datos para mi carrera",
         subtitle: "41 en acceso abierto + 6 por suscripción",
-        prompt: "¿Qué bases de datos tiene la Biblioteca UAM y cuál me recomiendas según mi carrera?",
+        prompt:
+          "¿Qué bases de datos tiene la Biblioteca UAM y cuál me recomiendas según mi carrera?",
         icon: Database
       },
       {
@@ -296,11 +301,7 @@ function renderSafeMarkdown(text: string): ReactNode {
   return blocks;
 }
 
-function SnippetCard({
-  card
-}: {
-  card: Extract<AssistantCard, { type: "snippet" }>;
-}) {
+function SnippetCard({ card }: { card: Extract<AssistantCard, { type: "snippet" }> }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -997,7 +998,9 @@ export function BiblioGuiaDrawer() {
                   <button
                     type="button"
                     className={styles.modePill}
-                    onClick={() => applyModePrompt("Crea una ecuación booleana de búsqueda sobre: ")}
+                    onClick={() =>
+                      applyModePrompt("Crea una ecuación booleana de búsqueda sobre: ")
+                    }
                   >
                     <Search size={11} aria-hidden="true" />
                     Booleana

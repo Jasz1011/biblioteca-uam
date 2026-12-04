@@ -1759,7 +1759,6 @@ svg {
 }
 
 @media (max-width: 1100px) {
-
   .home-hero__layout {
     grid-template-columns: minmax(0, 0.95fr) minmax(23rem, 1.05fr);
     gap: 2.5rem;

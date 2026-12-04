@@ -30,8 +30,14 @@ body#keycloak-bg {
 }
 @media (max-width: 40rem) {
   #keycloak-bg .pf-v5-c-login {
-    background-size: 11rem auto, 10rem auto, auto;
-    background-position: left -2rem bottom -1.5rem, right -2rem top -.5rem, center;
+    background-size:
+      11rem auto,
+      10rem auto,
+      auto;
+    background-position:
+      left -2rem bottom -1.5rem,
+      right -2rem top -0.5rem,
+      center;
   }
 }
 /* A single reading slip, with page edges and a woven bookmark. */

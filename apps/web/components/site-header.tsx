@@ -131,10 +131,7 @@ function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function groupContainsPath(
-  entry: Extract<NavEntry, { kind: "group" }>,
-  pathname: string
-): boolean {
+function groupContainsPath(entry: Extract<NavEntry, { kind: "group" }>, pathname: string): boolean {
   return entry.items.some((item) => isCurrent(pathname, item.href));
 }
 
@@ -277,19 +274,23 @@ export function SiteHeader() {
   };
 
   const handlePanelKeyDown = (id: string, event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") {
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
       return;
     }
-    const links = Array.from(
-      panelRefs.current[id]?.querySelectorAll<HTMLAnchorElement>("a") ?? []
-    );
+    const links = Array.from(panelRefs.current[id]?.querySelectorAll<HTMLAnchorElement>("a") ?? []);
     if (!links.length) return;
     const currentIndex = links.indexOf(document.activeElement as HTMLAnchorElement);
     let nextIndex = 0;
     if (event.key === "ArrowDown") {
       nextIndex = currentIndex >= 0 ? (currentIndex + 1) % links.length : 0;
     } else if (event.key === "ArrowUp") {
-      nextIndex = currentIndex >= 0 ? (currentIndex - 1 + links.length) % links.length : links.length - 1;
+      nextIndex =
+        currentIndex >= 0 ? (currentIndex - 1 + links.length) % links.length : links.length - 1;
     } else if (event.key === "End") {
       nextIndex = links.length - 1;
     }
@@ -473,7 +474,10 @@ export function SiteHeader() {
                                       onClick={() => setOpenGroup(null)}
                                     >
                                       {itemBody}
-                                      <span className="sr-only"> (se abre en una nueva pestaña)</span>
+                                      <span className="sr-only">
+                                        {" "}
+                                        (se abre en una nueva pestaña)
+                                      </span>
                                     </a>
                                   ) : item.protectedAccess ? (
                                     <a
@@ -590,7 +594,9 @@ export function SiteHeader() {
                       >
                         <span>
                           {entry.label} institucional
-                          <small className="mobile-menu__host">Acervo UAM · acceso con sesión</small>
+                          <small className="mobile-menu__host">
+                            Acervo UAM · acceso con sesión
+                          </small>
                         </span>
                       </a>
                     );

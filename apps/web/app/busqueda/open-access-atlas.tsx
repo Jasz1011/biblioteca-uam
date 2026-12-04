@@ -377,11 +377,7 @@ export function OpenAccessAtlas() {
                 <Layers aria-hidden="true" />
                 <span>Explorar por área</span>
               </button>
-              <button
-                type="button"
-                aria-pressed={showAllLayout}
-                onClick={() => setViewMode("all")}
-              >
+              <button type="button" aria-pressed={showAllLayout} onClick={() => setViewMode("all")}>
                 <LayoutGrid aria-hidden="true" />
                 <span>Ver todas ({totalOpenAccessResources})</span>
               </button>
@@ -523,7 +519,10 @@ export function OpenAccessAtlas() {
                     </div>
                   </header>
 
-                  <ul className={styles.logoGrid} aria-label={`Bases de datos de ${activeArea.title}`}>
+                  <ul
+                    className={styles.logoGrid}
+                    aria-label={`Bases de datos de ${activeArea.title}`}
+                  >
                     {activeArea.resources.map((resource, index) => (
                       <LogoCard
                         key={resource.id}

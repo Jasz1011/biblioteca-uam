@@ -105,11 +105,13 @@ const OPENAI_TOOLS = [
           materialType: {
             type: "string",
             enum: ["THESIS", "BOOK", "JOURNAL"],
-            description: "Filtro opcional por tipo bibliográfico en BiblioUAM (THESIS, BOOK o JOURNAL)."
+            description:
+              "Filtro opcional por tipo bibliográfico en BiblioUAM (THESIS, BOOK o JOURNAL)."
           },
           faculty: {
             type: "string",
-            description: "Filtro opcional por facultad o área (ej. 'Medicina', 'Derecho', 'Ingeniería')."
+            description:
+              "Filtro opcional por facultad o área (ej. 'Medicina', 'Derecho', 'Ingeniería')."
           },
           yearFrom: {
             type: "integer",
@@ -132,7 +134,8 @@ const OPENAI_TOOLS = [
         properties: {
           slug: {
             type: "string",
-            description: "Slug exacto de la tesis en BiblioUAM (el segmento después de /bibliouam/)."
+            description:
+              "Slug exacto de la tesis en BiblioUAM (el segmento después de /bibliouam/)."
           }
         },
         required: ["slug"],
@@ -156,7 +159,8 @@ const OPENAI_TOOLS = [
           accessType: {
             type: "string",
             enum: ["all", "open", "subscription"],
-            description: "Filtra por acceso abierto ('open'), suscripción ('subscription') o ambos ('all')."
+            description:
+              "Filtra por acceso abierto ('open'), suscripción ('subscription') o ambos ('all')."
           }
         },
         required: ["topicOrArea"],
@@ -205,7 +209,8 @@ const OPENAI_TOOLS = [
           },
           code: {
             type: "string",
-            description: "Texto exacto listo para copiar (cita APA 7, ecuación booleana o pasos claros)."
+            description:
+              "Texto exacto listo para copiar (cita APA 7, ecuación booleana o pasos claros)."
           },
           kohaQuery: {
             type: "string",
@@ -633,8 +638,7 @@ export class AssistantService {
             type: "resource",
             title: db.name,
             subtitle: `${db.area} · ${db.description}`,
-            badge:
-              db.accessType === "subscription" ? "Suscripción · Sesión UAM" : "Acceso abierto",
+            badge: db.accessType === "subscription" ? "Suscripción · Sesión UAM" : "Acceso abierto",
             href: db.href,
             external: db.external,
             ...(db.externalHost ? { externalHost: db.externalHost } : {}),
@@ -669,9 +673,7 @@ export class AssistantService {
 
       case "create_academic_snippet": {
         const kind =
-          args.kind === "boolean_query" || args.kind === "research_strategy"
-            ? args.kind
-            : "apa7";
+          args.kind === "boolean_query" || args.kind === "research_strategy" ? args.kind : "apa7";
         const defaultLabel =
           kind === "apa7"
             ? "Referencia en APA 7.ª ed."
@@ -723,7 +725,9 @@ export class AssistantService {
         return { found: false, note: "No se encontró una tesis publicada con ese identificador." };
       }
 
-      const authorsLabel = thesis.authors.length ? thesis.authors.join(", ") : "Universidad Americana (UAM)";
+      const authorsLabel = thesis.authors.length
+        ? thesis.authors.join(", ")
+        : "Universidad Americana (UAM)";
       const materialLabel = materialLabels[thesis.materialType];
       collectedCards.push({
         type: "resource",

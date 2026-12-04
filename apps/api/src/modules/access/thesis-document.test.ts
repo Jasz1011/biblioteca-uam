@@ -20,12 +20,23 @@ const findFirst = vi.fn(),
 const count = vi.fn(),
   groupBy = vi.fn();
 const transaction = vi.fn();
+type FixtureRequest = {
+  headers: { authorization?: string };
+  user?: { subject: string; permissions: string[] };
+};
+type CollectionTx = {
+  thesisReference: {
+    count: typeof count;
+    groupBy: typeof groupBy;
+    findMany: typeof findMany;
+  };
+};
 // Identity fixture only; permission guard and controller decorators are real.
 class IdentityFixture implements CanActivate {
   canActivate(context: ExecutionContext) {
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<FixtureRequest>();
     const token = request.headers.authorization;
-    if (!["Bearer allowed", "Bearer denied", "Bearer staff"].includes(token))
+    if (!token || !["Bearer allowed", "Bearer denied", "Bearer staff"].includes(token))
       throw new UnauthorizedException();
     request.user = {
       subject: "test",
@@ -101,7 +112,7 @@ describe("published R2 document HTTP boundary", () => {
       count.mockResolvedValue(0);
       groupBy.mockResolvedValue([]);
       findMany.mockResolvedValue([]);
-      transaction.mockImplementation((read) =>
+      transaction.mockImplementation((read: (tx: CollectionTx) => Promise<unknown>) =>
         read({ thesisReference: { count, groupBy, findMany } })
       );
       const response = await fetch(origin + "/access/collection-inventory", {
@@ -113,7 +124,8 @@ describe("published R2 document HTTP boundary", () => {
         return;
       }
       expect(response.headers.get("cache-control")).toContain("no-store");
-      expect((await response.json()).data).toMatchObject({
+      const inventoryBody = (await response.json()) as { data: Record<string, unknown> };
+      expect(inventoryBody.data).toMatchObject({
         subject: "test",
         total: 0,
         records: [],
@@ -207,12 +219,14 @@ describe("published R2 document HTTP boundary", () => {
     for (const path of ["/theses", "/theses/tesis-real"]) {
       const res = await fetch(origin + path);
       expect(res.status).toBe(200);
-      const json = await res.json(),
-        item = Array.isArray(json.data) ? json.data[0] : json.data;
-      expect(item.hasStoredDocument).toBe(true);
-      expect(item.sourceUrl).toBe("");
-      expect(item.documentKey).toBeUndefined();
-      expect(item.futureInternalField).toBeUndefined();
+      const json = (await res.json()) as {
+        data: Record<string, unknown> | Record<string, unknown>[];
+      };
+      const item = Array.isArray(json.data) ? json.data[0] : json.data;
+      expect(item?.hasStoredDocument).toBe(true);
+      expect(item?.sourceUrl).toBe("");
+      expect(item?.documentKey).toBeUndefined();
+      expect(item?.futureInternalField).toBeUndefined();
     }
   });
 });

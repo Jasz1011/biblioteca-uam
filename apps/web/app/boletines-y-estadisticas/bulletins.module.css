@@ -33,11 +33,7 @@
   width: min(44rem, 62vw);
   height: 15rem;
   transform: rotate(-16deg);
-  background: linear-gradient(
-    to bottom,
-    var(--pub-gold) 0 8px,
-    rgb(126 232 242 / 0.16) 8px 100%
-  );
+  background: linear-gradient(to bottom, var(--pub-gold) 0 8px, rgb(126 232 242 / 0.16) 8px 100%);
   opacity: 0.72;
   pointer-events: none;
 }

@@ -18,7 +18,8 @@ export const officialNews = [
     image: "/images/uam-library/noticias/club-minjuve.jpg",
     imageWidth: 947,
     imageHeight: 658,
-    imageAlt: "Integrantes del Club de Lectura UAM en la presentación del concurso de poemas y ensayos"
+    imageAlt:
+      "Integrantes del Club de Lectura UAM en la presentación del concurso de poemas y ensayos"
   },
   {
     id: "taller-bases-docentes",

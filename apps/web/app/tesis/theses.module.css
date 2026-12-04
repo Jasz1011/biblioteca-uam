@@ -362,10 +362,9 @@
 
 .filters {
   display: grid;
-  grid-template-columns: minmax(13rem, 1.7fr) minmax(8rem, 0.7fr) minmax(10rem, 0.8fr) minmax(
-      5rem,
-      0.42fr
-    ) auto;
+  grid-template-columns:
+    minmax(13rem, 1.7fr) minmax(8rem, 0.7fr) minmax(10rem, 0.8fr) minmax(5rem, 0.42fr)
+    auto;
   gap: 0.7rem;
   align-items: end;
   margin-bottom: 2rem;

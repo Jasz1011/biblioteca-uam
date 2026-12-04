@@ -1,5 +1,17 @@
 # Registro de cambios
 
+## 2026-12-03 — Cierre de calidad CI previo a defensa (Prettier y ESLint)
+
+- Se corrigió el formato Prettier en los 21 archivos señalados por GitHub Actions (más el final de
+  línea LF en `apps/api/src/app.module.ts`) sin alterar diseño visual, textos aprobados ni alcance
+  funcional.
+- Se resolvieron 21 errores de ESLint (`@typescript-eslint/no-unsafe-*` y
+  `@typescript-eslint/no-unnecessary-type-assertion`) en
+  `apps/api/src/modules/access/thesis-document.test.ts` (17),
+  `apps/web/components/database-rail.test.tsx` (2),
+  `apps/web/components/home-news-events.tsx` (1) y `apps/web/lib/thesis-workbench.ts` (1),
+  conservando intactas todas las pruebas y aserciones.
+
 ## 2026-12-02 — Colección BiblioUAM e inventario conectado
 
 - BiblioUAM distingue tesis, libros y revistas. La migración conserva las fichas anteriores

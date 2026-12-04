@@ -337,7 +337,11 @@ export function BulletinsExperience() {
       </section>
 
       {/* 3. Sala nocturna de exposición de Estadísticas (Coverflow 3 láminas + Mosaico) */}
-      <section id="estadisticas" className={styles.statsPavilion} aria-labelledby="statistics-heading">
+      <section
+        id="estadisticas"
+        className={styles.statsPavilion}
+        aria-labelledby="statistics-heading"
+      >
         <div className={styles.pavilionGlow} aria-hidden="true" />
         <div className={`site-container ${styles.pavilionInner}`}>
           <header className={styles.pavilionHeader}>
@@ -722,9 +726,7 @@ export function BulletinsExperience() {
                 >
                   <ZoomOut aria-hidden="true" />
                 </button>
-                <span className={styles.lightboxZoomLabel}>
-                  {Math.round(lightboxZoom * 100)} %
-                </span>
+                <span className={styles.lightboxZoomLabel}>{Math.round(lightboxZoom * 100)} %</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -771,7 +773,9 @@ export function BulletinsExperience() {
             <div className={styles.lightboxBody}>
               <div
                 className={styles.lightboxCanvas}
-                style={{ width: `min(${Math.round(52 * lightboxZoom)}rem, ${Math.round(100 * lightboxZoom)}%)` }}
+                style={{
+                  width: `min(${Math.round(52 * lightboxZoom)}rem, ${Math.round(100 * lightboxZoom)}%)`
+                }}
               >
                 <Image
                   src={lightboxStat.image}

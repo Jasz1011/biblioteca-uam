@@ -17,7 +17,5 @@ export default async function NewsPage() {
     ? publishedNews.filter((item) => !item.isDevelopmentSeed)
     : [];
 
-  return (
-    <NewsExperience portalArticles={portalArticles} apiUnavailable={publishedNews === null} />
-  );
+  return <NewsExperience portalArticles={portalArticles} apiUnavailable={publishedNews === null} />;
 }

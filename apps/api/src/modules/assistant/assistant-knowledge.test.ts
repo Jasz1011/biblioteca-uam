@@ -41,18 +41,20 @@ describe("assistant-knowledge", () => {
 
   it("returns verified guidance with explicit external destinations for rooms and acervo", () => {
     const room = getServiceGuidance("reserva de sala ruben dario");
-    expect(room.cards.some((c) => c.type === "resource" && c.externalHost === "biblioteca.uam.edu.ni")).toBe(
-      true
-    );
+    expect(
+      room.cards.some((c) => c.type === "resource" && c.externalHost === "biblioteca.uam.edu.ni")
+    ).toBe(true);
 
     const acervo = getServiceGuidance("repositorio institucional acervo");
-    expect(acervo.cards.some((c) => c.type === "resource" && c.externalHost === "acervo.uam.edu.ni")).toBe(
-      true
-    );
+    expect(
+      acervo.cards.some((c) => c.type === "resource" && c.externalHost === "acervo.uam.edu.ni")
+    ).toBe(true);
   });
 
   it("extracts meaningful Spanish keywords and expands UAM career synonyms", () => {
-    const terms = extractSearchTerms("Quiero buscar tesis sobre sostenibilidad en arquitectura UAM");
+    const terms = extractSearchTerms(
+      "Quiero buscar tesis sobre sostenibilidad en arquitectura UAM"
+    );
     expect(terms).toContain("sostenibilidad");
     expect(terms).toContain("arquitectura");
     expect(terms).not.toContain("tesis");

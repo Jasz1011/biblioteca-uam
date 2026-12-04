@@ -1,8 +1,17 @@
 # Entrega y continuidad
 
-Última actualización: 2 de diciembre de 2026.
+Última actualización: 3 de diciembre de 2026.
 
 ## Estado
+
+### Cierre de calidad CI previo a defensa (3 de diciembre de 2026)
+
+- Se normalizó el formato Prettier en los archivos versionados y se resolvieron 21 errores de
+  ESLint con tipado explícito (17 en `thesis-document.test.ts` y 4 aserciones redundantes en
+  `apps/web`), sin modificar diseño visual, alcance funcional ni deshabilitar pruebas.
+- Comprobaciones locales aprobadas sobre la revisión de cierre: `prettier --check`, `eslint` (9/9
+  paquetes), `typecheck` (9/9 paquetes), `vitest` (127 pruebas únicas / 20 archivos de prueba en
+  fuentes) y `build` (9/9 paquetes).
 
 ### BiblioUAM: inventario bibliográfico conectado
 
@@ -40,8 +49,7 @@
 - Hemeroteca visual con las 9 portadas oficiales de boletines (2022–2024), filtro animado por año,
   etiquetas fieles a las portadas reales (`II trimestre 2024` enlazado a su PDF de 76.4 MB y
   `III trimestre 2024` identificado como portada en archivo) y tamaño real visible por PDF.
-- Pabellón oscuro de exhibición para las 11 infografías oficiales (I semestre 2026 y II semestre
-  2025) con conmutador de semestre, modo «Exhibición» (coverflow de tres láminas con lámina
+- Pabellón oscuro de exhibición para las 11 infografías oficiales (I semestre 2026 y II semestre 2025) con conmutador de semestre, modo «Exhibición» (coverflow de tres láminas con lámina
   central completa y barra flotante inferior), modo «Mosaico» de afiches y lightbox en pantalla
   completa con zoom (`100 %`–`190 %`), teclado y descarga. Sin nuevas dependencias.
 

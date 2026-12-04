@@ -89,7 +89,7 @@ describe("DatabaseRail", () => {
       name: "Carrusel de bases de datos por suscripción"
     });
     const statusTitle = container.querySelector(".database-carousel__status strong");
-    const track = container.querySelector(".database-carousel__track") as HTMLElement | null;
+    const track = container.querySelector(".database-carousel__track");
     if (!statusTitle || !track) {
       throw new Error("Carousel status title or track element missing");
     }
@@ -107,7 +107,10 @@ describe("DatabaseRail", () => {
 
     const nextButton = screen.getByRole("button", {
       name: "Ver base de datos siguiente"
-    }) as HTMLButtonElement;
+    });
+    if (!(nextButton instanceof HTMLButtonElement)) {
+      throw new Error("Next slide control is not a button");
+    }
     expect(nextButton.disabled).toBe(false);
 
     // Jump back to vLex via pagination dot, then advance to DIGITALIA

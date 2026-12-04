@@ -11,14 +11,14 @@
 - **PostgreSQL:** conserva contenido y su política de publicación/acceso; no una segunda base
   de identidad. Redis mantiene la información mínima de sesión con expiración.
 
-| Superficie                                                  | Regla                                                                   |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Portal, búsqueda, fichas, metadatos públicos y Acervo UAM   | Sin login; solo publicados y no seeds                                   |
-| Perfil                                                      | Sesión comprobada con la API; solo datos propios confirmados por el IdP |
-| Bases suscritas y documento PDF de tesis en R2              | Sesión y permiso API portal:access                                      |
-| Recurso digital PUBLIC                                      | Destino público directo                                                 |
-| Recurso digital INSTITUTIONAL                               | Destino omitido en API pública; resolución API autorizada               |
-| Cierre de sesión                                            | POST de mismo origen, revocación en Redis y salida hacia el IdP         |
+| Superficie                                                | Regla                                                                   |
+| --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Portal, búsqueda, fichas, metadatos públicos y Acervo UAM | Sin login; solo publicados y no seeds                                   |
+| Perfil                                                    | Sesión comprobada con la API; solo datos propios confirmados por el IdP |
+| Bases suscritas y documento PDF de tesis en R2            | Sesión y permiso API portal:access                                      |
+| Recurso digital PUBLIC                                    | Destino público directo                                                 |
+| Recurso digital INSTITUTIONAL                             | Destino omitido en API pública; resolución API autorizada               |
+| Cierre de sesión                                          | POST de mismo origen, revocación en Redis y salida hacia el IdP         |
 
 Los recursos existentes conservan la clasificación pública con la que fueron implementados;
 la migración nueva exige revisar la política de los nuevos recursos, que nacen restringidos.
