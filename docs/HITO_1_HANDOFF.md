@@ -9,9 +9,12 @@
 - Se normalizó el formato Prettier en los archivos versionados y se resolvieron 21 errores de
   ESLint con tipado explícito (17 en `thesis-document.test.ts` y 4 aserciones redundantes en
   `apps/web`), sin modificar diseño visual, alcance funcional ni deshabilitar pruebas.
-- Comprobaciones locales aprobadas sobre la revisión de cierre: `prettier --check`, `eslint` (9/9
-  paquetes), `typecheck` (9/9 paquetes), `vitest` (127 pruebas únicas / 20 archivos de prueba en
-  fuentes) y `build` (9/9 paquetes).
+- Se actualizaron `next` a `16.5.0`, `zod` a `^4.6.7` y los `overrides` de seguridad en
+  `pnpm-workspace.yaml` (`pnpm audit --prod`: 0 vulnerabilidades conocidas); se limitó Swagger
+  (`/api/docs`) a entornos no productivos y se limpió `allowedDevOrigins` en `next.config.ts`.
+- Comprobaciones locales aprobadas sobre la revisión de cierre: `pnpm audit --prod` (0),
+  `prettier --check`, `eslint` (9/9 paquetes), `typecheck` (9/9 paquetes), `vitest` (128 pruebas
+  ejecutadas / 127 únicas en 20 archivos fuente) y `build` (9/9 paquetes).
 
 ### BiblioUAM: inventario bibliográfico conectado
 

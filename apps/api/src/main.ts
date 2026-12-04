@@ -27,14 +27,16 @@ app.useGlobalPipes(
   new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })
 );
 
-const swaggerConfig = new DocumentBuilder()
-  .setTitle("Biblioteca UAM API")
-  .setDescription("API del portal público integrado. Los endpoints restringidos requieren OIDC.")
-  .setVersion("1.0")
-  .addBearerAuth()
-  .build();
-const document = SwaggerModule.createDocument(app, swaggerConfig);
-SwaggerModule.setup("api/docs", app, document, { jsonDocumentUrl: "api/openapi.json" });
+if (process.env.NODE_ENV !== "production") {
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle("Biblioteca UAM API")
+    .setDescription("API del portal público integrado. Los endpoints restringidos requieren OIDC.")
+    .setVersion("1.0")
+    .addBearerAuth()
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup("api/docs", app, document, { jsonDocumentUrl: "api/openapi.json" });
+}
 
 const port = Number(process.env.API_PORT ?? 4000);
 await app.listen(port, "0.0.0.0");

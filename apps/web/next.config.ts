@@ -5,7 +5,7 @@ const outputDirectory = process.env.NEXT_DIST_DIR;
 
 const nextConfig: NextConfig = {
   ...(outputDirectory ? { distDir: outputDirectory } : {}),
-  allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.56.1"],
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   output: "standalone",
   outputFileTracingIncludes: {
     "/modelo-y-reglamento/decoder/*": ["./node_modules/pdfjs-dist/wasm/*_nowasm_fallback.js"]

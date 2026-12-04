@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## 2026-12-03 — Endurecimiento de dependencias y configuración previo a publicación del repositorio
+
+- Se actualizó `next` (`16.3.1` → `16.5.0`) y `zod` (`^4.1.13` → `^4.6.7`), y se añadieron
+  `overrides` de parches compatibles en `pnpm-workspace.yaml` (`body-parser`, `cross-spawn`,
+  `deepmerge-ts`, `effect`, `fast-uri`, `js-yaml`, `multer`, `mysql2`, `proxy-addr`, `qs`,
+  `sharp`, `source-map-js`), reduciendo `pnpm audit --prod` de 51 avisos (7 críticos, 20 altos) a
+  **0 vulnerabilidades conocidas**.
+- Se restringió la exposición de Swagger (`/api/docs`) en `apps/api/src/main.ts` a entornos
+  distintos de `production` y se retiró la IP local heredada `192.168.56.1` de `allowedDevOrigins`
+  en `apps/web/next.config.ts`.
+
 ## 2026-12-03 — Cierre de calidad CI previo a defensa (Prettier y ESLint)
 
 - Se corrigió el formato Prettier en los 21 archivos señalados por GitHub Actions (más el final de
