@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2026-12-04 — Revisión del inventario BiblioUAM
+
+- El inventario local de solo lectura filtra fichas publicadas por PDF vinculado y por
+  faltantes básicos de metadatos. Cada fila identifica los campos que requieren revisión.
+- Las estadísticas de publicados enlazan a las fichas correspondientes por tipo, año, área,
+  PDF o metadatos. Los borradores siguen visibles solo como totales agregados.
+
 ## 2026-12-03 — Endurecimiento de dependencias y configuración previo a publicación del repositorio
 
 - Se actualizó `next` (`16.3.1` → `16.5.0`) y `zod` (`^4.1.13` → `^4.6.7`), y se añadieron

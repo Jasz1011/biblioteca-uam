@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { loadCollectionInventory } from "@/lib/collection-inventory";
-import { collectionFilters, collectionSearch, type RouteSearch } from "@/lib/collection-query";
+import { inventoryFilters, inventorySearch, type RouteSearch } from "@/lib/collection-query";
 import { backofficePreviewEnabled } from "@/lib/thesis-workbench";
 import { CollectionWorkbench } from "./collection-workbench";
 
@@ -20,9 +20,9 @@ export default async function ThesisWorkbenchPage({
   const params = await searchParams;
   const view =
     params.vista === "estadisticas" || params.vista === "reglas" ? params.vista : "inventario";
-  const filters = collectionFilters(params, 15);
+  const filters = inventoryFilters(params, 15);
   const returnTo =
-    "/gestion/tesis" + (view === "inventario" ? collectionSearch(filters) : `?vista=${view}`);
+    "/gestion/tesis" + (view === "inventario" ? inventorySearch(filters) : `?vista=${view}`);
   const encoded = encodeURIComponent(returnTo);
   const result = await loadCollectionInventory(filters);
   if (result.status === "anonymous") redirect(`/api/auth/login?returnTo=${encoded}`);

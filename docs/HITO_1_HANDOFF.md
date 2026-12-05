@@ -1,6 +1,6 @@
 # Entrega y continuidad
 
-Última actualización: 3 de diciembre de 2026.
+Última actualización: 4 de diciembre de 2026.
 
 ## Estado
 
@@ -18,6 +18,8 @@
 
 ### BiblioUAM: inventario bibliográfico conectado
 
+- Entrega de consulta: filtros combinables de PDF y metadatos, detalle de faltantes en la tabla
+  y navegación directa desde los conteos de publicados. Los totales de borradores no abren fichas.
 - El catálogo distingue tesis, libros y revistas. Las fichas publicadas son de consulta pública;
   el acceso a sus PDF privados conserva el mismo control OIDC.
 - `/gestion/tesis?vista=estadisticas` consulta PostgreSQL y excluye datos ficticios. Sigue

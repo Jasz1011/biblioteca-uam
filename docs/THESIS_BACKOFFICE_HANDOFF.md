@@ -8,6 +8,14 @@
   Área, año y cobertura de PDF se calculan sobre fichas publicadas. Los borradores solo
   aparecen como totales agregados; se excluyen los registros `isDevelopmentSeed=true`.
 - La cobertura cuenta fichas con referencia de PDF, no archivos únicos ni capacidad en R2.
+- Entrega de consulta: `document=linked|missing` y `metadata=complete|incomplete` se
+  combinan con búsqueda, tipo, área y año antes de paginar. Los conteos de publicados enlazan
+  a la selección correspondiente; los borradores solo se cuentan. Las agrupaciones de área y
+  año muestran valores seleccionables, y los datos faltantes se revisan desde el filtro.
+- La revisión de metadatos señala cadenas vacías en título, resumen y área, listas vacías o con
+  una entrada vacía en autoría y palabras clave, y años fuera de 1–9999. Es un diagnóstico de
+  solo lectura, no una regla de publicación. Un PDF vinculado indica una referencia no vacía;
+  esta entrega no verifica archivos en R2 ni cambia derechos o visibilidad.
 - Ejecutar `corepack pnpm db:migrate` contra PostgreSQL local antes de reiniciar el sistema.
   El cambio es aditivo: asigna `THESIS` a las fichas previas, sin cambiar estado ni documentos.
 - Continúan el flag `BACKOFFICE_PREVIEW_ENABLED=true`, el host local, el entorno de desarrollo
@@ -21,7 +29,26 @@
   inventario anónimo HTTP 401. Los casos focalizados también validan el rechazo al permiso
   estudiantil, la apertura con permiso de personal y el cierre del piloto sin el flag.
 
-## Entrega 1: antecedentes de la muestra visual
+## Entrega 1 de consulta: revisión y verificación (04/12/2026)
+
+1. Iniciá sesión con la cuenta bibliotecaria local y abrí
+   `http://localhost:3000/gestion/tesis?vista=estadisticas`.
+2. Seleccioná «Publicadas sin PDF vinculado» o «Publicadas con metadatos incompletos». El
+   inventario abre con ese filtro activo y lo conserva al cambiar de página.
+3. Combiná los filtros con un tipo de material, área, año o búsqueda. En la columna
+   «Metadatos», «Revisar» indica qué campos conviene comprobar.
+4. Volvé a «Estadísticas» para consultar otra selección. El total de borradores no enlaza
+   a fichas individuales.
+
+Verificación local: `corepack pnpm typecheck`, `corepack pnpm build` y 20 casos focalizados
+aprobados (18 de API y 2 de interfaz). Los casos cubren permisos, validación de filtros,
+combinación de criterios, enlaces de estadísticas y conservación de filtros al paginar.
+No hacen falta migraciones nuevas para esta entrega. No se escriben fichas ni se consulta R2.
+
+Siguiente entrega, no iniciada: acordar con Biblioteca los campos por tipo y la detección de
+duplicados. La carga y escritura siguen pendientes de aprobación institucional y de permisos de TI.
+
+## Antecedentes de la muestra visual
 
 Solicitud del responsable: preparar un backoffice de inventario y métricas de tesis.
 Esta primera entrega es una muestra de diseño identificada, no un sistema editorial terminado.

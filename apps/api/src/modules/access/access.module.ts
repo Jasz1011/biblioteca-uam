@@ -18,7 +18,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { permissions } from "@biblioteca-uam/auth";
 import { thesisReadUrl } from "../../storage/r2.js";
 import { findDemoThesis, thesisPreviewEnabled } from "@biblioteca-uam/contracts/thesis-preview";
-import { inventoryPage, parseCollectionQuery } from "../collection/collection.js";
+import { inventoryPage, parseInventoryQuery } from "../collection/collection.js";
 import {
   OidcGuard,
   PermissionGuard,
@@ -124,7 +124,7 @@ export class AccessController {
       throw new NotFoundException();
     }
     return {
-      data: await inventoryPage(this.prisma, parseCollectionQuery(query), request.user!.subject)
+      data: await inventoryPage(this.prisma, parseInventoryQuery(query), request.user!.subject)
     };
   }
 }

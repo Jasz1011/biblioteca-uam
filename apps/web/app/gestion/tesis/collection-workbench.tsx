@@ -14,10 +14,11 @@ import {
 import {
   materialLabels,
   materialTypeSchema,
-  type CollectionQuery,
-  type InventoryPage
+  type InventoryQuery,
+  type InventoryPage,
+  type MetadataIssue
 } from "@biblioteca-uam/contracts";
-import { collectionSearch } from "@/lib/collection-query";
+import { inventorySearch } from "@/lib/collection-query";
 import s from "./workbench.module.css";
 
 type View = "inventario" | "estadisticas" | "reglas";
@@ -32,6 +33,14 @@ const tabs = [
   { view: "estadisticas", icon: BarChart3 },
   { view: "reglas", icon: ShieldCheck }
 ] as const;
+const issueLabels: Record<MetadataIssue, string> = {
+  title: "título",
+  abstract: "resumen",
+  authors: "autoría",
+  faculty: "área académica",
+  year: "año válido",
+  keywords: "palabras clave"
+};
 
 export function CollectionWorkbench({
   name,
@@ -41,12 +50,14 @@ export function CollectionWorkbench({
 }: {
   name: string;
   inventory: InventoryPage;
-  filters: CollectionQuery;
+  filters: InventoryQuery;
   view: View;
 }) {
   const { records, total, page, pageSize, faculties, years, metrics } = inventory;
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  const pageHref = (n: number) => root + collectionSearch({ ...filters, page: n });
+  const pageHref = (n: number) => root + inventorySearch({ ...filters, page: n });
+  const resultsHref = (subset: Partial<InventoryQuery> = {}) =>
+    root + inventorySearch({ page: 1, pageSize, ...subset });
   return (
     <div className={s.shell}>
       <a className={s.skip} href="#inventario-contenido">
@@ -127,6 +138,7 @@ export function CollectionWorkbench({
           {view === "inventario" ? (
             <>
               <form
+                key={inventorySearch(filters)}
                 className={`${s.filters} ${s.collectionFilters}`}
                 action={root}
                 aria-label="Filtrar inventario"
@@ -160,8 +172,26 @@ export function CollectionWorkbench({
                   <select name="faculty" defaultValue={filters.faculty ?? ""}>
                     <option value="">Todas</option>
                     {faculties.map((item) => (
-                      <option key={item}>{item}</option>
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
                     ))}
+                  </select>
+                </label>
+                <label>
+                  <span>PDF</span>
+                  <select name="document" defaultValue={filters.document ?? ""}>
+                    <option value="">Todos</option>
+                    <option value="linked">Con PDF vinculado</option>
+                    <option value="missing">Sin PDF vinculado</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Metadatos</span>
+                  <select name="metadata" defaultValue={filters.metadata ?? ""}>
+                    <option value="">Todos</option>
+                    <option value="complete">Sin faltantes básicos</option>
+                    <option value="incomplete">Con faltantes básicos</option>
                   </select>
                 </label>
                 <label>
@@ -193,6 +223,7 @@ export function CollectionWorkbench({
                           <th scope="col">Área académica</th>
                           <th scope="col">Año</th>
                           <th scope="col">PDF vinculado</th>
+                          <th scope="col">Metadatos</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -203,7 +234,7 @@ export function CollectionWorkbench({
                             </td>
                             <td>
                               <Link className={s.rowTitle} href={`/bibliouam/${row.slug}`}>
-                                {row.title}
+                                {row.title || "Ficha sin título"}
                               </Link>
                               <span className={s.author}>{row.authors.join(", ") || "—"}</span>
                             </td>
@@ -211,6 +242,21 @@ export function CollectionWorkbench({
                             <td>{row.faculty || "—"}</td>
                             <td>{row.year}</td>
                             <td>{row.hasStoredDocument ? "Sí" : "No"}</td>
+                            <td>
+                              {row.metadataIssues.length ? (
+                                <>
+                                  <strong className={s.metadataFlag}>Revisar</strong>
+                                  <span className={s.author}>
+                                    Falta:{" "}
+                                    {row.metadataIssues
+                                      .map((issue) => issueLabels[issue])
+                                      .join(", ")}
+                                  </span>
+                                </>
+                              ) : (
+                                "Sin faltantes básicos"
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -248,16 +294,36 @@ export function CollectionWorkbench({
             <>
               <div className={s.metricCards}>
                 {[
-                  [metrics.published + metrics.drafts, "Fichas registradas"],
-                  [metrics.published, "Publicadas"],
-                  [metrics.drafts, "Borradores"],
-                  [metrics.withStoredDocument, "Publicadas con PDF vinculado"]
-                ].map(([count, label]) => (
-                  <div key={label} className={s.panel}>
+                  { count: metrics.published, label: "Publicadas", href: resultsHref() },
+                  {
+                    count: metrics.published - metrics.withStoredDocument,
+                    label: "Publicadas sin PDF vinculado",
+                    href: resultsHref({ document: "missing" })
+                  },
+                  {
+                    count: metrics.withIncompleteMetadata,
+                    label: "Publicadas con metadatos incompletos",
+                    href: resultsHref({ metadata: "incomplete" })
+                  }
+                ].map(({ count, label, href }) => (
+                  <Link
+                    key={label}
+                    className={`${s.panel} ${s.metricCardLink}`}
+                    href={href}
+                    prefetch={false}
+                  >
                     <span>{label}</span>
-                    <strong>{count}</strong>
-                  </div>
+                    <strong>
+                      {count}
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </strong>
+                  </Link>
                 ))}
+                <div className={s.panel}>
+                  <span>Borradores</span>
+                  <strong>{metrics.drafts}</strong>
+                  <span className={s.metricNote}>Solo se muestra el total.</span>
+                </div>
               </div>
               <div className={s.summaryGrid}>
                 <section className={s.panel}>
@@ -265,17 +331,18 @@ export function CollectionWorkbench({
                     <BookOpen size={20} aria-hidden="true" />
                     <div>
                       <h2>Por tipo de material</h2>
-                      <span>Publicadas y borradores</span>
+                      <span>Los enlaces abren solo las fichas publicadas.</span>
                     </div>
                   </header>
                   <ul className={s.metricList}>
                     {metrics.byType.map(({ type, published, drafts }) => (
                       <li key={type}>
-                        <Link href={root + collectionSearch({ page: 1, pageSize, type })}>
-                          {materialLabels[type]} <ArrowRight size={14} aria-hidden="true" />
+                        <Link href={resultsHref({ type })} prefetch={false}>
+                          {materialLabels[type]} · <strong>{published}</strong> publ.
+                          <ArrowRight size={14} aria-hidden="true" />
                         </Link>
                         <span>
-                          <strong>{published}</strong> publ. · <strong>{drafts}</strong> borr.
+                          <strong>{drafts}</strong> borr.
                         </span>
                       </li>
                     ))}
@@ -291,11 +358,19 @@ export function CollectionWorkbench({
                   </header>
                   <dl className={s.metricList}>
                     <div>
-                      <dt>Con PDF vinculado</dt>
+                      <dt>
+                        <Link href={resultsHref({ document: "linked" })} prefetch={false}>
+                          Con PDF vinculado
+                        </Link>
+                      </dt>
                       <dd>{metrics.withStoredDocument}</dd>
                     </div>
                     <div>
-                      <dt>Sin PDF vinculado</dt>
+                      <dt>
+                        <Link href={resultsHref({ document: "missing" })} prefetch={false}>
+                          Sin PDF vinculado
+                        </Link>
+                      </dt>
                       <dd>{metrics.published - metrics.withStoredDocument}</dd>
                     </div>
                   </dl>
@@ -306,23 +381,56 @@ export function CollectionWorkbench({
                 </section>
                 <section className={s.panel}>
                   <header>
+                    <ClipboardList size={20} aria-hidden="true" />
+                    <div>
+                      <h2>Metadatos para revisar</h2>
+                      <span>Fichas publicadas</span>
+                    </div>
+                  </header>
+                  <dl className={s.metricList}>
+                    <div>
+                      <dt>
+                        <Link href={resultsHref({ metadata: "complete" })} prefetch={false}>
+                          Sin faltantes básicos
+                        </Link>
+                      </dt>
+                      <dd>{metrics.published - metrics.withIncompleteMetadata}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <Link href={resultsHref({ metadata: "incomplete" })} prefetch={false}>
+                          Con faltantes básicos
+                        </Link>
+                      </dt>
+                      <dd>{metrics.withIncompleteMetadata}</dd>
+                    </div>
+                  </dl>
+                  <p className={s.metricNote}>
+                    Revisa campos básicos vacíos: título, resumen, autoría, área, palabras clave o
+                    año no válido. No certifica la calidad del registro ni su autorización para
+                    publicar.
+                  </p>
+                </section>
+                <section className={s.panel}>
+                  <header>
                     <BarChart3 size={20} aria-hidden="true" />
                     <div>
                       <h2>Por área académica</h2>
-                      <span>Fichas publicadas</span>
+                      <span>Publicadas con área registrada</span>
                     </div>
                   </header>
                   {metrics.byFaculty.length ? (
                     <ul className={s.metricList}>
                       {metrics.byFaculty.map(({ name: faculty, count }) => (
                         <li key={faculty}>
-                          <span>{faculty || "Sin área registrada"}</span>
-                          <strong>{count}</strong>
+                          <Link href={resultsHref({ faculty })} prefetch={false}>
+                            {faculty} · <strong>{count}</strong>
+                          </Link>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p>No hay fichas publicadas.</p>
+                    <p>No hay áreas registradas para mostrar.</p>
                   )}
                 </section>
                 <section className={s.panel}>
@@ -330,20 +438,21 @@ export function CollectionWorkbench({
                     <BarChart3 size={20} aria-hidden="true" />
                     <div>
                       <h2>Por año bibliográfico</h2>
-                      <span>Fichas publicadas</span>
+                      <span>Publicadas con año válido</span>
                     </div>
                   </header>
                   {metrics.byYear.length ? (
                     <ul className={s.metricList}>
                       {metrics.byYear.map(({ year, count }) => (
                         <li key={year}>
-                          <span>{year}</span>
-                          <strong>{count}</strong>
+                          <Link href={resultsHref({ year })} prefetch={false}>
+                            {year} · <strong>{count}</strong>
+                          </Link>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p>No hay fichas publicadas.</p>
+                    <p>No hay años válidos para mostrar.</p>
                   )}
                 </section>
               </div>

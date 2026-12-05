@@ -75,6 +75,14 @@ export const collectionQuerySchema = z
   })
   .strict();
 export type CollectionQuery = z.infer<typeof collectionQuerySchema>;
+export const inventoryQuerySchema = collectionQuerySchema.extend({
+  faculty: z.string().min(1).max(160).optional(),
+  document: z.enum(["linked", "missing"]).optional(),
+  metadata: z.enum(["complete", "incomplete"]).optional()
+});
+export type InventoryQuery = z.infer<typeof inventoryQuerySchema>;
+export type MetadataIssue = "title" | "abstract" | "authors" | "faculty" | "year" | "keywords";
+
 export interface CollectionPage {
   records: CollectionRecord[];
   total: number;
@@ -86,22 +94,15 @@ export interface CollectionPage {
 
 export interface InventoryPage extends Omit<CollectionPage, "records"> {
   subject: string;
-  records: Pick<
+  records: (Pick<
     CollectionRecord,
-    | "id"
-    | "slug"
-    | "externalId"
-    | "title"
-    | "authors"
-    | "faculty"
-    | "year"
-    | "materialType"
-    | "hasStoredDocument"
-  >[];
+    "id" | "slug" | "externalId" | "title" | "authors" | "faculty" | "year" | "materialType"
+  > & { hasStoredDocument: boolean; metadataIssues: MetadataIssue[] })[];
   metrics: {
     published: number;
     drafts: number;
     withStoredDocument: number;
+    withIncompleteMetadata: number;
     byType: { type: MaterialType; published: number; drafts: number }[];
     byFaculty: { name: string; count: number }[];
     byYear: { year: number; count: number }[];

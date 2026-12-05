@@ -129,10 +129,78 @@ describe("published R2 document HTTP boundary", () => {
         subject: "test",
         total: 0,
         records: [],
-        metrics: { published: 0, drafts: 0, withStoredDocument: 0 }
+        metrics: { published: 0, drafts: 0, withStoredDocument: 0, withIncompleteMetadata: 0 }
       });
     }
   );
+  it("validates quality filters only at the authorized inventory endpoint", async () => {
+    vi.stubEnv("APP_ENV", "development");
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("BACKOFFICE_PREVIEW_ENABLED", "true");
+    const headers = { Authorization: "Bearer staff" };
+    for (const path of [
+      "/collection?document=missing",
+      "/collection?metadata=incomplete",
+      "/access/collection-inventory?metadata=draft",
+      "/access/collection-inventory?document=linked&document=missing"
+    ]) {
+      expect((await fetch(origin + path, { headers })).status).toBe(400);
+    }
+    expect(transaction).not.toHaveBeenCalled();
+  });
+  it("combines document, metadata and catalogue filters before counting and paginating", async () => {
+    vi.stubEnv("APP_ENV", "development");
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("BACKOFFICE_PREVIEW_ENABLED", "true");
+    count.mockResolvedValue(1);
+    groupBy.mockResolvedValue([]);
+    findMany.mockResolvedValue([
+      {
+        id: "sample-id",
+        slug: "sample",
+        externalId: "code",
+        title: "Ficha publicada",
+        abstract: "",
+        authors: ["Autor"],
+        faculty: "Área",
+        year: 2026,
+        keywords: [],
+        materialType: "BOOK",
+        documentKey: ""
+      }
+    ]);
+    transaction.mockImplementation((read: (tx: CollectionTx) => Promise<unknown>) =>
+      read({ thesisReference: { count, groupBy, findMany } })
+    );
+    const response = await fetch(
+      origin +
+        "/access/collection-inventory?type=BOOK&q=Ficha&document=missing&metadata=incomplete",
+      { headers: { Authorization: "Bearer staff" } }
+    );
+    const where = {
+      status: "PUBLISHED",
+      isDevelopmentSeed: false,
+      materialType: "BOOK",
+      OR: expect.arrayContaining([
+        { title: { contains: "Ficha", mode: "insensitive" } }
+      ]) as unknown,
+      AND: [
+        { OR: [{ documentKey: null }, { documentKey: "" }] },
+        {
+          OR: expect.arrayContaining([{ abstract: "" }, { faculty: "" }]) as unknown
+        }
+      ]
+    };
+    expect(response.status).toBe(200);
+    expect(count).toHaveBeenCalledWith({ where });
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where, skip: 0, take: 8 }));
+    const body = (await response.json()) as { data: { records: Record<string, unknown>[] } };
+    expect(body.data.records[0]).toMatchObject({
+      hasStoredDocument: false,
+      metadataIssues: ["abstract", "keywords"]
+    });
+    expect(body.data.records[0]).not.toHaveProperty("documentKey");
+  });
   it("uses the single preview PDF only in explicitly enabled development", async () => {
     vi.stubEnv("APP_ENV", "development");
     vi.stubEnv("NODE_ENV", "development");

@@ -1,7 +1,9 @@
 import {
   collectionQuerySchema,
+  inventoryQuerySchema,
   materialTypeSchema,
-  type CollectionQuery
+  type CollectionQuery,
+  type InventoryQuery
 } from "@biblioteca-uam/contracts";
 
 export type RouteSearch = Record<string, string | string[] | undefined>;
@@ -33,5 +35,24 @@ export function collectionSearch(
   if (year) search.set("year", String(year));
   if (page > 1) search.set("page", String(page));
   if (includeSize) search.set("pageSize", String(pageSize));
+  return search.size ? `?${search}` : "";
+}
+
+export function inventoryFilters(input: RouteSearch, pageSize: number): InventoryQuery {
+  const faculty = inventoryQuerySchema.shape.faculty.safeParse(input.faculty);
+  const document = inventoryQuerySchema.shape.document.safeParse(input.document);
+  const metadata = inventoryQuerySchema.shape.metadata.safeParse(input.metadata);
+  return {
+    ...collectionFilters(input, pageSize),
+    faculty: faculty.success ? faculty.data : undefined,
+    document: document.success ? document.data : undefined,
+    metadata: metadata.success ? metadata.data : undefined
+  };
+}
+
+export function inventorySearch(query: InventoryQuery, includeSize = false) {
+  const search = new URLSearchParams(collectionSearch(query, includeSize));
+  if (query.document) search.set("document", query.document);
+  if (query.metadata) search.set("metadata", query.metadata);
   return search.size ? `?${search}` : "";
 }

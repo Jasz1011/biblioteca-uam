@@ -1,18 +1,18 @@
-import type { CollectionQuery, InventoryPage } from "@biblioteca-uam/contracts";
+import type { InventoryQuery, InventoryPage } from "@biblioteca-uam/contracts";
 import { internalApiUrl } from "./access-gateway";
 import { getSession } from "./auth";
-import { collectionSearch } from "./collection-query";
+import { inventorySearch } from "./collection-query";
 
 type InventoryResult =
   | { status: "ready"; name: string; inventory: InventoryPage }
   | { status: "anonymous" | "forbidden" | "unavailable" };
 
-export async function loadCollectionInventory(filters: CollectionQuery): Promise<InventoryResult> {
+export async function loadCollectionInventory(filters: InventoryQuery): Promise<InventoryResult> {
   try {
     const session = await getSession();
     if (!session) return { status: "anonymous" };
     const response = await fetch(
-      internalApiUrl(`/access/collection-inventory${collectionSearch(filters, true)}`),
+      internalApiUrl(`/access/collection-inventory${inventorySearch(filters, true)}`),
       {
         headers: { Authorization: `Bearer ${session.accessToken}` },
         cache: "no-store",
