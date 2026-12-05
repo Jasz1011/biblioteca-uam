@@ -25,6 +25,7 @@ type FixtureRequest = {
   user?: { subject: string; permissions: string[] };
 };
 type CollectionTx = {
+  editorialEntry: { groupBy: typeof groupBy };
   thesisReference: {
     count: typeof count;
     groupBy: typeof groupBy;
@@ -113,7 +114,7 @@ describe("published R2 document HTTP boundary", () => {
       groupBy.mockResolvedValue([]);
       findMany.mockResolvedValue([]);
       transaction.mockImplementation((read: (tx: CollectionTx) => Promise<unknown>) =>
-        read({ thesisReference: { count, groupBy, findMany } })
+        read({ thesisReference: { count, groupBy, findMany }, editorialEntry: { groupBy } })
       );
       const response = await fetch(origin + "/access/collection-inventory", {
         headers: token ? { Authorization: "Bearer " + token } : {}
@@ -170,7 +171,7 @@ describe("published R2 document HTTP boundary", () => {
       }
     ]);
     transaction.mockImplementation((read: (tx: CollectionTx) => Promise<unknown>) =>
-      read({ thesisReference: { count, groupBy, findMany } })
+      read({ thesisReference: { count, groupBy, findMany }, editorialEntry: { groupBy } })
     );
     const response = await fetch(
       origin +
@@ -185,7 +186,7 @@ describe("published R2 document HTTP boundary", () => {
         { title: { contains: "Ficha", mode: "insensitive" } }
       ]) as unknown,
       AND: [
-        { OR: [{ documentKey: null }, { documentKey: "" }] },
+        { editorialDocumentId: null, OR: [{ documentKey: null }, { documentKey: "" }] },
         {
           OR: expect.arrayContaining([{ abstract: "" }, { faculty: "" }]) as unknown
         }
@@ -201,29 +202,14 @@ describe("published R2 document HTTP boundary", () => {
     });
     expect(body.data.records[0]).not.toHaveProperty("documentKey");
   });
-  it("uses the single preview PDF only in explicitly enabled development", async () => {
+  it("does not serve the retired preview route", async () => {
     vi.stubEnv("APP_ENV", "development");
     vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("THESIS_PREVIEW_ENABLED", "true");
-    vi.stubEnv("THESIS_PREVIEW_DOCUMENT_KEY", "theses/preview/lectura-muestra-v1.pdf");
-    const res = await fetch(origin + "/access/preview-theses/demo-coleccion-009", {
-      headers: { Authorization: "Bearer allowed" }
-    });
-    expect(res.status).toBe(200);
-    expect(thesisReadUrl).toHaveBeenCalledWith(
-      "theses/preview/lectura-muestra-v1.pdf",
-      "documento-ficticio-de-muestra"
-    );
-    expect(findFirst).not.toHaveBeenCalled();
-  });
-  it("does not expose a preview document in production even with a flag", async () => {
-    vi.stubEnv("APP_ENV", "development");
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("THESIS_PREVIEW_ENABLED", "true");
     const res = await fetch(origin + "/access/preview-theses/demo-coleccion-009", {
       headers: { Authorization: "Bearer allowed" }
     });
     expect(res.status).toBe(404);
+    expect(findFirst).not.toHaveBeenCalled();
     expect(thesisReadUrl).not.toHaveBeenCalled();
   });
   it.each([

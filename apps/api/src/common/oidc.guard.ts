@@ -51,7 +51,14 @@ export class OidcGuard implements CanActivate {
       if (!payload.sub) throw new UnauthorizedException();
       request.user = {
         subject: payload.sub,
-        permissions: [...new Set([...scopePermissions, ...claimPermissions])]
+        permissions: [
+          ...new Set([
+            ...scopePermissions.filter(
+              (permission) => !permission.startsWith("bibliouam:editorial:")
+            ),
+            ...claimPermissions
+          ])
+        ]
       };
       return true;
     } catch (error: unknown) {

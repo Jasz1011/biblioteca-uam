@@ -6,7 +6,6 @@ import { ArrowLeft, BookOpen, FileText, GraduationCap, LockKeyhole } from "lucid
 import { ApiClientError, materialLabels, type CollectionRecord } from "@biblioteca-uam/contracts";
 import styles from "../../tesis/theses.module.css";
 import { apiData } from "@/lib/api";
-import { findDemoThesis, thesisPreviewEnabled, type CatalogThesis } from "@/lib/demo-theses";
 import { authorizedRepositoryUrl } from "@/lib/external-destination";
 import { repositoryUrl } from "@/lib/official-content";
 import { FacultyCover } from "../../tesis/faculty-cover";
@@ -17,10 +16,7 @@ const fetchThesis = cache((slug: string) =>
   apiData<CollectionRecord>(`/collection/${encodeURIComponent(slug)}`)
 );
 
-async function getThesis(slug: string): Promise<CatalogThesis> {
-  const demoItem = findDemoThesis(slug);
-  if (demoItem && thesisPreviewEnabled()) return demoItem;
-
+async function getThesis(slug: string): Promise<CollectionRecord> {
   let item: CollectionRecord;
 
   try {
@@ -45,11 +41,8 @@ export async function generateMetadata({
 
   return {
     title: item.title,
-    description: item.isDemo
-      ? `Registro ficticio de demostración. ${item.abstract}`
-      : item.abstract,
-    alternates: { canonical: `/bibliouam/${slug}` },
-    robots: item.isDemo ? { index: false, follow: false } : undefined
+    description: item.abstract,
+    alternates: { canonical: `/bibliouam/${slug}` }
   };
 }
 
@@ -57,8 +50,7 @@ export default async function BiblioUamDetail({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const item = await getThesis(slug);
   const material = materialLabels[item.materialType ?? "THESIS"];
-  const canOpenDocument =
-    item.isDemo || item.hasStoredDocument || authorizedRepositoryUrl(item.sourceUrl, repositoryUrl);
+  const source = authorizedRepositoryUrl(item.sourceUrl, repositoryUrl);
 
   return (
     <div className={`${styles.page} ${styles.detailPage}`}>
@@ -70,15 +62,6 @@ export default async function BiblioUamDetail({ params }: { params: Promise<{ sl
           <span aria-hidden="true">/</span>
           <span aria-current="page">Ficha</span>
         </nav>
-
-        {item.isDemo ? (
-          <aside className={styles.detailDemoNotice}>
-            <strong>Registro ilustrativo</strong>
-            <span>
-              Título y autoría ficticios. Todas las fichas de muestra usan el mismo PDF de prueba.
-            </span>
-          </aside>
-        ) : null}
 
         <article className={styles.detailGrid}>
           <div className={styles.detailVisual}>
@@ -141,19 +124,21 @@ export default async function BiblioUamDetail({ params }: { params: Promise<{ sl
               <Link href="/bibliouam">
                 <ArrowLeft aria-hidden="true" /> Volver a la colección
               </Link>
-              {canOpenDocument ? (
+              {item.hasStoredDocument ? (
                 <a href={`/api/access/theses/${encodeURIComponent(item.slug)}`}>
-                  {item.isDemo
-                    ? "Consultar PDF de muestra en R2"
-                    : item.hasStoredDocument
-                      ? "Consultar documento en R2"
-                      : "Consultar documento en Acervo UAM"}{" "}
+                  {item.documentStorage === "PRIVATE"
+                    ? "Descargar PDF"
+                    : "Consultar documento en R2"}{" "}
                   <LockKeyhole aria-hidden="true" />
                   <span className="sr-only">
                     {" "}
-                    (requiere acceso institucional; destino externo{" "}
-                    {item.isDemo || item.hasStoredDocument ? "Cloudflare R2" : "Acervo UAM"})
+                    (requiere acceso institucional
+                    {item.documentStorage === "PRIVATE" ? "" : "; destino externo Cloudflare R2"})
                   </span>
+                </a>
+              ) : source ? (
+                <a href={source.href} target="_blank" rel="noopener noreferrer">
+                  Ver ficha en Acervo UAM <span className="sr-only">(abre una nueva pestaña)</span>
                 </a>
               ) : (
                 <span>Esta ficha no tiene un documento disponible en BiblioUAM.</span>

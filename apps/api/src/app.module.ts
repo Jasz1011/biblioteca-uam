@@ -5,6 +5,7 @@ import { DatabaseModule } from "./database.module.js";
 import { CorrelationMiddleware } from "./common/correlation.middleware.js";
 import { AccessModule } from "./modules/access/access.module.js";
 import { AssistantModule } from "./modules/assistant/assistant.module.js";
+import { EditorialModule } from "./modules/editorial/editorial.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
 import { PublicContentModule } from "./modules/public-content/public-content.module.js";
 
@@ -15,7 +16,8 @@ import { PublicContentModule } from "./modules/public-content/public-content.mod
     HealthModule,
     PublicContentModule,
     AccessModule,
-    AssistantModule
+    AssistantModule,
+    EditorialModule
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }]
 })

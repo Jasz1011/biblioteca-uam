@@ -46,12 +46,14 @@ export function CollectionWorkbench({
   name,
   inventory,
   filters,
-  view
+  view,
+  showEditorial = false
 }: {
   name: string;
   inventory: InventoryPage;
   filters: InventoryQuery;
   view: View;
+  showEditorial?: boolean;
 }) {
   const { records, total, page, pageSize, faculties, years, metrics } = inventory;
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -86,6 +88,11 @@ export function CollectionWorkbench({
               <Icon size={19} aria-hidden="true" /> {labels[tab]}
             </Link>
           ))}
+          {showEditorial ? (
+            <Link href="/gestion/tesis/editorial">
+              <ClipboardList size={19} aria-hidden="true" /> Gestión editorial
+            </Link>
+          ) : null}
         </nav>
         <div className={s.sidebarFoot}>
           <LockKeyhole size={20} aria-hidden="true" />
@@ -113,8 +120,8 @@ export function CollectionWorkbench({
         </header>
         <main className={s.body} id="inventario-contenido" tabIndex={-1}>
           <div className={s.notice}>
-            <span>PILOTO LOCAL</span>
-            <p>Consulta de solo lectura. Los registros de demostración no se incluyen.</p>
+            <span>INVENTARIO</span>
+            <p>Vista de consulta. Las altas y correcciones se hacen en Gestión editorial.</p>
           </div>
           <header className={s.pageHeading}>
             <div>
@@ -124,7 +131,7 @@ export function CollectionWorkbench({
                 {view === "inventario"
                   ? "Consultá las fichas publicadas de tesis, libros y revistas."
                   : view === "estadisticas"
-                    ? "Cifras del inventario en PostgreSQL, sin datos de muestra."
+                    ? "Cifras del inventario en PostgreSQL."
                     : "Criterios para incorporar materiales al catálogo."}
               </span>
             </div>

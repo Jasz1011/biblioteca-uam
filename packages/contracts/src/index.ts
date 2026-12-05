@@ -47,10 +47,12 @@ export const thesisSchema = z.object({
   materialType: materialTypeSchema.optional(),
   authors: z.array(z.string()),
   faculty: z.string(),
+  career: z.string().optional(),
   year: z.number().int(),
   keywords: z.array(z.string()),
   sourceUrl: z.union([z.string().url(), z.literal("")]),
-  hasStoredDocument: z.boolean().optional()
+  hasStoredDocument: z.boolean().optional(),
+  documentStorage: z.enum(["R2", "PRIVATE"]).optional()
 });
 
 export type ContentPageContract = z.infer<typeof contentPageSchema>;
@@ -82,6 +84,107 @@ export const inventoryQuerySchema = collectionQuerySchema.extend({
 });
 export type InventoryQuery = z.infer<typeof inventoryQuerySchema>;
 export type MetadataIssue = "title" | "abstract" | "authors" | "faculty" | "year" | "keywords";
+
+const editorialText = (max: number) => z.string().trim().max(max).default("");
+export const editorialMetadataSchema = z.strictObject({
+  materialType: materialTypeSchema,
+  title: z.string().trim().min(3).max(200),
+  abstract: editorialText(4000),
+  authors: z.array(z.string().trim().min(1).max(160)).max(20).default([]),
+  faculty: editorialText(160),
+  year: z.number().int().min(1000).max(9999).nullable().default(null),
+  keywords: z.array(z.string().trim().min(1).max(100)).max(20).default([]),
+  program: editorialText(160),
+  publisher: editorialText(160),
+  edition: editorialText(120),
+  isbn: editorialText(24),
+  issn: editorialText(16),
+  medium: editorialText(120),
+  sourceUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine(
+      (value) =>
+        !value || /^https:\/\/acervo\.uam\.edu\.ni\/(?:id\/eprint\/)?[1-9]\d*\/?$/.test(value),
+      "Usá el enlace HTTPS de la ficha en Acervo UAM"
+    )
+    .default(""),
+  source: editorialText(300),
+  rightsNote: editorialText(500)
+});
+export type EditorialMetadata = z.infer<typeof editorialMetadataSchema>;
+export const editorialStateSchema = z.enum([
+  "DRAFT",
+  "IN_REVIEW",
+  "APPROVED",
+  "PUBLISHED",
+  "WITHDRAWN"
+]);
+export type EditorialState = z.infer<typeof editorialStateSchema>;
+export const editorialTransitionSchema = z.enum([
+  "submit",
+  "return",
+  "approve",
+  "publish",
+  "withdraw",
+  "revise"
+]);
+export type EditorialTransition = z.infer<typeof editorialTransitionSchema>;
+export const editorialVersionSchema = queryInteger(2_000_000_000);
+export const editorialListQuerySchema = z.strictObject({
+  page: queryInteger(100_000).default(1),
+  q: z.string().trim().max(120).optional(),
+  state: editorialStateSchema.optional()
+});
+export const editorialEditSchema = z.strictObject({
+  version: editorialVersionSchema,
+  metadata: editorialMetadataSchema
+});
+export const editorialActionSchema = z.strictObject({
+  version: editorialVersionSchema,
+  action: editorialTransitionSchema,
+  note: editorialText(240)
+});
+export const editorialPdfMaxBytes = 10 * 1024 * 1024;
+export const editorialStateLabels: Record<EditorialState, string> = {
+  DRAFT: "Borrador",
+  IN_REVIEW: "En revisión",
+  APPROVED: "Aprobada",
+  PUBLISHED: "Publicada",
+  WITHDRAWN: "Retirada"
+};
+export type EditorialListItem = {
+  id: string;
+  title: string;
+  materialType: MaterialType;
+  state: EditorialState;
+  revision: number;
+  publishedRevision: number | null;
+  updatedAt: string;
+};
+export type EditorialDetail = EditorialListItem & {
+  metadata: EditorialMetadata;
+  version: number;
+  slug: string;
+  document: { filename: string; size: number } | null;
+  history: {
+    id: string;
+    action: string;
+    subject: string;
+    note: string;
+    revision: number;
+    createdAt: string;
+  }[];
+};
+export type EditorialList = {
+  subject: string;
+  capabilities: { edit: boolean; review: boolean; publish: boolean };
+  records: EditorialListItem[];
+  total: number;
+  page: number;
+  pages: number;
+};
 
 export interface CollectionPage {
   records: CollectionRecord[];

@@ -1,5 +1,29 @@
 # Registro de cambios
 
+## 2026-12-04 — BiblioUAM: catálogo de registros publicados
+
+- Se retiraron el catálogo ilustrativo, sus datos de arranque y la ruta de su PDF.
+  BiblioUAM solo utiliza metadatos publicados de PostgreSQL.
+- La gestión editorial permite publicar la carrera y un enlace a la ficha oficial de Acervo UAM.
+  Se verificaron cinco fichas reales de tesis en la instalación local, sin duplicar sus PDF.
+
+## 2026-12-04 — Gestión editorial persistente de BiblioUAM
+
+- Se reemplazó la demostración en memoria por expedientes, archivos privados e historial
+  persistentes en PostgreSQL, con permisos comprobados por la API.
+- El flujo permite crear, editar, revisar, publicar y retirar fichas. Las correcciones
+  preservan la versión pública hasta aprobar y publicar el reemplazo.
+
+## 2026-12-04 — Fase 3 de BiblioUAM: propuesta de revisión y publicación
+
+- Se documentaron las transiciones por versión, la separación de permisos, la auditoría y los
+  casos de aceptación de publicación y retirada. No se habilitaron acciones editoriales.
+
+## 2026-12-04 — Fase 2 de BiblioUAM: propuesta de fichas y carga privada
+
+- Se documentaron los campos por tipo, las reglas propuestas de duplicados y las condiciones
+  para un piloto de carga privada. No se agregaron funcionalidades de escritura.
+
 ## 2026-12-04 — Revisión del inventario BiblioUAM
 
 - El inventario local de solo lectura filtra fichas publicadas por PDF vinculado y por

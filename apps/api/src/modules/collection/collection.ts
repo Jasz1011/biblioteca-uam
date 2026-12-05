@@ -105,8 +105,13 @@ export async function collectionPage(
   );
 }
 
-const missingPdf: Where = { OR: [{ documentKey: null }, { documentKey: "" }] };
-const linkedPdf: Where = { documentKey: { not: null, notIn: [""] } };
+const missingPdf: Where = {
+  editorialDocumentId: null,
+  OR: [{ documentKey: null }, { documentKey: "" }]
+};
+const linkedPdf: Where = {
+  OR: [{ editorialDocumentId: { not: null } }, { documentKey: { not: null, notIn: [""] } }]
+};
 const invalidYear = (year: number) => year < 1 || year > 9999;
 const emptyEntries = (values: string[]) => values.length === 0 || values.includes("");
 const checks: { issue: MetadataIssue; where: Where; matches: (row: ThesisReference) => boolean }[] =
@@ -151,13 +156,22 @@ export async function inventoryPage(
       const [
         { rows, faculties, years, ...meta },
         counts,
+        editorialDrafts,
         withStoredDocument,
         withIncompleteMetadata
       ] = await Promise.all([
         collectionSlice(tx, query, inventoryFilters(query)),
         tx.thesisReference.groupBy({
           by: ["materialType", "status"],
-          where: { isDevelopmentSeed: false },
+          where: {
+            isDevelopmentSeed: false,
+            NOT: { status: "DRAFT", externalId: { startsWith: "editorial:" } }
+          },
+          _count: { _all: true }
+        }),
+        tx.editorialEntry.groupBy({
+          by: ["materialType"],
+          where: { state: "DRAFT" },
           _count: { _all: true }
         }),
         tx.thesisReference.count({
@@ -175,8 +189,9 @@ export async function inventoryPage(
           counts.find((item) => item.materialType === type && item.status === "PUBLISHED")?._count
             ._all ?? 0,
         drafts:
-          counts.find((item) => item.materialType === type && item.status === "DRAFT")?._count
-            ._all ?? 0
+          (counts.find((item) => item.materialType === type && item.status === "DRAFT")?._count
+            ._all ?? 0) +
+          (editorialDrafts.find((item) => item.materialType === type)?._count._all ?? 0)
       }));
       return {
         ...meta,
@@ -190,7 +205,7 @@ export async function inventoryPage(
           faculty: row.faculty,
           year: row.year,
           materialType: row.materialType,
-          hasStoredDocument: Boolean(row.documentKey),
+          hasStoredDocument: Boolean(row.documentKey || row.editorialDocumentId),
           metadataIssues: checks.filter((check) => check.matches(row)).map(({ issue }) => issue)
         })),
         faculties: namedFaculties.map((row) => row.faculty),

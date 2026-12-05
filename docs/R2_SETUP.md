@@ -5,7 +5,6 @@
 Conexión S3 real verificada con storage:check el 30/11/2026, sin mostrar nombres ni claves.
 Bucket de prueba configurado mediante variables locales; mantenerlo privado en Cloudflare.
 La API ofrece GET /api/v1/access/theses/:slug con OIDC y portal:access.
-La descarga de muestra ya se verificó desde el catálogo con login local y permiso API.
 La descarga institucional queda pendiente de asociar un PDF autorizado a un registro real.
 La versión institucional exige confirmar custodia, publicación, permisos y respaldos.
 
@@ -53,17 +52,9 @@ No crear bucket productivo ni subir tesis con datos reales durante esta preparac
 - No deducir roles del CIF o correo ni inventar permisos de edición.
 - R2 no sustituye una copia de seguridad independiente.
 
-Se subió un único PDF propio de prueba, identificado como muestra, por solicitud del usuario.
-Las 64 fichas son fixtures locales, no publicaciones ni registros de la base institucional.
-GET /api/v1/access/preview-theses/:slug requiere los mismos controles de identidad y permiso,
-además del flag explícito de desarrollo y NODE_ENV distinto de production.
-La clave compartida se configura con THESIS_PREVIEW_DOCUMENT_KEY y debe empezar por
-theses/preview/. El objeto no se duplica por ficha y nunca se acepta una clave desde el navegador.
-El cargador local r2-preview-upload.ts usa IfNoneMatch para no sobrescribir; comprueba hash
-si el archivo ya existe y exige un bucket cuyo nombre termine en -pruebas.
-No hay carga desde navegador ni backoffice: falta definir permisos editoriales y publicación.
-Si se ejecutan contenedores antiguos, no reciben automáticamente código ni variables nuevas;
-requieren reconstrucción explícita. No se reiniciaron servicios durante esta comprobación.
+La gestión editorial local guarda los nuevos PDF en PostgreSQL. Los objetos R2 ya vinculados
+a fichas autorizadas conservan el recorrido de lectura anterior; la carga de metadatos de
+Acervo no escribe ni elimina objetos de R2.
 
 Fuentes oficiales:
 [Inicio](https://developers.cloudflare.com/r2/get-started/),

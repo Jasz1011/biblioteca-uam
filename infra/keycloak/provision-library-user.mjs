@@ -1,7 +1,12 @@
 // Explicit local-only fixture. Never provisions the institutional IdP.
 const realm = "biblioteca-uam";
 const base = "http://localhost:8080";
-const permission = "theses:inventory:read";
+const readPermission = "theses:inventory:read";
+const editorialPermissions = [
+  "bibliouam:editorial:edit",
+  "bibliouam:editorial:review",
+  "bibliouam:editorial:publish"
+];
 const mapperName = "thesis-inventory-permissions";
 const fixtureMarker = "local-fixture-thesis-inventory";
 class LocalSetupError extends Error {}
@@ -9,6 +14,21 @@ class LocalSetupError extends Error {}
 async function main() {
   const username = process.env.LOCAL_LIBRARY_USERNAME;
   const password = process.env.LOCAL_LIBRARY_PASSWORD;
+  const requested = process.argv.slice(2);
+  if (
+    requested.length > 1 ||
+    (requested[0] && !/^--editorial(?:=(edit|review|publish))?$/.test(requested[0]))
+  )
+    throw new LocalSetupError(
+      "Usá --editorial o --editorial=edit|review|publish para otorgar permisos de escritura local."
+    );
+  const selection = requested[0]?.split("=")[1];
+  const permissions = [
+    readPermission,
+    ...(requested.length
+      ? editorialPermissions.filter((entry) => !selection || entry.endsWith(`:${selection}`))
+      : [])
+  ];
   if (process.env.APP_ENV !== "development" || process.env.NODE_ENV === "production")
     throw new LocalSetupError("Esta configuración solo está permitida en desarrollo local.");
   if (
@@ -70,14 +90,19 @@ async function main() {
     });
   const markerRole = await api("/roles/" + fixtureMarker);
   const roles = await api(`/clients/${resource.id}/roles`);
-  if (!roles.some((x) => x.name === permission))
-    await api(`/clients/${resource.id}/roles`, "POST", {
-      name: permission,
-      description: "Lectura de inventario: autorización local de personal de prueba"
-    });
-  const role = await api(`/clients/${resource.id}/roles/${encodeURIComponent(permission)}`);
+  const assignedRoles = [];
+  for (const permission of permissions) {
+    if (!roles.some((x) => x.name === permission))
+      await api(`/clients/${resource.id}/roles`, "POST", {
+        name: permission,
+        description: "Autorización local del personal de Biblioteca"
+      });
+    assignedRoles.push(
+      await api(`/clients/${resource.id}/roles/${encodeURIComponent(permission)}`)
+    );
+  }
   // Requesting an OIDC scope alone does not grant this client role.
-  await api(`/clients/${web.id}/scope-mappings/clients/${resource.id}`, "POST", [role]);
+  await api(`/clients/${web.id}/scope-mappings/clients/${resource.id}`, "POST", assignedRoles);
   await api(`/clients/${web.id}`, "PUT", { fullScopeAllowed: false });
   const mapper = {
     name: mapperName,
@@ -118,9 +143,11 @@ async function main() {
     value: password,
     temporary: false
   });
-  await api(`/users/${user.id}/role-mappings/clients/${resource.id}`, "POST", [role]);
+  await api(`/users/${user.id}/role-mappings/clients/${resource.id}`, "POST", assignedRoles);
   console.log(
-    "Cuenta bibliotecaria local configurada. Credenciales en LOCAL_LIBRARY_USERNAME / LOCAL_LIBRARY_PASSWORD de .env. No se otorgaron permisos al estudiante."
+    requested.length
+      ? "Permisos editoriales asignados a la cuenta bibliotecaria local. Iniciá una sesión nueva."
+      : "Cuenta bibliotecaria local configurada. No se otorgaron permisos editoriales ni permisos al estudiante."
   );
 }
 main().catch((error) => {

@@ -7,7 +7,6 @@ import { getSession } from "@/lib/auth";
 import { authorizedRepositoryUrl } from "@/lib/external-destination";
 import { repositoryUrl } from "@/lib/official-content";
 import type { Thesis } from "@/lib/types";
-import { findDemoThesis, thesisPreviewEnabled } from "@/lib/demo-theses";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +20,8 @@ export async function GET(
   if (denied) return denied;
 
   let thesis: Thesis;
-  const preview = thesisPreviewEnabled() ? findDemoThesis(slug) : undefined;
   try {
-    thesis = preview
-      ? { ...preview, hasStoredDocument: true }
-      : await apiData<Thesis>(`/collection/${encodeURIComponent(slug)}`);
+    thesis = await apiData<Thesis>(`/collection/${encodeURIComponent(slug)}`);
   } catch (error: unknown) {
     const state =
       error instanceof ApiClientError && error.status === 404
@@ -44,8 +40,7 @@ export async function GET(
     try {
       const session = await getSession();
       if (!session) throw new Error("Session expired");
-      const path = preview ? "preview-theses" : "theses";
-      const response = await fetch(internalApiUrl(`/access/${path}/${encodeURIComponent(slug)}`), {
+      const response = await fetch(internalApiUrl(`/access/theses/${encodeURIComponent(slug)}`), {
         headers: { Authorization: `Bearer ${session.accessToken}` },
         cache: "no-store",
         redirect: "error",
@@ -59,6 +54,21 @@ export async function GET(
         const failure = portalUrl(`/acceso?estado=${state}`);
         failure.searchParams.set("returnTo", returnTo);
         return NextResponse.redirect(failure);
+      }
+      if (
+        response.headers.get("content-type") === "application/pdf" &&
+        response.body &&
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
+      ) {
+        return new NextResponse(response.body, {
+          headers: {
+            "Content-Type": "application/pdf",
+            "Content-Disposition": `attachment; filename="${slug}.pdf"`,
+            "Content-Security-Policy": "sandbox",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store"
+          }
+        });
       }
       const body = (await response.json()) as { data?: { destination?: string } };
       const target = new URL(body.data?.destination ?? "");

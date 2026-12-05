@@ -141,23 +141,87 @@ enum BibliographicType {
 }
 
 model ThesisReference {
-  id                String            @id @default(uuid()) @db.Uuid
-  externalId        String            @unique
-  slug              String            @unique
-  title             String
-  materialType      BibliographicType @default(THESIS)
-  abstract          String
-  authors           String[]
-  faculty           String
-  year              Int
-  keywords          String[]
-  sourceUrl         String            @default("")
-  documentKey       String?
-  status            PublicationStatus @default(DRAFT)
-  isDevelopmentSeed Boolean           @default(false)
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  id                  String             @id @default(uuid()) @db.Uuid
+  externalId          String             @unique
+  slug                String             @unique
+  title               String
+  materialType        BibliographicType  @default(THESIS)
+  abstract            String
+  authors             String[]
+  faculty             String
+  career              String?
+  year                Int
+  keywords            String[]
+  sourceUrl           String             @default("")
+  documentKey         String?
+  editorialDocumentId String?            @db.Uuid
+  editorialDocument   EditorialDocument? @relation("PublishedDocument", fields: [editorialDocumentId], references: [id], onDelete: Restrict)
+  status              PublicationStatus  @default(DRAFT)
+  isDevelopmentSeed   Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
 
   @@index([status, year])
   @@index([status, isDevelopmentSeed, materialType, year], map: "ThesisReference_collection_filter_idx")
+  @@index([editorialDocumentId])
+}
+
+enum EditorialState {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  WITHDRAWN
+}
+
+model EditorialEntry {
+  id                String              @id @default(uuid()) @db.Uuid
+  title             String
+  materialType      BibliographicType
+  identityKey       String              @unique
+  metadata          Json
+  state             EditorialState      @default(DRAFT)
+  version           Int                 @default(1)
+  revision          Int                 @default(1)
+  publishedRevision Int?
+  lastEditor        String
+  draftDocumentId   String?             @db.Uuid
+  draftDocument     EditorialDocument?  @relation("WorkingDocument", fields: [draftDocumentId], references: [id], onDelete: Restrict)
+  documents         EditorialDocument[] @relation("OwnedDocuments")
+  events            EditorialEvent[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([state, updatedAt])
+  @@index([draftDocumentId])
+}
+
+model EditorialDocument {
+  id        String            @id @default(uuid()) @db.Uuid
+  entryId   String            @db.Uuid
+  entry     EditorialEntry    @relation("OwnedDocuments", fields: [entryId], references: [id], onDelete: Restrict)
+  filename  String
+  size      Int
+  sha256    String
+  content   Bytes
+  working   EditorialEntry[]  @relation("WorkingDocument")
+  published ThesisReference[] @relation("PublishedDocument")
+  createdAt DateTime          @default(now())
+
+  @@unique([entryId, sha256])
+}
+
+model EditorialEvent {
+  id        String         @id @default(uuid()) @db.Uuid
+  entryId   String         @db.Uuid
+  entry     EditorialEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  version   Int
+  revision  Int
+  action    String
+  subject   String
+  note      String
+  snapshot  Json?
+  createdAt DateTime       @default(now())
+
+  @@unique([entryId, version])
 }

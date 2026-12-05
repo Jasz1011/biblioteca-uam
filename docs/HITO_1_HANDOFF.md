@@ -18,6 +18,13 @@
 
 ### BiblioUAM: inventario bibliográfico conectado
 
+- La [gestión editorial persistente](BIBLIOUAM_EDITORIAL.md) reemplaza a la demostración.
+  En local, personal con permisos explícitos crea y versiona fichas, vincula PDF privados,
+  revisa, publica y retira. La migración se aplicó al PostgreSQL local; no se escribió en R2.
+- La [primera carga](BIBLIOUAM_CARGA_INICIAL.md) incorpora cinco tesis verificadas en Acervo UAM
+  mediante el circuito editorial local. El catálogo ya no tiene un conjunto de reemplazo.
+- Las fases [2](BIBLIOUAM_PHASE_2.md) y [3](BIBLIOUAM_PHASE_3.md) conservan los criterios de
+  metadatos y flujo. El uso institucional y su contrato de permisos se autorizan por separado.
 - Entrega de consulta: filtros combinables de PDF y metadatos, detalle de faltantes en la tabla
   y navegación directa desde los conteos de publicados. Los totales de borradores no abren fichas.
 - El catálogo distingue tesis, libros y revistas. Las fichas publicadas son de consulta pública;
@@ -221,46 +228,21 @@ Home y controles de acceso intactos; la propuesta rechazada no se subió a GitHu
 Verificado en Edge: libros conservados, hover/foco en distintas filas sin cambios de tamaño,
 64 fichas recorridas una vez, filtros, límite, vacío y controles a 390/320 px, sin errores JS.
 
-Primera entrega del inventario solicitada por el usuario: interfaz local autenticada en
-http://localhost:3000/gestion/tesis. Incluye tabla, filtros, ficha lateral, resumen enlazado y
-reglas propuestas. Consultar [THESIS_BACKOFFICE_HANDOFF.md](THESIS_BACKOFFICE_HANDOFF.md).
-Está habilitada por BACKOFFICE_PREVIEW_ENABLED=true en apps/web/.env.local; exige desarrollo
-y host loopback, y responde 404 en producción o con el flag desactivado. No se enlaza desde
-el menú público. La API exige `theses:inventory:read`; una identidad de estudiante, incluso con
-portal:access, recibe denegación. Existe cuenta separada de personal solo en Keycloak local:
-LOCAL_LIBRARY_USERNAME/LOCAL_LIBRARY_PASSWORD en .env, aprovisionada por `auth:library:setup`.
-No administra datos institucionales ni convierte cuentas de estudiantes en personal.
-La primera entrega es solo lectura sobre fixtures. Las capacidades de escritura, el circuito
-en Prisma, las cargas y la publicación real todavía no están implementados. Deben partir de
-la aprobación de Biblioteca y el contrato de permisos de TI, no de portal:access ni del CIF.
-Typecheck, build, 10 casos focalizados y recorrido Edge de escritorio/móvil aprobados para esta entrega.
-Corrección posterior de acceso: typecheck/build, 30 casos focalizados y recorrido Edge con
-estudiante denegado, personal autorizado y catálogo público disponible aprobados.
+El [inventario local](THESIS_BACKOFFICE_HANDOFF.md) exige `theses:inventory:read`. La cuenta de
+personal se configura en Keycloak local; no se conceden permisos de personal al estudiante.
+La [gestión editorial](BIBLIOUAM_EDITORIAL.md) valida permisos explícitos adicionales para
+escribir, revisar y publicar.
 Pendiente de seguridad comunicado al usuario: rotar la clave R2 que apareció accidentalmente
 en una salida de diagnóstico local. No se ha revocado ni sustituido como parte de esta corrección.
-
-Por solicitud del usuario se habilitó localmente una colección de 64 fichas ficticias.
-No se agregaron filas a la base institucional. Los fixtures compartidos viven en contracts;
-no se ofrecen como respuesta de la API pública ni como alternativa ante fallos de esta.
-Todos los documentos de muestra usan un PDF propio identificado, cargado una sola vez en
-theses/preview/lectura-muestra-v1.pdf del bucket de pruebas. Se verificó descarga firmada 200,
-coincidencia exacta del archivo y rechazo S3 sin firma. El gateway exige sesión y la API valida
-portal:access incluso para esta muestra. APP_ENV=development, NODE_ENV distinto de production
-y THESIS_PREVIEW_ENABLED=true son obligatorios en ambos procesos.
-Para quitar la muestra, desactivar THESIS_PREVIEW_ENABLED en .env y apps/web/.env.local
-y reiniciar web/API. No se eliminan documentos ni registros automáticamente.
 
 El usuario seleccionó Cloudflare R2 para documentos de tesis. storage:check confirmó conexión
 real de solo lectura el 30/11/2026 sin mostrar nombres ni secretos. Consultar R2_SETUP.md.
 Nueva ruta API institucional de lectura con OIDC y portal:access, documento publicado/no seed y HEAD a R2;
 el gateway ofrece URL de 60 segundos sin exponer el token. La ficha pública omite documentKey.
 La migración aditiva se aplicó localmente. No se publicaron registros institucionales.
-La ruta separada de muestra ya se comprobó en Edge: login local, autorización API y descarga
-del PDF común de R2 idéntica al original. La ruta institucional necesita un documento autorizado.
 Verificar privacidad en Cloudflare y aprobar custodia y respaldos antes de usar tesis reales.
 Typecheck, build y 34 comprobaciones focalizadas aprobados. Los casos de permiso HTTP usan
 una identidad controlada y el guard real de permisos; no acreditan integración con el IdP UAM.
-La muestra visual del inventario no sustituye la implementación de sus reglas y permisos reales.
 El contrato productivo del permiso de lectura también requiere aprobación y emisión por el IdP UAM.
 
 El responsable informó que Biblioteca aprobó la implementación y producirá el arte oficial del
@@ -271,8 +253,6 @@ el manual oficial de marca. La portada funcional no cambió.
 El ciclo vigente de identidad se describe en [ACCESS_POLICY.md](ACCESS_POLICY.md): perfil propio
 validado por API, transacciones OIDC de un uso, expiración alineada con tokens, logout por POST
 y política explícita de recursos. La migración nueva se aplicó al PostgreSQL local.
-La colección ilustrativa no se activa por defecto: ahora está habilitada solo en los archivos
-locales por solicitud explícita; en despliegues institucionales no se ofrece.
 La protección del gateway no implica protección por URL directa en el repositorio externo.
 
 La versión evaluable está alineada con `THESIS_SCOPE.md`: portal público con portada ilustrada
@@ -289,33 +269,26 @@ promesas de IA o texto completo no implementadas, identifica los destinos extern
 animaciones compatibles con movimiento reducido. La prueba focalizada del carrusel, `typecheck` y
 `build` quedaron en verde el 22 de noviembre de 2026.
 
-La sección pública de tesis cuenta ahora con una experiencia editorial propia: catálogo
-responsive, búsqueda, filtros y fichas de metadatos. Hasta recibir contenido institucional
-publicable, muestra el estado vacío correspondiente. Solo en vista previa local explícita utiliza
-registros ilustrativos identificados mediante un aviso general del catálogo.
-Las tarjetas muestran carrera sin repetir distintivos de demostración. Esos registros usan el
-PDF común de prueba mediante la ruta local protegida; no se indexan y nunca sustituyen a datos
-reales ni a una respuesta fallida; en cuanto la
-API devuelve tesis publicadas y no pertenecientes a seeds de desarrollo, la muestra deja de
-aparecer.
+El catálogo responsive con búsqueda, filtros y fichas solo usa contenido publicado por la API.
+Si la colección está vacía o el servicio falla, muestra el estado correspondiente.
 
-Las fichas y metadatos de tesis permanecen públicos. La salida hacia Acervo UAM o hacia un
-documento publicado exige sesión OIDC y comprobación API de `portal:access`; el destino se limita
-al dominio HTTPS configurado. La interfaz local de identidad ya no utiliza la fotografía de
+Las fichas y metadatos de tesis permanecen públicos. Una ficha referenciada abre directamente
+Acervo UAM como destino HTTPS identificado; descargar un PDF privado exige OIDC y comprobación
+API de `portal:access`. La interfaz local de identidad ya no utiliza la fotografía de
 estanterías. El tema activo usa `css/lector.css`: una ficha de lector con CIF y contraseña,
 con un fondo ilustrado servido por el tema, sin cambios en OIDC. Los errores conservan el recurso original cuando está disponible.
 
 ## Inventario vigente
 
-| Área         | Implementación                                                    |
-| ------------ | ----------------------------------------------------------------- |
-| Portal       | Next.js App Router, diseño aprobado, responsive y accesibilidad   |
-| API          | NestJS, REST versionado, OpenAPI, validación y rate limiting      |
-| Datos        | Prisma/PostgreSQL para contenido público seleccionado             |
-| Identidad    | Authorization Code + PKCE; Keycloak solo local                    |
-| Sesión       | Redis del lado servidor y cookie HttpOnly cifrada                 |
-| Autorización | Scope `portal:access` comprobado en API                           |
-| Tesis        | Catálogo público, filtros y fichas; muestra demo no institucional |
+| Área         | Implementación                                                  |
+| ------------ | --------------------------------------------------------------- |
+| Portal       | Next.js App Router, diseño aprobado, responsive y accesibilidad |
+| API          | NestJS, REST versionado, OpenAPI, validación y rate limiting    |
+| Datos        | Prisma/PostgreSQL para contenido público seleccionado           |
+| Identidad    | Authorization Code + PKCE; Keycloak solo local                  |
+| Sesión       | Redis del lado servidor y cookie HttpOnly cifrada               |
+| Autorización | Scope `portal:access` comprobado en API                         |
+| Tesis        | Catálogo público, filtros y fichas publicadas desde PostgreSQL  |
 
 ## Autenticación local verificada
 

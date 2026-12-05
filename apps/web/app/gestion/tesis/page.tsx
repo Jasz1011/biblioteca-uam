@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { loadCollectionInventory } from "@/lib/collection-inventory";
 import { inventoryFilters, inventorySearch, type RouteSearch } from "@/lib/collection-query";
-import { backofficePreviewEnabled } from "@/lib/thesis-workbench";
+import { inventoryEnabled } from "@/lib/inventory-access";
+import { editorialEnabled } from "@/lib/editorial-access";
 import { CollectionWorkbench } from "./collection-workbench";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,8 @@ export default async function ThesisWorkbenchPage({
 }: {
   searchParams: Promise<RouteSearch>;
 }) {
-  if (!backofficePreviewEnabled((await headers()).get("host") ?? "")) notFound();
+  const host = (await headers()).get("host") ?? "";
+  if (!inventoryEnabled(host)) notFound();
   const params = await searchParams;
   const view =
     params.vista === "estadisticas" || params.vista === "reglas" ? params.vista : "inventario";
@@ -36,6 +38,7 @@ export default async function ThesisWorkbenchPage({
       inventory={result.inventory}
       filters={filters}
       view={view}
+      showEditorial={editorialEnabled(host)}
     />
   );
 }

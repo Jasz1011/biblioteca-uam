@@ -39,14 +39,9 @@ en desarrollo. Después iniciar una sesión nueva con esa cuenta; el estudiante 
 
 ## Verificación requerida
 
-### Colección de muestra local
-
-El usuario pidió 64 fichas ficticias con el mismo PDF de R2. Se habilitaron en los archivos locales,
-no en .env.example. Requieren APP_ENV=development y THESIS_PREVIEW_ENABLED=true en web/API;
-NODE_ENV=production siempre bloquea la muestra. THESIS_PREVIEW_DOCUMENT_KEY apunta al único
-PDF en theses/preview/. No se insertan registros ficticios en PostgreSQL.
-Para desactivar, poner THESIS_PREVIEW_ENABLED=false en .env y apps/web/.env.local y reiniciar
-ambos procesos. No borrar buckets ni archivos como forma de desactivación.
+BiblioUAM solo lista fichas publicadas en PostgreSQL. Si no hay registros publicables, muestra
+el estado vacío. Para repetir la [carga inicial](BIBLIOUAM_CARGA_INICIAL.md) en otra instalación,
+usá [Gestión editorial](BIBLIOUAM_EDITORIAL.md). La carga no forma parte de los seeds.
 
 ```powershell
 corepack pnpm@11.22.0 typecheck

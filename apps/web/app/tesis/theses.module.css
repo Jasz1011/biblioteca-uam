@@ -14,9 +14,6 @@
   --thesis-on-dark: #effafa;
   --thesis-shadow: rgb(0 73 80 / 0.13);
   --thesis-shadow-strong: rgb(0 55 61 / 0.23);
-  --thesis-demo: #765021;
-  --thesis-demo-bg: #fff7e8;
-  --thesis-demo-line: rgb(118 80 33 / 0.24);
   --tone-1: #006b76;
   --tone-2: #0b3f48;
   --tone-3: #198e95;
@@ -278,46 +275,6 @@
 
 .content {
   padding-block: clamp(3rem, 7vw, 6.5rem);
-}
-
-.demoNotice {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: center;
-  margin-bottom: clamp(3.5rem, 7vw, 6rem);
-  border: 1px solid var(--thesis-demo-line);
-  border-radius: 0.55rem;
-  background: var(--thesis-demo-bg);
-  padding: 1.2rem 1.4rem;
-  color: var(--thesis-demo);
-}
-
-.demoNoticeMark {
-  display: grid;
-  width: 3.5rem;
-  height: 3.5rem;
-  place-items: center;
-  border: 1px solid var(--thesis-demo-line);
-  border-radius: 50%;
-  font-family: var(--font-display), sans-serif;
-  font-size: 0.65rem;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-}
-
-.demoNotice h2 {
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-}
-
-.demoNotice p {
-  max-width: 72ch;
-  margin: 0.3rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
 }
 
 .catalogue {
@@ -763,19 +720,6 @@
   padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 9vw, 8rem);
 }
 
-.detailDemoNotice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
-  margin-top: 2rem;
-  border: 1px solid var(--thesis-demo-line);
-  border-radius: 0.45rem;
-  background: var(--thesis-demo-bg);
-  color: var(--thesis-demo);
-  padding: 0.85rem 1rem;
-  font-size: 0.85rem;
-}
-
 .detailGrid {
   display: grid;
   grid-template-columns: minmax(17rem, 0.72fr) minmax(0, 1.28fr);
@@ -1132,9 +1076,6 @@
   }
   .bookSpine[data-spine="three"] {
     height: 13.5rem;
-  }
-  .demoNotice {
-    grid-template-columns: minmax(0, 1fr);
   }
   .filters {
     grid-template-columns: minmax(0, 1fr);

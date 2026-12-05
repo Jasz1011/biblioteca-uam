@@ -243,44 +243,6 @@ async function seed(): Promise<void> {
       });
     }
   }
-
-  const theses = [
-    {
-      externalId: "dev-thesis-001",
-      slug: "arquitectura-bioclimatica-campus-universitario",
-      title: "Estrategias bioclimáticas para espacios universitarios en Managua",
-      abstract:
-        "Referencia sintética creada para validar descubrimiento, filtros y detalle sin utilizar información personal real.",
-      authors: ["Autoría ficticia de desarrollo"],
-      faculty: "Ingeniería y Arquitectura",
-      year: 2025,
-      keywords: ["arquitectura", "sostenibilidad", "Managua"]
-    },
-    {
-      externalId: "dev-thesis-002",
-      slug: "alfabetizacion-informacional-educacion-superior",
-      title: "Alfabetización informacional en la educación superior",
-      abstract:
-        "Registro sintético para probar la futura integración con el repositorio institucional.",
-      authors: ["Autoría ficticia de desarrollo"],
-      faculty: "Ciencias Jurídicas, Humanidades y Relaciones Internacionales",
-      year: 2024,
-      keywords: ["biblioteca", "educación", "información"]
-    }
-  ];
-
-  for (const thesis of theses) {
-    await prisma.thesisReference.upsert({
-      where: { externalId: thesis.externalId },
-      update: { status: "DRAFT", isDevelopmentSeed: true },
-      create: {
-        ...thesis,
-        sourceUrl: "https://acervo.uam.edu.ni/",
-        status: "DRAFT",
-        isDevelopmentSeed: true
-      }
-    });
-  }
 }
 
 seed()

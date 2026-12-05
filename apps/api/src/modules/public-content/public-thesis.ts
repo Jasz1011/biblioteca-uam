@@ -12,9 +12,15 @@ export function publicThesis(item: ThesisReference): CollectionRecord {
     abstract: item.abstract,
     authors: item.authors,
     faculty: item.faculty,
+    ...(item.career ? { career: item.career } : {}),
     year: item.year,
     keywords: item.keywords,
-    sourceUrl: item.documentKey ? "" : item.sourceUrl,
-    hasStoredDocument: Boolean(item.documentKey)
+    sourceUrl: item.documentKey || item.editorialDocumentId ? "" : item.sourceUrl,
+    hasStoredDocument: Boolean(item.documentKey || item.editorialDocumentId),
+    ...(item.editorialDocumentId
+      ? { documentStorage: "PRIVATE" as const }
+      : item.documentKey
+        ? { documentStorage: "R2" as const }
+        : {})
   };
 }

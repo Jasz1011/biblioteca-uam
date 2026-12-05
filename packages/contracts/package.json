@@ -4,10 +4,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./thesis-preview": {
-      "types": "./src/thesis-preview.ts",
-      "default": "./dist/thesis-preview.js"
-    },
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"

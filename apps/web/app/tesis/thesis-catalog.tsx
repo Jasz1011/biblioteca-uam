@@ -2,21 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, RotateCcw, Search } from "lucide-react";
-import type { CatalogThesis } from "@/lib/demo-theses";
 import {
   materialLabels,
   materialTypeSchema,
   type CollectionPage,
-  type CollectionQuery
+  type CollectionQuery,
+  type CollectionRecord
 } from "@biblioteca-uam/contracts";
 import { collectionSearch } from "@/lib/collection-query";
 import { getFacultyIdentity } from "@/lib/faculty-identity";
 import styles from "./theses.module.css";
 import { FacultyCover } from "./faculty-cover";
 
-const PAGE_SIZE = 8;
 function pageNumbers(current: number, total: number): (number | string)[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
   const shown = new Set([1, total, current - 1, current, current + 1]);
@@ -26,82 +25,30 @@ function pageNumbers(current: number, total: number): (number | string)[] {
   return numbers.flatMap((n, i) => (i && n - numbers[i - 1]! > 1 ? [`gap-${n}`, n] : [n]));
 }
 
-function normalize(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("es-NI");
-}
-
 type ServerCatalogue = Omit<CollectionPage, "records"> & { filters: CollectionQuery };
 
 export function ThesisCatalog({
   items,
   server
 }: {
-  items: readonly CatalogThesis[];
-  server?: ServerCatalogue | undefined;
+  items: readonly CollectionRecord[];
+  server: ServerCatalogue;
 }) {
   const router = useRouter();
-  const [query, setQuery] = useState(server?.filters.q ?? "");
-  const [academicUnit, setAcademicUnit] = useState(server?.filters.faculty ?? "");
-  const [year, setYear] = useState(server?.filters.year?.toString() ?? "");
-  const [materialType, setMaterialType] = useState(server?.filters.type ?? "");
-  const [page, setPage] = useState(1);
+  const [query, setQuery] = useState(server.filters.q ?? "");
+  const [academicUnit, setAcademicUnit] = useState(server.filters.faculty ?? "");
+  const [year, setYear] = useState(server.filters.year?.toString() ?? "");
+  const [materialType, setMaterialType] = useState(server.filters.type ?? "");
   const catalogueHeading = useRef<HTMLHeadingElement>(null);
-  const deferredQuery = useDeferredValue(query);
-
-  const academicUnits = useMemo(
-    () =>
-      [...new Set(items.map((item) => item.career ?? item.faculty))].sort((a, b) =>
-        a.localeCompare(b, "es")
-      ),
-    [items]
-  );
-  const academicUnitLabel =
-    !server && items.some((item) => item.career) ? "Carrera" : "Área académica";
-  const years = useMemo(
-    () => [...new Set(items.map((item) => item.year))].sort((a, b) => b - a),
-    [items]
-  );
-  const visibleItems = useMemo(() => {
-    if (server) return items;
-    const needle = normalize(deferredQuery.trim());
-    return items.filter((item) => {
-      const haystack = normalize(
-        [
-          item.title,
-          item.abstract,
-          item.faculty,
-          item.career,
-          item.authors.join(" "),
-          item.keywords.join(" ")
-        ].join(" ")
-      );
-      return (
-        (!needle || haystack.includes(needle)) &&
-        (!academicUnit || (item.career ?? item.faculty) === academicUnit) &&
-        (!year || String(item.year) === year) &&
-        (!materialType || (item.materialType ?? "THESIS") === materialType)
-      );
-    });
-  }, [academicUnit, deferredQuery, items, materialType, server, year]);
-  const size = server?.pageSize ?? PAGE_SIZE;
-  const total = server?.total ?? visibleItems.length;
+  const { total, pageSize: size, page: currentPage } = server;
   const totalPages = Math.max(1, Math.ceil(total / size));
-  const currentPage = server?.page ?? Math.min(page, totalPages);
   const firstIndex = (currentPage - 1) * size;
-  const pageItems = server ? items : visibleItems.slice(firstIndex, firstIndex + size);
 
   function goToPage(next: number) {
     if (next === currentPage || next < 1 || next > totalPages) return;
-    if (server) {
-      router.push(`/bibliouam${collectionSearch({ ...server.filters, page: next })}#coleccion`, {
-        scroll: false
-      });
-    } else {
-      setPage(next);
-    }
+    router.push(`/bibliouam${collectionSearch({ ...server.filters, page: next })}#coleccion`, {
+      scroll: false
+    });
     catalogueHeading.current?.focus({ preventScroll: true });
     catalogueHeading.current?.scrollIntoView({
       block: "start",
@@ -109,32 +56,18 @@ export function ThesisCatalog({
     });
   }
 
-  const hasFilters = Boolean(
-    query ||
-    academicUnit ||
-    year ||
-    materialType ||
-    server?.filters.q ||
-    server?.filters.type ||
-    server?.filters.faculty ||
-    server?.filters.year
+  const appliedFilters = Boolean(
+    server.filters.q || server.filters.type || server.filters.faculty || server.filters.year
   );
+  const hasFilters = Boolean(query || academicUnit || year || materialType || appliedFilters);
   const resetFilters = () => {
-    if (
-      server &&
-      (server.filters.q ||
-        server.filters.type ||
-        server.filters.faculty ||
-        server.filters.year ||
-        server.page > 1)
-    ) {
+    if (appliedFilters || server.page > 1) {
       router.push("/bibliouam#coleccion", { scroll: false });
     }
     setQuery("");
     setAcademicUnit("");
     setYear("");
     setMaterialType("");
-    setPage(1);
   };
 
   return (
@@ -142,7 +75,7 @@ export function ThesisCatalog({
       <header className={styles.catalogueHeader}>
         <div>
           <h2 id="thesis-catalogue-title" ref={catalogueHeading} tabIndex={-1}>
-            {server ? "Colección BiblioUAM" : "Investigaciones por descubrir"}
+            Colección BiblioUAM
           </h2>
         </div>
         <p className={styles.resultCount} aria-live="polite" aria-atomic="true">
@@ -155,7 +88,6 @@ export function ThesisCatalog({
         role="search"
         aria-label="Filtrar colección"
         action="/bibliouam#coleccion"
-        onSubmit={server ? undefined : (event) => event.preventDefault()}
       >
         <label className={styles.searchField}>
           <span>Buscar por tema, título o palabra clave</span>
@@ -166,10 +98,7 @@ export function ThesisCatalog({
               name="q"
               maxLength={120}
               value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
+              onChange={(event) => setQuery(event.target.value)}
               placeholder="Ej. sostenibilidad, derecho, salud..."
               autoComplete="off"
             />
@@ -184,7 +113,6 @@ export function ThesisCatalog({
             onChange={(event) => {
               const parsed = materialTypeSchema.safeParse(event.target.value);
               setMaterialType(parsed.success ? parsed.data : "");
-              setPage(1);
             }}
           >
             <option value="">Todos los tipos</option>
@@ -196,20 +124,15 @@ export function ThesisCatalog({
           </select>
         </label>
         <label className={styles.selectField}>
-          <span>{academicUnitLabel}</span>
+          <span>Área académica</span>
           <select
-            aria-label={academicUnitLabel}
+            aria-label="Área académica"
             name="faculty"
             value={academicUnit}
-            onChange={(event) => {
-              setAcademicUnit(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setAcademicUnit(event.target.value)}
           >
-            <option value="">
-              {academicUnitLabel === "Carrera" ? "Todas las carreras" : "Todas las áreas"}
-            </option>
-            {(server?.faculties ?? academicUnits).map((item) => (
+            <option value="">Todas las áreas</option>
+            {server.faculties.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -223,13 +146,10 @@ export function ThesisCatalog({
             aria-label="Año"
             name="year"
             value={year}
-            onChange={(event) => {
-              setYear(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setYear(event.target.value)}
           >
             <option value="">Todos</option>
-            {(server?.years ?? years).map((item) => (
+            {server.years.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -238,11 +158,9 @@ export function ThesisCatalog({
         </label>
 
         <div className={styles.filterActions}>
-          {server ? (
-            <button type="submit" className={styles.resetButton}>
-              <Search aria-hidden="true" /> Buscar
-            </button>
-          ) : null}
+          <button type="submit" className={styles.resetButton}>
+            <Search aria-hidden="true" /> Buscar
+          </button>
           <button
             type="button"
             className={styles.resetButton}
@@ -255,7 +173,7 @@ export function ThesisCatalog({
         </div>
       </form>
 
-      {pageItems.length ? (
+      {items.length ? (
         <>
           <ol
             className={styles.thesisList}
@@ -263,7 +181,7 @@ export function ThesisCatalog({
             aria-label="Materiales del catálogo"
             start={firstIndex + 1}
           >
-            {pageItems.map((item) => (
+            {items.map((item) => (
               <li
                 key={item.id}
                 className={styles.thesisItem}
@@ -310,7 +228,7 @@ export function ThesisCatalog({
             <p className={styles.pageSummary} aria-live="polite" aria-atomic="true">
               Mostrando{" "}
               <strong>
-                {firstIndex + 1}–{firstIndex + pageItems.length}
+                {firstIndex + 1}–{firstIndex + items.length}
               </strong>{" "}
               de <strong>{total}</strong> registros
               <span>
@@ -369,10 +287,12 @@ export function ThesisCatalog({
           <BookOpen aria-hidden="true" />
           <div>
             <h3>
-              {hasFilters ? "No encontramos coincidencias" : "Todavía no hay materiales publicados"}
+              {appliedFilters
+                ? "No encontramos coincidencias"
+                : "Todavía no hay materiales publicados"}
             </h3>
             <p>
-              {hasFilters
+              {appliedFilters
                 ? "Probá con otra palabra o restablecé los filtros para ver toda la colección."
                 : "Los registros aparecerán aquí cuando la Biblioteca disponga de metadatos autorizados para publicación."}
             </p>

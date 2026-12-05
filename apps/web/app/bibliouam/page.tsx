@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUpRight, BookOpen, FileText, GraduationCap } from "luc
 import { ThesisCatalog } from "../tesis/thesis-catalog";
 import styles from "../tesis/theses.module.css";
 import { apiData } from "@/lib/api";
-import { demoTheses, thesisPreviewEnabled } from "@/lib/demo-theses";
 import type { CollectionPage } from "@biblioteca-uam/contracts";
 import { collectionFilters, collectionSearch, type RouteSearch } from "@/lib/collection-query";
 import { repositoryUrl } from "@/lib/official-content";
@@ -16,8 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "BiblioUAM",
     description:
       "Explorá la producción académica y metadatos públicos en BiblioUAM, con acceso a la fuente institucional cuando esté disponible.",
-    alternates: { canonical: "/bibliouam" },
-    ...(thesisPreviewEnabled() ? { robots: { index: false, follow: false } } : {})
+    alternates: { canonical: "/bibliouam" }
   };
 }
 
@@ -30,14 +28,6 @@ export default async function BiblioUamPage({
   const catalogue = await apiData<CollectionPage>(
     `/collection${collectionSearch(filters, true)}`
   ).catch(() => null);
-  const usesDemoCollection =
-    thesisPreviewEnabled() &&
-    catalogue?.total === 0 &&
-    !filters.q &&
-    !filters.type &&
-    !filters.faculty &&
-    !filters.year;
-
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
@@ -114,37 +104,18 @@ export default async function BiblioUamPage({
           </section>
         ) : null}
 
-        {usesDemoCollection ? (
-          <aside className={styles.demoNotice} aria-labelledby="demo-notice-title">
-            <span className={styles.demoNoticeMark} aria-hidden="true">
-              VISTA PREVIA
-            </span>
-            <div>
-              <h2 id="demo-notice-title">Colección de muestra para explorar el catálogo</h2>
-              <p>
-                Estos {demoTheses.length} registros tienen títulos y autorías ficticios. No son
-                tesis reales de la UAM. Comparten un PDF de prueba con acceso institucional.
-              </p>
-            </div>
-          </aside>
-        ) : null}
-
         {catalogue ? (
           <ThesisCatalog
             key={collectionSearch({ ...filters, page: 1 })}
-            items={usesDemoCollection ? demoTheses : catalogue.records}
-            server={
-              usesDemoCollection
-                ? undefined
-                : {
-                    filters,
-                    total: catalogue.total,
-                    page: catalogue.page,
-                    pageSize: catalogue.pageSize,
-                    faculties: catalogue.faculties,
-                    years: catalogue.years
-                  }
-            }
+            items={catalogue.records}
+            server={{
+              filters,
+              total: catalogue.total,
+              page: catalogue.page,
+              pageSize: catalogue.pageSize,
+              faculties: catalogue.faculties,
+              years: catalogue.years
+            }}
           />
         ) : null}
 

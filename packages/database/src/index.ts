@@ -4,6 +4,7 @@ export { PublicationStatus } from "./generated/prisma/enums.js";
 export type {
   ContentPage,
   DigitalResource,
+  EditorialEntry,
   Event,
   FaqEntry,
   LibraryService,

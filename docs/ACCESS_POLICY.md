@@ -38,9 +38,9 @@ es interna y no aparece en metadatos ni búsqueda. El enlace de descarga dura 60
 con respuesta privada/no-store: puede compartirse durante ese intervalo y no impide
 guardar el PDF. Mantener el bucket sin r2.dev ni dominios públicos.
 
-La colección de muestra usa una ruta distinta (/access/preview-theses/:slug). Exige los mismos
-guards y la habilitación de desarrollo explícita; no elimina filtros de publicación del API
-institucional ni expone seeds. En NODE_ENV=production responde 404 aunque el flag esté activo.
+Las fichas que solo referencian metadatos públicos del Acervo enlazan directamente a la
+fuente HTTPS identificada. Los PDF privados de PostgreSQL conservan el mismo control
+OIDC y permiso API que los de R2; no se exponen archivos de borradores.
 
 No se infieren roles ni permisos del CIF, nombre, dominio de correo o carrera. El perfil no inventa
 atributos faltantes ni permite editarlos fuera del proveedor de identidad.
